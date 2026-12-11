@@ -51,7 +51,7 @@ A validação automatizada cobre geometria, colisões, câmera, animação,
 edição e salvamento. A aparência e o desempenho gráfico precisam ser
 conferidos nos Macs reais. Esta versão não tem uma medição de FPS no Mac.
 
-Código e documentação:
-https://github.com/lucazcrus/home-sweet-home/tree/codex/godot-foundation/godot
+Repositório de referência do projeto:
+https://github.com/lucazcrus/home-sweet-home
 
 Os avisos e licenças do motor estão em THIRD_PARTY_NOTICES.txt.
