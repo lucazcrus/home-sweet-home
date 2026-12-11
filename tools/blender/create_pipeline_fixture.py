@@ -16,7 +16,7 @@ import bpy
 
 
 ROOT = Path(__file__).resolve().parents[2]
-OUTPUT = ROOT / "godot/assets/pipeline/hinged_panel.glb"
+OUTPUT = ROOT / "assets/pipeline/hinged_panel.glb"
 
 
 def material(name: str, color: tuple[float, float, float, float], roughness: float,

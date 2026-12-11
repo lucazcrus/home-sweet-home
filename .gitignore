@@ -1,16 +1,16 @@
-node_modules/
-dist/
-.vercel/
-.env
-.env.*
-!.env.example
-.DS_Store
-*.dae
-
-# Native Godot application. Imported caches and local exports are reproducible.
-godot/.godot/
-godot/builds/
-godot/export_credentials.cfg
+# Godot imported caches, local credentials and generated deliverables.
+.godot/
+export_credentials.cfg
 builds/
 artifacts/
 *.blend1
+.DS_Store
+.env
+.env.*
+!.env.example
+# Old web caches may still exist in a developer checkout; they are not app sources.
+node_modules/
+dist/
+.vercel/
+__pycache__/
+*.pyc

@@ -14,4 +14,4 @@ if [[ -z "$godot_binary" || ! -x "$godot_binary" ]]; then
   read -r -p 'Press Return to close. '
   exit 1
 fi
-exec "$godot_binary" --path "$repository/godot"
+exec "$godot_binary" --path "$repository"

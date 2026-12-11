@@ -15,7 +15,7 @@ check() {
   shift
   local log_path="$log_directory/$label.log"
   local status=0
-  "$godot_binary" --headless --path "$repository/godot" "$@" >"$log_path" 2>&1 || status=$?
+  "$godot_binary" --headless --path "$repository" "$@" >"$log_path" 2>&1 || status=$?
   cat "$log_path"
   # The Godot editor can return 0 even when a script fails to parse.
   if [[ "$status" -ne 0 ]] || grep -Eq '^(SCRIPT ERROR|ERROR):' "$log_path"; then
@@ -28,5 +28,7 @@ check() {
 check import --editor --quit
 check foundation --script res://tests/test_foundation.gd
 check application --script res://tests/test_application.gd -- --no-save --no-restore
+check curtains --script res://tests/test_curtains.gd
+check living --script res://tests/test_living_room.gd -- --no-save --no-restore
 check startup --quit-after 120 -- --no-save --no-restore
 echo 'Home Godot validation passed.'

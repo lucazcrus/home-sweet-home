@@ -1,69 +1,103 @@
-# Home Sweet Home · 3D Studio
+# Home
 
-## Native macOS app — Godot migration
+A personal, native 3D home app for Lucas and Fernanda. **One project, one entry point: `project.godot` at the repository root.** The active application is Godot; the previous React/Three.js app is retained in Git history rather than maintained as another application.
 
-The native Home application lives in [`godot/`](./godot/README.md), using **Godot 4.7.2 Standard**. Open `godot/project.godot` to run the migrated house, desktop camera, furniture editing, local layouts and animated office door. The Blender asset pipeline is documented in [`godot/docs/ASSET_PIPELINE.md`](./godot/docs/ASSET_PIPELINE.md).
+**Current app: 0.3.0 · Tested engine: Godot 4.7.2 Standard · Language: GDScript.** macOS is the target. iPad and iPhone are deferred. See [STATUS.md](STATUS.md) for the current work and remaining tasks.
 
-This first milestone establishes the native foundation. The living-room visual redesign follows separately. The existing web application below remains available as the original reference.
+## Run
 
-## Original web application
+The exported `Home.app` runs without installing development tools. The universal package contains Apple Silicon and Intel executables. Its declared minimum versions are macOS 13 for Apple Silicon and macOS 11 for Intel. This personal build uses an ad-hoc signature and is not Apple notarized. If macOS blocks the first launch, use its normal Privacy & Security → Open Anyway flow after attempting to open it.
 
-A web viewer for exploring the home's architecture, lighting and decor in 3D. Built with React, TypeScript, Vite and Three.js/WebGL. The interface is in English.
+For development, install [Godot 4.7.2 Standard](https://godotengine.org/download/archive/4.7.2-stable/), import the root `project.godot`, and press F5. `tools/run-home-macos.command` also launches it. No npm installation or web server is needed.
 
-- 3D, floor plan, front and pool views, plus an indoor walkthrough with ceilings.
-- Day/Night lighting and room isolation.
-- Office, open-air winter garden, guest bedroom and powder rooms with revised access.
-- Kitchen island with an open seating side and three wood stools with moss-green upholstery.
-- Black 2022 Tiggo 5x Turbo and blue Volvo EX30 modeled from references.
-- Furniture editing by coordinates, browser storage, and JSON import/export.
+## Update the existing project on a Mac
 
-## Run locally
+The delivery ZIP includes `Atualizar-projeto-no-Mac.command`, `Home-source.bundle` and its checksum. Open the command and choose the **existing** `home-sweet-home` repository folder. It verifies the repository identity, bundle integrity, clean working tree and compatible history before applying a fast-forward update to `main`; it then uses the Mac's existing Git authentication to push `main` to GitHub. It never forces a push or overwrites divergent local work.
 
-Use **Node.js 24** (specified in `.nvmrc`).
+If changes or divergent commits are detected, the updater stops with an explanation. Save/reconcile those changes before retrying. The exported app can be used independently of the source update. This session cannot directly write to the Mac's Finder folders.
 
-```bash
-npm ci
-npm run dev
-```
+## Controls
 
-Open the URL printed by Vite, usually `http://localhost:5173/`.
-
-## Validate and build
-
-```bash
-npm test
-npm run check:model
-npm run build
-```
-
-`npm run check:layout` checks furniture clearances and circulation. The production build is generated in `dist/`.
-
-## Deploy to Vercel
-
-Import this repository with these settings:
-
-| Setting | Value |
+| Action | Mouse / keyboard |
 | --- | --- |
-| Root Directory | Repository root (`./`) |
-| Framework | Vite |
-| Build Command | `npm run build` |
-| Output Directory | `dist` |
-| Node.js | 24.x |
+| Orbit | Drag an empty area with the left button, or right-drag |
+| Pan | Hold Space and drag; middle mouse also works |
+| Zoom | Wheel or trackpad pinch |
+| Trackpad pan | Two-finger pan gesture |
+| Select and move | Click a visible furniture object and drag |
+| Snap movement | Hold Shift for 10 cm increments |
+| Cancel an unfinished edit | Escape |
+| Rotate | Inspector ±15°, or R; Shift + R turns 90° |
+| Focus | F, or Focus object |
+| Walkthrough | WASD/arrows; drag to look; Shift walks faster |
+| Undo / redo | Cmd + Z / Cmd + Shift + Z |
+| Save | Cmd + S; completed edits also autosave |
+| Performance | Stats or F3 |
 
-`vercel.json` defines the framework, build command and output directory. The app uses static files and requires no environment variables.
+The interface also provides room isolation, overview/floor-plan/front/pool cameras, roof and wall controls, day/night, the office door and a living-room curtain slider. Curtains can stop at any opening and reverse without snapping. One slider gesture creates one undo command.
 
-## Model and data
+## Current living room
 
-`src/architecture.json` stores shared dimensions. `gerar-modelo.mjs` generates the base JSON files and a Collada architecture export:
+Seven stable furniture IDs now use six authored GLBs: a cushioned L sofa, two barrel armchairs, oak coffee and side tables, a woven rug and a mushroom lamp. The sofa includes piping, accent cushions and a shaped throw; the rug includes bound edges and fringe. Existing object positions and floor pivots remain compatible with saved layouts.
+
+The seven instances use **47,400 triangles** and 18 material surfaces. The curtains add **7,692 triangles** across three meshes. These are asset counts, not measured renderer draw-call or FPS results. Curtain motion changes a shader parameter; no cloth simulation runs continuously.
+
+Mipmapped albedo, normal and roughness maps provide meter-scale linen, wood, rug, plaster and stone detail. Materials remain independently tintable. Textile rim response approximates soft fibre highlights; individual sofa hairs are not modeled. Two existing abstract prints have been restored from their original vector construction. Native lighting uses a sun, ambient sky, a shadowed living-room pendant and a warm bulb that follows the movable lamp.
+
+## Layouts on two Macs
+
+Each Mac saves independently. Use **Export** and **Open layout** to transfer furniture positions, rotations, colors, curtain opening, day/night and office-door state. Automatic synchronization is not implemented.
+
+The current file is `user://home-layout.json`; the previous successful save is `home-layout.json.bak`. On macOS the directory is `~/Library/Application Support/HomeSweetHome/`. Saving validates the complete layout, writes a temporary file, preserves the prior file and replaces the destination. Invalid inputs leave the current scene and saved file unchanged.
+
+The format remains `home-godot-layout` version 1. Earlier native layouts without `environment` still load with defaults: curtains 72% open, daytime and closed office door. Private browser `localStorage` and old web `home-studio.json` layouts are not automatically imported; their data is not deleted by this app.
+
+## Project structure
+
+| Location | Responsibility |
+| --- | --- |
+| `project.godot`, `scenes/main.tscn` | Single application entry point |
+| `scripts/main.gd` | Scene/UI coordination, edit history and persistence |
+| `scripts/world/` | Architecture, room visibility and scene assembly |
+| `scripts/objects/` | Stable object identity, picking, collision and tint |
+| `scripts/camera/` | Desktop camera and collision-aware walking |
+| `scripts/living/` | Material detail and animated curtains |
+| `scripts/storage/` | Versioned layout validation and atomic save |
+| `scripts/ui/` | English desktop controls and diagnostics |
+| `data/home_source.json` | House dimensions and stable source layout |
+| `data/living_assets.json` | Authored living assets, collision parts and budgets |
+| `assets/living/`, `assets/materials/` | Current room assets and PBR maps |
+| `assets/legacy/` | Still-used geometry for the rest of the same home |
+| `tests/` | Real-engine regression suites |
+| `tools/` | Build, validation, regeneration and safe Mac updating |
+
+The initial dimensions derive from commit `d37203e6bf5e8b4295339b522619437f94d8b86a`; their photographic estimates are documented in [MEASUREMENTS.md](docs/MEASUREMENTS.md). Godot uses meters with Y up. Original coordinates map `(x,y,z)` to `(x,z,y)`, furniture starts at the 0.055 m floor offset, and source yaw is negated once.
+
+## Rebuild artwork
+
+Committed GLBs and PNGs are ready to use. To regenerate them:
 
 ```bash
-node gerar-modelo.mjs
+blender --background --factory-startup --python tools/blender/build_living_room.py
+blender --background --factory-startup --python tools/blender/create_pipeline_fixture.py
+python3 tools/generate_materials.py
 ```
 
-The output includes `casa-modelo.json`, `public/casa-modelo.json` and `Casa-Indaiatuba.dae`. Furniture and finish details are built as 3D geometry in the browser.
+The texture generator needs NumPy and Pillow. Neither Python nor Blender is required to run or export the committed project. [ASSET_PIPELINE.md](docs/ASSET_PIPELINE.md) describes scale, material and animation conventions. A Blender/Cycles reference render can be made with `tools/blender/render_living_room.py`; it is not a screenshot of the Godot renderer.
 
-Saved decor is stored locally in each browser. Use **Export JSON** and **Open project** to transfer a composition to another device. Downloads are named `home-studio.json`.
+## Validate and export
 
-`src/labels.ts` provides English display names for the original model objects and furniture. Internal names and storage keys remain stable so existing projects and geometry matching keep working; custom names are preserved.
+```bash
+export GODOT_BIN=/Applications/Godot.app/Contents/MacOS/Godot
+bash tools/validate-godot.sh
+# Install matching 4.7.2 export templates through Godot first.
+bash tools/export-home-macos.sh
+```
 
-The original Portuguese reference notes, measurement estimates and modeling decisions are in [LEVANTAMENTO.md](./LEVANTAMENTO.md). The development history and performance measurements are in [LEIA-ME.md](./LEIA-ME.md).
+The validator checks import errors, 64 foundation assertions, 67 main-app assertions, 36 curtain assertions, 112 living-room assertions and app startup: **279 assertions total**. Tests never overwrite a personal layout. The export script creates `builds/Home-macOS.zip`, includes Portuguese instructions and engine notices, and adds the optional verified source-update bundle when prepared. Build products and Godot's import cache are ignored by Git.
+
+Forward+ with Metal is configured for macOS with supported fallback drivers. Stats reports the renderer actually in use. The game is capped at 60 FPS in the foreground and 15 FPS when unfocused; a cap is not a performance measurement.
+
+## Validation boundary
+
+Automated checks ran through Godot on Linux. Blender previews verify actual asset geometry, framing and materials using a different renderer. Native launch, Metal appearance, frame rate, frame pacing, heat and mouse/trackpad feel still need verification on both Macs. The next task is that hardware review, followed by targeted visual and performance adjustments using the observed results.
