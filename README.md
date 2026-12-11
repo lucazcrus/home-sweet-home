@@ -101,3 +101,7 @@ Forward+ with Metal is configured for macOS with supported fallback drivers. Sta
 ## Validation boundary
 
 Automated checks ran through Godot on Linux. Blender previews verify actual asset geometry, framing and materials using a different renderer. Native launch, Metal appearance, frame rate, frame pacing, heat and mouse/trackpad feel still need verification on both Macs. The next task is that hardware review, followed by targeted visual and performance adjustments using the observed results.
+
+## macOS Dock icon and updates
+
+The definitive icon is in `assets/branding/home-icon.icns` and is configured in both Godot and the macOS export preset. Use the bundled `Install-Home.command` once to install the same `~/Applications/Home.app`, retain a stable Dock identity, and enable periodic update checks. See [docs/AUTO_UPDATES.md](docs/AUTO_UPDATES.md) for release instructions and limitations. Updates require GitHub Releases; pushing commits alone does **not** publish an installable update.
