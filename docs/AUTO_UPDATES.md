@@ -10,9 +10,13 @@ This is one macOS app, using the stable bundle identifier `work.lucascruz.home` 
 
 The per-user updater checks GitHub Releases every 6 hours. It installs an update only when Home is *not* running, checks a SHA-256 sidecar file, compares version numbers, validates the bundle identifier and verifies the code signature before replacement. The updater keeps an immediate rollback copy during the swap and writes a history file to `~/Library/Application Support/HomeSweetHome/updater/history.log`.
 
-**Important:** Automatic updates do not work until a public GitHub Release is published with `Home-macOS.zip` and `Home-macOS.zip.sha256`. No release has been published by this change. Do not assume an auto-update already happened. An ad-hoc signed app is not Apple-notarized and may trigger macOS Gatekeeper warnings. A smoother future experience can use a paid Apple Developer ID and notarization.
+**Important:** Automatic updates do not work until a public GitHub Release is published with `Home-macOS.zip` and `Home-macOS.zip.sha256`. The workflow `.github/workflows/release-home.yml` is configured to produce releases on pushes to `main` (provided GitHub Actions are enabled and the job succeeds); it has not been run or validated on GitHub. No release has been published by this change. Do not assume an auto-update already happened. An ad-hoc signed app is not Apple-notarized and may trigger macOS Gatekeeper warnings. A smoother future experience can use a paid Apple Developer ID and notarization.
 
-## Publishing an update
+## Automatic release pipeline
+
+Pushing the new source to `main` should trigger the GitHub Actions workflow, which downloads Godot 4.7.2 and its export templates, exports a universal Mac app, signs it ad hoc, and publishes version `0.4.<run number>` as the latest GitHub release together with its checksum. If the workflow fails, no update is made available; inspect the Actions log. GitHub Actions settings must permit workflow runs and release creation. The app remains installed and the user data is unaffected. A future change to the version scheme will be needed if publishing beyond `0.4.x`.
+
+## Publishing an update manually
 
 1. Change the application version consistently in `project.godot` (`config/version`) and `export_presets.cfg` (`application/version` and `application/short_version`).
 2. Export the project **on a Mac with the matching Godot version and macOS export templates installed**:
