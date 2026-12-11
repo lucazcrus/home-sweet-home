@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repository="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+godot_binary="${GODOT_BIN:-godot}"
+if ! command -v "$godot_binary" >/dev/null 2>&1 && [[ ! -x "$godot_binary" ]]; then
+  echo 'Godot was not found. Set GODOT_BIN to the Godot 4.7.2 executable.' >&2
+  exit 1
+fi
+log_directory="$(mktemp -d)"
+trap 'rm -rf "$log_directory"' EXIT
+
+check() {
+  local label="$1"
+  shift
+  local log_path="$log_directory/$label.log"
+  local status=0
+  "$godot_binary" --headless --path "$repository/godot" "$@" >"$log_path" 2>&1 || status=$?
+  cat "$log_path"
+  # The Godot editor can return 0 even when a script fails to parse.
+  if [[ "$status" -ne 0 ]] || grep -Eq '^(SCRIPT ERROR|ERROR):' "$log_path"; then
+    echo "Godot validation failed: $label" >&2
+    exit 1
+  fi
+}
+
+"$godot_binary" --version
+check import --editor --quit
+check foundation --script res://tests/test_foundation.gd
+check application --script res://tests/test_application.gd -- --no-save --no-restore
+check startup --quit-after 120 -- --no-save --no-restore
+echo 'Home Godot validation passed.'

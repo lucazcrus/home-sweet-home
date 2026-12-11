@@ -1,0 +1,13 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/camera/orbit_camera.tscn" id="2_camera"]
+[ext_resource type="Script" path="res://scripts/ui/home_hud.gd" id="3_hud"]
+
+[node name="Home" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="CameraRig" parent="." instance=ExtResource("2_camera")]
+
+[node name="Interface" type="CanvasLayer" parent="."]
+script = ExtResource("3_hud")

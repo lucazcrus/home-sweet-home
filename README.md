@@ -1,5 +1,13 @@
 # Home Sweet Home · 3D Studio
 
+## Native macOS app — Godot migration
+
+The native Home application lives in [`godot/`](./godot/README.md), using **Godot 4.7.2 Standard**. Open `godot/project.godot` to run the migrated house, desktop camera, furniture editing, local layouts and animated office door. The Blender asset pipeline is documented in [`godot/docs/ASSET_PIPELINE.md`](./godot/docs/ASSET_PIPELINE.md).
+
+This first milestone establishes the native foundation. The living-room visual redesign follows separately. The existing web application below remains available as the original reference.
+
+## Original web application
+
 A web viewer for exploring the home's architecture, lighting and decor in 3D. Built with React, TypeScript, Vite and Three.js/WebGL. The interface is in English.
 
 - 3D, floor plan, front and pool views, plus an indoor walkthrough with ceilings.

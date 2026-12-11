@@ -6,3 +6,11 @@ dist/
 !.env.example
 .DS_Store
 *.dae
+
+# Native Godot application. Imported caches and local exports are reproducible.
+godot/.godot/
+godot/builds/
+godot/export_credentials.cfg
+builds/
+artifacts/
+*.blend1
