@@ -72,32 +72,49 @@ def sha256(path: Path) -> str:
 
 
 def safe_archive_extract(repo: Path, revision: str, prefixes: list[str], dest: Path) -> list[str]:
-    result = subprocess.run(['git', '-C', str(repo), 'archive', '--format=tar', revision, *prefixes], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    if result.returncode:
-        raise MigrationError('Não foi possível extrair os arquivos do commit local: ' + result.stderr.decode(errors='replace'))
+    # Streaming extraction avoids holding large .blend files in RAM.
+    process = subprocess.Popen(
+        ['git', '-C', str(repo), 'archive', '--format=tar', revision, *prefixes],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+    )
     paths: list[str] = []
-    with tarfile.open(fileobj=io.BytesIO(result.stdout), mode='r:') as archive:
-        for item in archive.getmembers():
-            name = PurePosixPath(item.name)
-            if name.is_absolute() or '..' in name.parts or item.issym() or item.islnk():
-                raise MigrationError('Arquivo potencialmente inseguro no commit local: ' + item.name)
-            if not item.isfile():
-                continue
-            target = dest.joinpath(*name.parts)
-            # Never overwrite Godot project files without reviewing the collision.
-            if target.exists():
-                if sha256(target) == hashlib.sha256(archive.extractfile(item).read()).hexdigest():
+    try:
+        with tarfile.open(fileobj=process.stdout, mode='r|') as archive:
+            for item in archive:
+                name = PurePosixPath(item.name)
+                if name.is_absolute() or '..' in name.parts or item.issym() or item.islnk():
+                    raise MigrationError('Arquivo potencialmente inseguro no commit local: ' + item.name)
+                if not item.isfile():
                     continue
-                raise MigrationError('Os dois projetos usam caminhos diferentes com o mesmo nome: ' + str(name))
-            target.parent.mkdir(parents=True, exist_ok=True)
-            with archive.extractfile(item) as source, target.open('wb') as output:
-                shutil.copyfileobj(source, output)
-            paths.append(str(name))
+                target = dest.joinpath(*name.parts)
+                if target.exists():
+                    original_hash = sha256(target)
+                    digest = hashlib.sha256()
+                    with archive.extractfile(item) as source:
+                        for chunk in iter(lambda: source.read(1 << 20), b''):
+                            digest.update(chunk)
+                    if original_hash == digest.hexdigest():
+                        continue
+                    raise MigrationError('Os dois projetos têm alterações no mesmo caminho: ' + str(name))
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with archive.extractfile(item) as source, target.open('wb') as output:
+                    shutil.copyfileobj(source, output, length=1 << 20)
+                paths.append(str(name))
+        if process.wait() != 0:
+            raise MigrationError('git archive falhou: ' + (process.stderr.read().decode(errors='replace')))
+    finally:
+        if process.poll() is None:
+            process.kill()
+            process.wait()
+        if process.stdout:
+            process.stdout.close()
+        if process.stderr:
+            process.stderr.close()
     return paths
 
 
 def assets_from_local(repo: Path, revision: str, dest: Path) -> list[dict]:
-    """Keep generated assets in a Godot-only import folder; do not keep a web public/ tree."""
+    """Save authored GLB/audio in Godot only, not a second runnable web public/ tree."""
     names = git(repo, 'ls-tree', '-r', '--name-only', revision, '--', 'public/').splitlines()
     migrated: list[dict] = []
     for name in names:
@@ -108,12 +125,32 @@ def assets_from_local(repo: Path, revision: str, dest: Path) -> list[dict]:
             continue
         destination = Path('assets/imported') / name[len('public/'):]
         path = dest / destination
+        if path.exists():
+            raise MigrationError('Importação colidiria com outro asset: ' + str(destination))
         path.parent.mkdir(parents=True, exist_ok=True)
-        data = subprocess.run(['git', '-C', str(repo), 'show', f'{revision}:{name}'], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        if data.returncode:
-            raise MigrationError('Falha ao recuperar: ' + name)
-        path.write_bytes(data.stdout)
-        migrated.append({'source': name, 'godot': f'res://{destination.as_posix()}', 'size_bytes': len(data.stdout), 'sha256': hashlib.sha256(data.stdout).hexdigest()})
+        process = subprocess.Popen(['git', '-C', str(repo), 'show', f'{revision}:{name}'], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        digest = hashlib.sha256()
+        total = 0
+        try:
+            with path.open('wb') as output:
+                while True:
+                    chunk = process.stdout.read(1 << 20)
+                    if not chunk:
+                        break
+                    total += len(chunk)
+                    digest.update(chunk)
+                    output.write(chunk)
+            if process.wait() != 0:
+                raise MigrationError('Falha ao recuperar: ' + name + ': ' + process.stderr.read().decode(errors='replace'))
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.wait()
+            if process.stdout:
+                process.stdout.close()
+            if process.stderr:
+                process.stderr.close()
+        migrated.append({'source': name, 'godot': f'res://{destination.as_posix()}', 'size_bytes': total, 'sha256': digest.hexdigest()})
     return migrated
 
 
