@@ -195,6 +195,10 @@ def main() -> int:
         raise MigrationError('Esperava a branch dev/living-room-blender. Branch atual: ' + branch)
     assert_clean(repo)
     local_head = git(repo, 'rev-parse', 'HEAD')
+    author_name = git(repo, 'show', '-s', '--format=%an', local_head)
+    author_email = git(repo, 'show', '-s', '--format=%ae', local_head)
+    if not author_name or not author_email:
+        raise MigrationError('O commit de backup não contém identidade de autor para a integração.')
     if run(['git', '-C', str(repo), 'rev-parse', '--verify', f'{BACKUP_COMMIT}^{{commit}}'], check=False).returncode:
         raise MigrationError('Backup 7f52da2 não está disponível. Não é seguro continuar.')
     ensure_ancestry(repo, BACKUP_COMMIT, local_head, 'O backup 7f52da2 não pertence a esta branch.')
@@ -224,14 +228,14 @@ def main() -> int:
         try:
             # Both histories become parents of a single merge commit. We start
             # from Godot's runnable tree and import curated local sources below.
-            git(staged, 'merge', '--no-ff', '-s', 'ours', '-m', 'Integrate local Blender work and native Home engine', local_head)
+            git(staged, '-c', f'user.name={author_name}', '-c', f'user.email={author_email}', 'merge', '--no-ff', '-s', 'ours', '-m', 'Integrate local Blender work and native Home engine', local_head)
             persisted = safe_archive_extract(repo, local_head, ['assets/blender/', 'docs/', 'tools/'], staged)
             imported = assets_from_local(repo, local_head, staged)
             generate_documentation(staged, local_head, godot_head, imported, persisted)
             git(staged, 'add', '-A')
             changed = git(staged, 'status', '--porcelain=v1')
             if changed:
-                git(staged, 'commit', '-m', 'Preserve latest Blender sources, review notes and authored 3D assets')
+                git(staged, '-c', f'user.name={author_name}', '-c', f'user.email={author_email}', 'commit', '-m', 'Preserve latest Blender sources, review notes and authored 3D assets')
             integrated = git(staged, 'rev-parse', 'HEAD')
             ensure_ancestry(repo, godot_head, integrated, 'Falha na união do histórico Godot.')
             ensure_ancestry(repo, local_head, integrated, 'Falha na união do backup local.')
