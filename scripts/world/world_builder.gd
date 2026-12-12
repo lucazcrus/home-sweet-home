@@ -7,12 +7,19 @@ const HomeObjectScript = preload("res://scripts/objects/home_object.gd")
 const SOURCE_PATH := "res://data/home_source.json"
 const LIVING_ASSETS_PATH := "res://data/living_assets.json"
 const LIVING_FIXED_PATH := "res://data/living_fixed_assets.json"
+const ROOM_ASSET_PATHS := [
+	"res://data/kitchen_assets.json",
+	"res://data/private_room_assets.json",
+	"res://data/outdoor_assets.json",
+]
 const CurtainsScript = preload("res://scripts/living/living_curtains.gd")
 const LivingMaterials = preload("res://scripts/living/living_materials.gd")
+const RoomMaterials = preload("res://scripts/world/room_materials.gd")
 const LivingArchitectureScript = preload("res://scripts/living/living_architecture.gd")
 const FRONT_GLAZING_NAME := "Vidro alto frontal"
 const FRONT_GARDEN_NAME := "Jardim e acesso frontal — extensão estimada por foto"
 const FRONT_CONTEXT_ASSETS := ["res://assets/legacy/facade-site.glb", "res://assets/legacy/fixed-facade.glb"]
+const ROOM_CONTEXTS := {"kitchen": ["pool"], "master": ["pool"], "bath": ["pool"], "office": ["winter"], "guest": ["winter"], "corridor": ["winter"]}
 
 signal curtain_pose_changed(amount: float)
 
@@ -33,6 +40,9 @@ var _living_art: Node3D
 var _living_architecture: Node3D
 var _front_light_materials: Array[StandardMaterial3D] = []
 var _fixed_manifest: Dictionary = {}
+var _room_manifests: Array[Dictionary] = []
+var _static_replacements: Dictionary = {}
+var _room_light_definitions: Dictionary = {}
 
 
 func build_world() -> bool:
@@ -53,6 +63,8 @@ func build_world() -> bool:
 	_fixed_manifest = fixed
 	if not _apply_living_assets():
 		return false
+	if not _apply_room_assets():
+		return false
 	_create_palette()
 	for entry: Dictionary in data.model.objects:
 		if _replaced_fixed_architecture(entry):
@@ -62,20 +74,26 @@ func build_world() -> bool:
 		else:
 			_create_architecture(entry)
 	for entry: Dictionary in data.static_assets:
+		if str(entry.path).is_empty():
+			continue
 		var visual := _load_asset(String(entry.path))
 		if visual == null:
 			return false
 		add_child(visual)
+		_prepare_asset_materials(visual, str(entry.get("material_profile", "legacy")))
 		_restore_legacy_vertex_colors(visual)
 		_prepare_front_context(visual, String(entry.path))
+		_prepare_retained_room_finishes(visual, String(entry.path))
 		if entry.get("collision", false):
-			_add_mesh_collisions(visual)
+			_add_asset_collisions(visual, entry.get("collision_parts", []))
 		_static_assets.append({"node": visual, "room": entry.room, "category": entry.category, "path": entry.path})
 	if not _create_reviewed_fixed_assets():
 		return false
 	_office_door = _load_asset(String(data.office_door_asset))
 	if _office_door != null:
 		add_child(_office_door)
+		_prepare_asset_materials(_office_door, str(data.get("office_door_material_profile", "legacy")))
+		_restore_legacy_vertex_colors(_office_door)
 		_add_mesh_collisions(_office_door)
 		for child: Node in _office_door.find_children("*", "AnimationPlayer", true, false):
 			_door_animation = child as AnimationPlayer
@@ -96,7 +114,10 @@ func build_world() -> bool:
 
 
 func _replaced_fixed_architecture(entry: Dictionary) -> bool:
-	for replaced: Dictionary in _fixed_manifest.get("replaced_architecture", []):
+	var replacements: Array = _fixed_manifest.get("replaced_architecture", []).duplicate()
+	for manifest: Dictionary in _room_manifests:
+		replacements.append_array(manifest.get("replaced_architecture", []))
+	for replaced: Dictionary in replacements:
 		var matches := true
 		for key in ["name", "group", "x", "y", "z", "sx", "sy", "sz"]:
 			if entry.get(key) != replaced.get(key):
@@ -111,6 +132,8 @@ func _create_reviewed_fixed_assets() -> bool:
 	var fixtures: Array = _fixed_manifest.assets.duplicate()
 	if _fixed_manifest.get("wall_details") is Dictionary:
 		fixtures.append(_fixed_manifest.wall_details)
+	for manifest: Dictionary in _room_manifests:
+		fixtures.append_array(manifest.get("assets", []))
 	for entry: Dictionary in fixtures:
 		var visual := _load_asset(str(entry.asset))
 		if visual == null:
@@ -121,35 +144,100 @@ func _create_reviewed_fixed_assets() -> bool:
 		fixture.position = Vector3(entry.position[0], entry.position[1], entry.position[2])
 		fixture.rotation_degrees = Vector3(entry.rotation_degrees[0], entry.rotation_degrees[1], entry.rotation_degrees[2])
 		fixture.add_child(visual)
-		if str(entry.get("material_profile", "legacy")) == "living_reviewed":
-			for mesh: MeshInstance3D in visual.find_children("*", "MeshInstance3D", true, false):
-				for index in mesh.mesh.get_surface_count():
-					var original := mesh.get_active_material(index) as StandardMaterial3D
-					if original != null:
-						var material: StandardMaterial3D = original.duplicate()
-						LivingMaterials.apply(material, "", false, true)
-						mesh.set_surface_override_material(index, material)
+		_prepare_asset_materials(visual, str(entry.get("material_profile", "legacy")))
 		_restore_legacy_vertex_colors(visual)
+		if not bool(entry.get("cast_shadows", true)):
+			for mesh: MeshInstance3D in visual.find_children("*", "MeshInstance3D", true, false):
+				mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if entry.get("collision", false):
 			var parts: Array = entry.get("collision_parts", [])
-			if parts.is_empty():
-				_add_mesh_collisions(visual)
-			else:
-				var body := StaticBody3D.new()
-				body.name = "FixedCollision"
-				body.collision_layer = 1
-				body.collision_mask = 0
-				fixture.add_child(body)
-				for part: Dictionary in parts:
-					var shape := CollisionShape3D.new()
-					var box := BoxShape3D.new()
-					box.size = Vector3(part.size[0], part.size[1], part.size[2])
-					shape.shape = box
-					shape.position = Vector3(part.center[0], part.center[1], part.center[2])
-					shape.quaternion = Quaternion(part.rotation[0], part.rotation[1], part.rotation[2], part.rotation[3])
-					body.add_child(shape)
+			_add_asset_collisions(fixture if not parts.is_empty() else visual, parts)
 		_static_assets.append({"node": fixture, "room": entry.room, "category": entry.category, "path": entry.asset})
 	return true
+
+
+func _add_asset_collisions(parent: Node3D, parts: Array) -> void:
+	if parts.is_empty():
+		_add_mesh_collisions(parent)
+		return
+	var body := StaticBody3D.new()
+	body.name = "FixedCollision"
+	body.collision_layer = 1
+	body.collision_mask = 0
+	parent.add_child(body)
+	for part: Dictionary in parts:
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(part.size[0], part.size[1], part.size[2])
+		shape.shape = box
+		shape.position = Vector3(part.center[0], part.center[1], part.center[2])
+		shape.quaternion = Quaternion(part.rotation[0], part.rotation[1], part.rotation[2], part.rotation[3])
+		body.add_child(shape)
+
+
+func _prepare_asset_materials(visual: Node3D, profile: String) -> void:
+	if profile not in ["living_reviewed", "authored"]:
+		return
+	# Meshes and their imported textures are shared; only the editable finish is
+	# instance-owned. Reimporting an authored room cannot erase its behavior.
+	for mesh: MeshInstance3D in visual.find_children("*", "MeshInstance3D", true, false):
+		for index in mesh.mesh.get_surface_count():
+			var original := mesh.get_active_material(index) as StandardMaterial3D
+			if original == null:
+				continue
+			var material: StandardMaterial3D = original.duplicate()
+			if profile == "living_reviewed":
+				LivingMaterials.apply(material, "", false, true)
+			else:
+				RoomMaterials.apply_authored(material)
+			mesh.set_surface_override_material(index, material)
+
+
+func _apply_room_assets() -> bool:
+	for path: String in ROOM_ASSET_PATHS:
+		var manifest: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if not manifest is Dictionary or manifest.get("schema_version", 0) != 1:
+			push_error("The authored room manifest could not be loaded: " + path)
+			return false
+		_room_manifests.append(manifest)
+		for entry: Dictionary in data.model.objects:
+			var id := str(entry.get("id", ""))
+			if not manifest.get("objects", {}).has(id):
+				continue
+			var asset: Dictionary = manifest.objects[id]
+			data.furniture_assets[id] = asset.asset
+			entry.collision_parts = asset.get("collision_parts", entry.get("collision_parts", []))
+			entry.material_profile = asset.get("material_profile", "authored")
+			entry.tint_materials = asset.get("tint_materials", [entry.get("material", "wood")])
+		for replacement: Dictionary in manifest.get("replaced_static", []):
+			_static_replacements[str(replacement.source)] = str(replacement.replacement)
+			for entry: Dictionary in data.static_assets:
+				if str(entry.path) != str(replacement.source):
+					continue
+				entry.path = str(replacement.replacement)
+				for key in ["material_profile", "category", "collision", "collision_parts"]:
+					if replacement.has(key):
+						entry[key] = replacement[key]
+		for fixture: Dictionary in manifest.get("light_fixtures", []):
+			_room_light_definitions[str(fixture.id)] = fixture
+		if manifest.has("office_door_asset"):
+			data.office_door_asset = manifest.office_door_asset
+			data.office_door_material_profile = "authored"
+	return true
+
+
+func resolve_static_asset_path(path: String) -> String:
+	return str(_static_replacements.get(path, path))
+
+
+func resolve_light_fixture(original: Dictionary) -> Dictionary:
+	# Stable saved light IDs survive a geometry replacement, including fixtures
+	# whose reviewed diffuser has moved within the same original cabinetry.
+	var fixture := original.duplicate(true)
+	fixture.merge(_room_light_definitions.get(str(original.id), {}), true)
+	if fixture.has("asset"):
+		fixture.asset = resolve_static_asset_path(str(fixture.asset))
+	return fixture
 
 
 func _apply_living_assets() -> bool:
@@ -297,15 +385,22 @@ func _create_architecture(entry: Dictionary) -> void:
 	visual.name = "Surface"
 	visual.mesh = mesh
 	visual.material_override = _materials.get(entry.material, _materials.warmWhite)
-	if String(entry.name) == FRONT_GLAZING_NAME:
-		# One optical surface avoids compositing the front and back of a thick,
-		# milky alpha box. Its original physical collider remains unchanged below.
+	if entry.material == "glass":
+		# Window panes remain solid to the walker, but transmit the direct sun.
+		visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if entry.material == "glass" and minf(dimensions.x, dimensions.z) < 0.08:
+		# One optical surface avoids compositing front/back faces into milky
+		# glazing. The original full-thickness physical collider stays below.
 		var pane := QuadMesh.new()
-		pane.size = Vector2(dimensions.x, dimensions.y)
+		var side_facing := dimensions.x < dimensions.z
+		pane.size = Vector2(dimensions.z if side_facing else dimensions.x, dimensions.y)
 		visual.mesh = pane
+		visual.set_meta("pane_axis", "x" if side_facing else "z")
+		if side_facing:
+			visual.rotation.y = PI * 0.5
 		visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var glass := StandardMaterial3D.new()
-		glass.resource_name = "LivingClearGlazing"
+		glass.resource_name = "LivingClearGlazing" if String(entry.name) == FRONT_GLAZING_NAME else "HomeClearGlazing"
 		glass.albedo_color = Color(0.93, 0.97, 0.96, 0.075)
 		glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		glass.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -319,6 +414,8 @@ func _create_architecture(entry: Dictionary) -> void:
 			var detailed: StandardMaterial3D = visual.material_override.duplicate()
 			LivingMaterials.apply(detailed, detail_key, true)
 			visual.material_override = detailed
+	else:
+		visual.material_override = RoomMaterials.architecture(visual.material_override, entry)
 	body.add_child(visual)
 	var collision := CollisionShape3D.new()
 	var box := BoxShape3D.new()
@@ -397,6 +494,31 @@ func _prepare_front_context(visual: Node3D, path: String) -> void:
 			diffuser.emission_energy_multiplier = 0.0
 			surface.set_surface_override_material(0, diffuser)
 			_front_light_materials.append(diffuser)
+
+
+func _prepare_retained_room_finishes(visual: Node3D, path: String) -> void:
+	# These two batches have one verified material role each. The guest-bath
+	# "oak" batch also contains an ivory door and dark handle, so it deliberately
+	# keeps its original finish rather than texturing unrelated pieces as wood.
+	var surface_name := ""
+	var finish := ""
+	if path == "res://assets/legacy/fixed-officeBath.glb":
+		surface_name = "Surface_2"
+		finish = "oak"
+	elif path == "res://assets/legacy/fixed-corridor.glb":
+		surface_name = "Surface_1"
+		finish = "plaster"
+	if finish.is_empty():
+		return
+	for mesh: MeshInstance3D in visual.find_children("*", "MeshInstance3D", true, false):
+		if str(mesh.name) != surface_name:
+			continue
+		for index in mesh.mesh.get_surface_count():
+			var original := mesh.get_active_material(index) as StandardMaterial3D
+			if original != null:
+				var material: StandardMaterial3D = original.duplicate()
+				LivingMaterials.apply(material, finish, true)
+				mesh.set_surface_override_material(index, material)
 
 
 func set_lighting_preset(preset: String) -> void:
@@ -482,7 +604,27 @@ func _find_room(id: String) -> Dictionary:
 func _room_matches(id: String) -> bool:
 	if _active_room == "all" or id == "all" or id == _active_room:
 		return true
+	if id in ROOM_CONTEXTS.get(_active_room, []):
+		return true
 	return (_active_room == "facade" and id == "garage") or (_active_room == "garage" and id == "facade")
+
+
+func is_room_present(id: String, view: String = "") -> bool:
+	if view.is_empty():
+		return _room_matches(id)
+	if view == "all" or id == "all" or id == view or id in ROOM_CONTEXTS.get(view, []):
+		return true
+	return view in ["garage", "facade"] and id in ["garage", "facade"]
+
+
+func _is_window_context(source: Dictionary) -> bool:
+	var contexts: Array = ROOM_CONTEXTS.get(_active_room, [])
+	var group := str(source.group)
+	# Keep existing exterior geometry outside the isolated room's actual window.
+	# Whole interior floor slabs are still clipped, so other rooms do not reappear.
+	if "pool" in contexts and group in ["Pátio e piscina", "Paredes do pátio"]:
+		return true
+	return "winter" in contexts and group == "Paredes jardim de inverno"
 
 
 func _apply_visibility() -> void:
@@ -498,7 +640,8 @@ func _apply_visibility() -> void:
 		# Keep the original finite footprint rather than clipping it to the room
 		# or creating a second backdrop/landscape.
 		var front_garden: bool = _active_room == "living" and String(item.source.name) == FRONT_GARDEN_NAME
-		if not room.is_empty() and not front_garden:
+		var window_context := _is_window_context(item.source)
+		if not room.is_empty() and not front_garden and not window_context:
 			var bounds: Dictionary = room.bounds
 			minimum.x = maxf(minimum.x, float(bounds.x1) - 0.13)
 			minimum.z = maxf(minimum.z, float(bounds.z1) - 0.13)
@@ -509,7 +652,7 @@ func _apply_visibility() -> void:
 		if item.category == "roof":
 			show = show and _roof_visible
 		elif item.category == "site":
-			show = show and (front_garden or _active_room in ["all", "facade", "garage", "pool", "winter"])
+			show = show and (front_garden or window_context or _active_room in ["all", "facade", "garage", "pool", "winter"])
 		elif item.category == "wall":
 			show = show and _walls_mode != "hidden"
 			if _walls_mode == "low" and not item.keep_full:
@@ -520,7 +663,8 @@ func _apply_visibility() -> void:
 			if visual.mesh is BoxMesh:
 				(visual.mesh as BoxMesh).size = maximum - minimum
 			elif visual.mesh is QuadMesh:
-				(visual.mesh as QuadMesh).size = Vector2(maximum.x - minimum.x, maximum.y - minimum.y)
+				var pane_width := maximum.z - minimum.z if str(visual.get_meta("pane_axis", "z")) == "x" else maximum.x - minimum.x
+				(visual.mesh as QuadMesh).size = Vector2(pane_width, maximum.y - minimum.y)
 			visual.position = (minimum + maximum) * 0.5 - center
 		var shadow: MeshInstance3D = item.get("shadow")
 		if shadow != null:
@@ -552,7 +696,7 @@ func _apply_visibility() -> void:
 	if _office_door != null:
 		_office_door.visible = _active_room in ["all", "office", "officeBath"]
 	if _water != null:
-		_water.visible = _active_room in ["all", "pool"]
+		_water.visible = _room_matches("pool")
 	if _curtains != null:
 		_curtains.visible = _active_room in ["all", "living"] and _walls_mode != "hidden"
 	if _living_art != null:

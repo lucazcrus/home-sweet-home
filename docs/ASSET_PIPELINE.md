@@ -22,7 +22,7 @@ The first shipping target is macOS. iPad and iPhone distribution is deferred.
   Store editable `.blend` files outside the application import tree, or in a directory containing `.gdignore`. Running the app
   must not require Blender or any development tools on the second Mac.
 - Add interaction scripts, collision shapes and material overrides in a wrapper
-  `.tscn`, not inside the generated import cache. Reimporting the GLB must retain
+  node or `.tscn`, not inside the generated import cache. Reimporting the GLB must retain
   the behavior and stable identity of the object.
 
 ## Reproducible smoke fixture
@@ -103,7 +103,7 @@ of the same generation command; there is one project and one active pipeline.
 | Dining table and six chairs | 74,916 | 40 | 80,000 triangles / 40 surfaces |
 | Fixed rack, buffet and pendant | 106,972 | 14 | 110,000 triangles / 14 surfaces |
 
-A single reviewed template remains below 120,000 triangles. These are geometry
+A single reviewed living-room template remains below 120,000 triangles. These are geometry
 budgets before imported LODs; native Mac performance requires device validation.
 Original context, curtains, architecture and device visuals are outside these
 furniture budgets.
@@ -170,6 +170,138 @@ preserved TV backlight; the context suite passed 33 checks,
 including original leaf colors in both partitions. These results establish
 resource and behavior correctness, not Apple GPU frame rate.
 
+## Other reviewed rooms — 0.8
+
+The kitchen, primary bedroom, guest bedroom, office, winter garden and garage
+now use their recovered reviewed sources in the same root project. Three
+manifests extend the existing living-room contract:
+
+| Manifest | Runtime assets | Preparation |
+| --- | --- | --- |
+| `data/kitchen_assets.json` | `assets/kitchen/` | `tools/blender/build_kitchen.py` |
+| `data/private_room_assets.json` | `assets/bedrooms/`, `assets/office/` | `tools/blender/build_private_rooms.py` |
+| `data/outdoor_assets.json` | `assets/garden/`, `assets/garage/` | `tools/blender/build_outdoor_rooms.py` |
+
+The generators share the existing offline Meshopt decoder, import settings and
+texture-mipmap preparation. They preserve the reviewed geometry, normal maps,
+directional UVs and material roles. The private-room pipeline also applies the
+documented restrained treatment to bedding color maps and normalizes editable
+tint maps in linear light. Original compressed inputs remain unchanged and
+excluded from the application's import tree.
+
+```bash
+python3 tools/blender/build_kitchen.py
+python3 tools/blender/build_private_rooms.py
+python3 tools/blender/build_outdoor_rooms.py
+godot --headless --path . --editor --quit
+godot --headless --path . --script res://tests/test_kitchen_assets.gd -- --no-save --no-restore
+godot --headless --path . --script res://tests/test_private_room_assets.gd -- --no-save --no-restore
+godot --headless --path . --script res://tests/test_outdoor_assets.gd -- --no-save --no-restore
+godot --headless --path . --script res://tests/test_room_presentation.gd -- --no-save --no-restore
+```
+
+### Replacement contract
+
+`objects` maps existing movable furniture IDs to prepared GLBs, independent tint
+slots and compound collision parts. `assets` describes fixed placements.
+`replaced_architecture` uses exact source signatures; `replaced_static` maps an
+old static path to its residual or uses an empty replacement to suppress a
+complete old batch. These fields are processed before the house is built, so
+the reviewed assembly does not sit on top of its predecessor.
+
+`light_fixtures` supplies geometry-specific patches to existing fixture IDs.
+The world resolves the final asset paths before the light factory inspects
+actual vertices and binds a target. The reviewed kitchen's lower niche strip
+and hood lenses therefore follow their real locations. Fixed diffusers use the
+canonical `light` material, and movable shades use `lampshade`; runtime lighting
+owns independent emission and power. These fixture patches are distinct from
+saved `environment.light_overrides`, which remain per-ID booleans.
+
+The office door is prepared separately while preserving its original hinge,
+`Open` animation and 84.6° endpoint. Its collision follows the animated leaf.
+The primary headboard residual and winter-garden frame partition copy retained
+attributes exactly and reject source triangles crossing removal boundaries.
+The two restored garden fixture bodies are counted separately from preserved
+geometry. Replacement provenance and hashes are stored beside each manifest.
+
+### Measured resource sets
+
+| Set | Triangles | Material surfaces | Scope |
+| --- | ---: | ---: | --- |
+| Kitchen | 113,116 | 42 | Complete reviewed assembly, including three shared stools |
+| Primary bedroom | 235,528 | 47 | Furniture, headboard and retained room context |
+| Guest bedroom | 61,472 | 12 | Bed and nightstand |
+| Office | 207,720 | 68 | Furniture, fixed fittings and reviewed animated door |
+| Winter garden | 377,165 | 38 | Reviewed planting, tree, stonework and gravel |
+| Garage | 366,990 | 48 | Two complete reviewed cars |
+
+These sets exclude shared architecture and ceilings. The garden's separate
+580-triangle context contains its preserved frame and restored fixtures. The
+largest private-room template is the 171,416-triangle primary bed. Limits are
+per manifest; the earlier living-room limits do not imply a 120,000-triangle
+limit for every asset in the house.
+
+Three kitchen stools share five meshes. Paired bedroom lamps and nightstands
+share their templates while keeping editable colors and power independent.
+Car surfaces are batched only when their authored materials match. The cars
+retain PBR color/roughness/metal/glass factors and contain no source image
+textures; they should not be described as newly textured cars.
+
+Compound boxes describe cabinetry, furniture and vehicles. The kitchen keeps
+its real sink opening and island knee recess; the office keeps its L-shaped
+desk opening; the garage keeps the central aisle. There is no collision per
+leaf or pebble, and small gravel does not cast individual shadows. Native
+frame rate and memory remain unmeasured.
+
+### Retained architecture and presentation
+
+`scripts/world/room_materials.gd` preserves reviewed PBR maps and adds metric
+finishes to the original architectural boxes. Wood and porcelain floors keep
+their source color, slab dimensions and physical collision. Architectural
+glass transmits direct sun while remaining solid to the walker. Six bounded
+daylight fills at existing openings have no additional shadow maps and remain
+independent of the living curtain.
+
+Bathrooms and the corridor retain their original modeled geometry. Two
+verified legacy surfaces receive targeted detail: the office powder-room wood
+vanity and the hallway's white ceiling profile. The guest powder-room batch
+named `oak` also contains an ivory door and dark handle; it deliberately avoids
+an indiscriminate wood-texture override. Ceramics, mirrors and fixture glow
+keep their original material roles.
+
+The two kitchen glass materials use ordinary Alpha to respect the source's
+uniform-alpha `BLEND` intent, without changing opacity or roughness.
+
+A separate sampling regression produced black fragments on untextured kitchen
+finishes and car paint in the inspected software renderer. Changing only the
+texture filter removed those fragments in actual engine captures. Both
+`HomeRoomMaterials.apply_authored` and the reviewed living-material preparation
+now use anisotropic mipmapped filtering only when an actual albedo map exists.
+Scalar-only finishes use linear mipmapped filtering, avoiding anisotropic
+sampling of the fallback white texture with constant UVs. This preserves source
+color, opacity, roughness, metallic response, normal lighting and the real maps;
+it does not replace surfaces with white or unshaded materials.
+
+The room-presentation regression compares three actual kitchen materials and
+both car paints against their imported PBR values. It also verifies that the
+primary bed and living rug retain every authored albedo, normal, roughness,
+metallic and AO map and their anisotropic filtering. The suite passes 191
+checks. This room integration and the observed sampling correction are complete.
+The final consolidated gate passed 1,991 distinct checks across 18 suites and
+the 70-check slow-frame repeat, with no failures. The universal export and its
+isolated packaged startup also passed; publication and native Mac review remain
+pending. Local reflection probes remain disabled in the
+production configuration. [Six actual production captures](rooms/README.md)
+document the integrated rooms in Forward+ with software Vulkan at 1440 × 900;
+they do not establish native Metal appearance or performance.
+
+Detailed source accounting and individual engine results are in
+[kitchen/QUALITY.md](kitchen/QUALITY.md),
+[private-rooms/QUALITY.md](private-rooms/QUALITY.md), and
+[outdoors/QUALITY.md](outdoors/QUALITY.md). The room-presentation suite also
+checks actual visibility context, six daylight sources and supported walking
+entry in all thirteen rooms. It does not claim every route has been walked.
+
 ## macOS export
 
 Install **4.7.2 export templates** with Editor → Manage Export Templates. The
@@ -177,11 +309,11 @@ checked-in `macOS` preset exports a Universal 2 app (Intel and Apple Silicon) as
 `builds/Home-macOS.zip`, using built-in ad-hoc signing and no notarization.
 
 ```bash
-mkdir -p builds
-godot --headless --path . --export-release macOS builds/Home-macOS.zip
+bash tools/export-home-macos.sh builds/Home-macOS.zip
 ```
 
-The output ZIP contains the standalone `.app`; the other Mac does not need Godot.
+The canonical exporter runs the relevant gate and packages the standalone
+`.app`, installer, updater and instructions; the other Mac does not need Godot.
 The ZIP can be produced on Linux, but creating a DMG requires macOS. Ad-hoc signing
 does not provide Apple notarization, so a downloaded build can require the normal
 first-open approval in macOS. No developer credentials are stored in the preset.

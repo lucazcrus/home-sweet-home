@@ -1,6 +1,6 @@
 # Home — revisão de experiência para Mac
 
-Atualizado em 12 de dezembro de 2026. Escopo: aplicativo pessoal de Lucas e Fernanda, primeiro nos Macs, com uma única base Godot.
+Atualizado em 12 de dezembro de 2026. Fonte atual: 0.8.0. Escopo: aplicativo pessoal de Lucas e Fernanda, primeiro nos Macs, com uma única base Godot. Por orientação do Lucas, a integração dos outros ambientes acontece antes da revisão dele no Mac.
 
 ## Problemas que orientam a revisão
 
@@ -42,7 +42,19 @@ Os volumes de interação pertencem às peças reais. Uma parede ou móvel visí
 
 Cada luminária tem uma escolha independente, persistida somente depois de uma intervenção. Sem essa escolha, acompanha Day/Evening/Night; uma luz explicitamente desligada permanece desligada ao trocar a atmosfera. TV, soundbar e backlight compartilham um único estado e uma única entrada no histórico. Tela, indicador e notas dão retorno imediato; as notas representam o estado ligado, sem reprodução de áudio nesta etapa.
 
-Desfazer/refazer e salvar/abrir incluem essas escolhas. Layouts anteriores continuam válidos e recebem os padrões de dispositivos automáticos/desligados. O isolamento de um cômodo esconde os alvos fora dele, preservando suas escolhas para quando o usuário retornar.
+Desfazer/refazer e salvar/abrir incluem essas escolhas. Layouts anteriores continuam válidos e recebem os padrões de dispositivos automáticos/desligados. O isolamento de um cômodo esconde os alvos de ambientes sem relação com ele, preservando suas escolhas para quando o usuário retornar. As peças do pátio ou jardim mantidas como contexto pelas janelas continuam ligadas à sua geometria visível.
+
+## Continuidade entre os ambientes
+
+Os modelos revisados de cozinha, quartos, escritório, jardim e garagem mantêm a mesma planta, os mesmos identificadores e as posições salvas. A mudança de qualidade do modelo não exige remontar um layout existente nem aprender outra forma de navegar. Banheiros e circulação conservam a geometria original com refinamento de acabamentos.
+
+Isolar um cômodo continua deixando ver o exterior correspondente pelas aberturas: pátio a partir da cozinha e ala principal; jardim de inverno a partir do escritório, hóspedes e corredor. Isso preserva a orientação espacial e evita que uma janela pareça abrir para um fundo vazio. Cômodos sem relação permanecem ocultos.
+
+Os vidros deixam a iluminação entrar, mas continuam sendo uma barreira física. A entrada em Walk procura uma posição com piso de apoio e espaço para o corpo, em vez de reutilizar uma posição de câmera de fotografia que possa estar dentro de um móvel. Os treze ambientes passaram nessa verificação de entrada; isso ainda não comprova a navegação completa em todas as rotas ou o conforto do trackpad no Mac.
+
+As **60 luminárias registradas** mantêm o acionamento por clique e os estados salvos, inclusive quando seu modelo é substituído. A luz difusa das seis aberturas acompanha Day/Evening/Night e não funciona como uma luminária com interruptor. Fechar a cortina da sala não escurece os demais cômodos. Não foram acrescentados painéis ou controles técnicos para esses ajustes de material e iluminação.
+
+A integração dos seis ambientes está concluída. A revisão interna corrigiu as manchas pretas que ocultavam o acabamento de vidros, cooktop e carrocerias nas capturas da engine. A correção preserva cores, transparência, rugosidade, metais e os mapas de detalhe dos tecidos. O usuário continua explorando a mesma casa pelos mesmos controles; a revisão nos Macs permanece para depois desta entrega.
 
 ## Tela cheia
 
@@ -54,9 +66,13 @@ A [orientação de tela cheia da Apple](https://developer.apple.com/design/human
 
 `tests/test_hud.gd` executa o HUD no Godot com eventos de entrada reais da engine. Verifica cliques em zoom e cor, passagem de rolagem entre UI e cena, Explore/Edit, seleção contextual, ajuda, restauração dos controles, legibilidade das mensagens de erro e limites de layout em 1000 × 680 e 1440 × 900. `tests/test_devices.gd` verifica cliques efetivamente despachados na engine, arrasto iniciado sobre um abajur, obstrução física, controle da cortina e da TV, salvamento e histórico. `tests/test_light_fixtures.gd` e `tests/test_media.gd` verificam emissão individual, transições e pausa dos dispositivos. `tests/test_curtains.gd` continua verificando a prévia, confirmação e cancelamento dos gestos da cortina.
 
+Na etapa 0.8, `tests/test_room_presentation.gd` passou 191 verificações de identidade dos ambientes, acabamento sem deslocamento dos pisos, contexto pelas janelas, iluminação difusa independente da cortina e entrada de caminhada com física real. A suíte também protege a correção de filtragem e a preservação dos materiais PBR e dos mapas de tecido. As suítes da cozinha, dos ambientes privados e dos exteriores verificam os recursos importados e os espaços físicos dos novos modelos. O gate consolidado final passou **1.991 verificações distintas em 18 suítes**, além da repetição de **70 verificações com quadros lentos**, sem falhas. A correção dos artefatos observados está concluída; o pacote universal 0.8.0 foi exportado e verificado; a publicação remota ainda está pendente. A aceitação visual nativa continua reservada aos Macs.
+
 Capturas reais da engine em 1440 × 900 foram revisadas nos estados Explore e Edit. Essa revisão confirmou a separação entre grupos e a quebra do nome do sofá no inspetor, além de motivar a redução da mensagem inferior e um rótulo mais claro para a escolha de cor personalizada. A captura usa renderização de software em modo Compatibility; ela permite avaliar a composição da UI, sem comprovar aparência ou desempenho da renderização nativa no Mac.
 
-Esses testes não medem conforto no trackpad físico, legibilidade em todos os monitores ou integração com VoiceOver. A validação visual e a avaliação de navegação nos Macs continuam necessárias antes de considerar a experiência concluída. A interface atual prioriza navegação por atalhos de cena; uma revisão específica de acesso completo por teclado e tecnologia assistiva permanece um trabalho separado.
+As [capturas dos seis ambientes da etapa 0.8](rooms/README.md) registram o app de produção em 1440 × 900 com Forward+ e Vulkan por software, sem substituir geometria, materiais ou iluminação para a imagem. Elas documentam a continuidade da casa e os acabamentos corrigidos, mantendo a mesma limitação em relação à aparência e ao desempenho nativos.
+
+Esses testes não medem conforto no trackpad físico, legibilidade em todos os monitores ou integração com VoiceOver. A revisão visual e a avaliação de navegação nos Macs ficam para depois da rodada dos ambientes, conforme solicitado, e continuam necessárias antes de considerar a experiência concluída. A interface atual prioriza navegação por atalhos de cena; uma revisão específica de acesso completo por teclado e tecnologia assistiva permanece um trabalho separado.
 
 ## Referências de design
 

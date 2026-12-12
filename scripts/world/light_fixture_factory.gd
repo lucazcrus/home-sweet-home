@@ -9,17 +9,21 @@ const Catalog = preload("res://scripts/world/light_catalog.gd")
 var _world: Node3D
 var _assets: Dictionary = {}
 var _geometry: Dictionary = {}
+var definitions: Array[Dictionary] = []
 
 
 func setup(world: Node3D) -> void:
 	_world = world
 	_assets.clear()
 	_geometry.clear()
+	definitions.clear()
+	for entry in Catalog.definitions():
+		definitions.append(world.resolve_light_fixture(entry) if world.has_method("resolve_light_fixture") else entry)
 	for node: Node in world.find_children("*", "Node3D", true, false):
 		if not node.scene_file_path.is_empty():
 			_assets[node.scene_file_path] = node
 	var covered_assets: Dictionary = {}
-	for entry in Catalog.definitions():
+	for entry in definitions:
 		if entry.has("asset"):
 			covered_assets[str(entry.asset)] = true
 	for path: String in covered_assets:

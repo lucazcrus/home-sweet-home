@@ -1,0 +1,993 @@
+{
+  "schema_version": 1,
+  "objects": {},
+  "assets": [
+    {
+      "id": "winter-planting",
+      "room": "winter",
+      "category": "decor",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation_degrees": [
+        0,
+        0,
+        0
+      ],
+      "material_profile": "authored",
+      "collision": false,
+      "collision_parts": [],
+      "cast_shadows": true,
+      "source": {
+        "asset": "assets/imported/winter-garden/garden.glb",
+        "sha256": "d470451c6b5e47f232871c45b4f81d875496149b8d0305bcb638a4a44bbd23b6",
+        "commit": "7f52da2f8058088a1c78a056a194e92634ce25ea"
+      },
+      "asset": "res://assets/garden/winter-planting.glb",
+      "local_bounds": {
+        "min": [
+          7.120703,
+          0.249992,
+          4.785117
+        ],
+        "max": [
+          9.689131,
+          1.01,
+          7.59375
+        ]
+      },
+      "triangles": 141860,
+      "surface_count": 11,
+      "texture_count": 10,
+      "bytes": 4105032,
+      "sha256": "2cd4fbc615e6d678467ce87a2cffb768e5616325aab5ae877408a493e4ae6de6",
+      "materials": [
+        "Bordadura · oliva nas pontas.001",
+        "Bordadura · rebrota.001",
+        "Bordadura · verde natural.001",
+        "Bordadura · verde profundo.001",
+        "Costela de folha tropical",
+        "Folhagem tropical · folha jovem.001",
+        "Folhagem tropical · folha madura.001",
+        "Folhagem tropical · rebrota translúcida.001",
+        "Folhagem tropical · verde natural.001",
+        "Nervuras laterais em oliva",
+        "Pecíolo verde e nervura da bordadura"
+      ]
+    },
+    {
+      "id": "winter-stonework",
+      "room": "winter",
+      "category": "decor",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation_degrees": [
+        0,
+        0,
+        0
+      ],
+      "material_profile": "authored",
+      "collision": true,
+      "collision_parts": [
+        {
+          "center": [
+            8.325,
+            0.13,
+            6.165
+          ],
+          "size": [
+            2.85,
+            0.18,
+            3.03
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "center": [
+            6.91,
+            0.245,
+            6.165
+          ],
+          "size": [
+            0.035,
+            0.11,
+            2.975
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "center": [
+            9.74,
+            0.245,
+            6.165
+          ],
+          "size": [
+            0.035,
+            0.11,
+            2.975
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "center": [
+            8.325,
+            0.245,
+            4.66
+          ],
+          "size": [
+            2.85,
+            0.11,
+            0.035
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "center": [
+            8.325,
+            0.245,
+            7.67
+          ],
+          "size": [
+            2.85,
+            0.11,
+            0.035
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "center": [
+            7.24,
+            0.277,
+            4.93
+          ],
+          "size": [
+            0.34,
+            0.036,
+            0.27
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "center": [
+            7.24,
+            0.277,
+            5.5
+          ],
+          "size": [
+            0.34,
+            0.036,
+            0.27
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "center": [
+            7.24,
+            0.277,
+            6.07
+          ],
+          "size": [
+            0.34,
+            0.036,
+            0.27
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "center": [
+            7.24,
+            0.277,
+            6.64
+          ],
+          "size": [
+            0.34,
+            0.036,
+            0.27
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "center": [
+            7.24,
+            0.277,
+            7.21
+          ],
+          "size": [
+            0.34,
+            0.036,
+            0.27
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "cast_shadows": true,
+      "source": {
+        "asset": "assets/imported/winter-garden/garden.glb",
+        "sha256": "d470451c6b5e47f232871c45b4f81d875496149b8d0305bcb638a4a44bbd23b6",
+        "commit": "7f52da2f8058088a1c78a056a194e92634ce25ea"
+      },
+      "asset": "res://assets/garden/winter-stonework.glb",
+      "local_bounds": {
+        "min": [
+          6.892422,
+          0.040156,
+          4.642422
+        ],
+        "max": [
+          9.757578,
+          0.299688,
+          7.687578
+        ]
+      },
+      "triangles": 1654,
+      "surface_count": 11,
+      "texture_count": 13,
+      "bytes": 802304,
+      "sha256": "8f7a8d9787326e5d960c23c26846c435dd9234f0acb7d6133b4a8855eeb94f02",
+      "materials": [
+        "Canteiro · terra compactada.001",
+        "Borda do canteiro · carvalho no sentido do veio.003",
+        "Borda do canteiro · carvalho no sentido do veio.002",
+        "Canteiro · granilha entre seixos.001",
+        "Passos · arenito bege.001",
+        "Passos · calcário quente.001",
+        "Passos · arenito claro.001"
+      ]
+    },
+    {
+      "id": "winter-tree",
+      "room": "winter",
+      "category": "decor",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation_degrees": [
+        0,
+        0,
+        0
+      ],
+      "material_profile": "authored",
+      "collision": true,
+      "collision_parts": [
+        {
+          "center": [
+            8.365,
+            0.78,
+            6.165
+          ],
+          "size": [
+            0.1,
+            1.05,
+            0.1
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "cast_shadows": true,
+      "source": {
+        "asset": "assets/imported/winter-garden/garden.glb",
+        "sha256": "d470451c6b5e47f232871c45b4f81d875496149b8d0305bcb638a4a44bbd23b6",
+        "commit": "7f52da2f8058088a1c78a056a194e92634ce25ea"
+      },
+      "asset": "res://assets/garden/winter-tree.glb",
+      "local_bounds": {
+        "min": [
+          7.954844,
+          0.253805,
+          5.682578
+        ],
+        "max": [
+          8.817148,
+          1.939687,
+          6.594687
+        ]
+      },
+      "triangles": 58782,
+      "surface_count": 2,
+      "texture_count": 4,
+      "bytes": 2004528,
+      "sha256": "26e2c35e9f993636f02c4e5a3771548672567bb7aad89f9bbfde041d334a07ee",
+      "materials": [
+        "Árvore · folha viva com nervuras e transmissão.001",
+        "Árvore · casca estriada e ramos lignificados.001"
+      ]
+    },
+    {
+      "id": "winter-wall",
+      "room": "winter",
+      "category": "wall_detail",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation_degrees": [
+        0,
+        0,
+        0
+      ],
+      "material_profile": "authored",
+      "collision": true,
+      "collision_parts": [
+        {
+          "center": [
+            9.735,
+            1.34,
+            6.165
+          ],
+          "size": [
+            0.061,
+            2.64,
+            3.08
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "cast_shadows": true,
+      "source": {
+        "asset": "assets/imported/winter-garden/garden.glb",
+        "sha256": "d470451c6b5e47f232871c45b4f81d875496149b8d0305bcb638a4a44bbd23b6",
+        "commit": "7f52da2f8058088a1c78a056a194e92634ce25ea"
+      },
+      "asset": "res://assets/garden/winter-wall.glb",
+      "local_bounds": {
+        "min": [
+          9.703125,
+          0.023438,
+          4.629844
+        ],
+        "max": [
+          9.765625,
+          2.65625,
+          7.700156
+        ]
+      },
+      "triangles": 17934,
+      "surface_count": 8,
+      "texture_count": 11,
+      "bytes": 2872864,
+      "sha256": "f0fe102afdd12636e0cf6524bb83bb7787a062123f73aecd3da4c6ff5c176851",
+      "materials": [
+        "Parede · junta de assentamento recuada.001",
+        "Parede · arenito castanho.001",
+        "Parede · xisto quente.001",
+        "Parede · ocre mineral.001",
+        "Parede · quartzito escuro.001",
+        "Parede · pedra mel envelhecida.001",
+        "Parede · marrom ferruginoso.001",
+        "Parede · cinza esverdeado.001"
+      ]
+    },
+    {
+      "id": "winter-gravel",
+      "room": "winter",
+      "category": "decor",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation_degrees": [
+        0,
+        0,
+        0
+      ],
+      "material_profile": "authored",
+      "collision": false,
+      "collision_parts": [],
+      "cast_shadows": false,
+      "source": {
+        "asset": "assets/imported/winter-garden/garden.glb",
+        "sha256": "d470451c6b5e47f232871c45b4f81d875496149b8d0305bcb638a4a44bbd23b6",
+        "commit": "7f52da2f8058088a1c78a056a194e92634ce25ea"
+      },
+      "asset": "res://assets/garden/winter-gravel.glb",
+      "local_bounds": {
+        "min": [
+          6.925781,
+          0.234375,
+          4.679688
+        ],
+        "max": [
+          9.703125,
+          0.269531,
+          7.621094
+        ]
+      },
+      "triangles": 156935,
+      "surface_count": 6,
+      "texture_count": 8,
+      "bytes": 4727384,
+      "sha256": "14e1c55dca6a34eb308002a7a09ae76016b097595dd2d41b89bfabe93ad55bda",
+      "materials": [
+        "Seixos · terracota gasta.001",
+        "Seixos · óxido suave.001",
+        "Seixos · areia ferruginosa.001",
+        "Seixos · rosado fosco.001",
+        "Seixos · argila escura.001",
+        "Seixos · óxido marrom.001"
+      ]
+    },
+    {
+      "id": "garage-tiggo",
+      "label": "Tiggo 5x",
+      "room": "garage",
+      "category": "decor",
+      "position": [
+        1.75,
+        0.055,
+        17.58
+      ],
+      "rotation_degrees": [
+        0,
+        0,
+        0
+      ],
+      "material_profile": "authored",
+      "collision": true,
+      "collision_parts": [
+        {
+          "center": [
+            0,
+            0.645,
+            0
+          ],
+          "size": [
+            1.8,
+            0.79,
+            4.44
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "center": [
+            0,
+            1.32,
+            -0.49
+          ],
+          "size": [
+            1.53,
+            0.56,
+            2.65
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "center": [
+            -0.81,
+            0.352,
+            -1.315
+          ],
+          "size": [
+            0.22,
+            0.7,
+            0.7
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "center": [
+            -0.81,
+            0.352,
+            1.315
+          ],
+          "size": [
+            0.22,
+            0.7,
+            0.7
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "center": [
+            -0.96,
+            1.17,
+            0.63
+          ],
+          "size": [
+            0.12,
+            0.105,
+            0.235
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "center": [
+            0.81,
+            0.352,
+            -1.315
+          ],
+          "size": [
+            0.22,
+            0.7,
+            0.7
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "center": [
+            0.81,
+            0.352,
+            1.315
+          ],
+          "size": [
+            0.22,
+            0.7,
+            0.7
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "center": [
+            0.96,
+            1.17,
+            0.63
+          ],
+          "size": [
+            0.12,
+            0.105,
+            0.235
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "source": {
+        "asset": "assets/imported/garage/tiggo.glb",
+        "sha256": "16d693b88e70719d694c7bf1df5dd1d8b5b09dd44c041bb3d175d61f985960d3",
+        "commit": "7f52da2f8058088a1c78a056a194e92634ce25ea"
+      },
+      "asset": "res://assets/garage/tiggo.glb",
+      "local_bounds": {
+        "min": [
+          -1.015625,
+          0.000977,
+          -2.242188
+        ],
+        "max": [
+          1.015625,
+          1.676758,
+          2.255704
+        ]
+      },
+      "triangles": 193428,
+      "surface_count": 25,
+      "texture_count": 0,
+      "bytes": 8867512,
+      "sha256": "9b3ab2bd0062b0084d87cb1e82bb51d9539bdcaa1baa6f6fe47bf2d2fe5f3426",
+      "materials": [
+        "Brake rotor and caliper",
+        "Brushed silver bumper insert",
+        "Cabin and trim",
+        "Cabin and trim.001",
+        "Cabin and trim.002",
+        "Cabin and trim.003",
+        "Cabin and trim.004",
+        "Cabin and trim.005",
+        "Cabin and trim.006",
+        "Cabin and trim.010",
+        "Diamond-cut aluminium",
+        "Graphite moulding",
+        "Graphite wheel",
+        "Obsidian metallic",
+        "Piano black",
+        "Recessed charcoal",
+        "Red light guide",
+        "Reverse lens",
+        "Satin black polymer",
+        "Satin chrome",
+        "Smoked garnet lens",
+        "Tyre grooves",
+        "Tyre sidewall",
+        "Glazing.004",
+        "Glazing"
+      ]
+    },
+    {
+      "id": "garage-volvo",
+      "label": "Volvo EX30",
+      "room": "garage",
+      "category": "decor",
+      "position": [
+        4.38,
+        0.055,
+        17.58
+      ],
+      "rotation_degrees": [
+        0,
+        0,
+        0
+      ],
+      "material_profile": "authored",
+      "collision": true,
+      "collision_parts": [
+        {
+          "center": [
+            0,
+            0.645,
+            0
+          ],
+          "size": [
+            1.8,
+            0.79,
+            4.31
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "center": [
+            0,
+            1.2850000000000001,
+            -0.49
+          ],
+          "size": [
+            1.53,
+            0.49,
+            2.65
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "center": [
+            -0.81,
+            0.352,
+            -1.325
+          ],
+          "size": [
+            0.22,
+            0.7,
+            0.7
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "center": [
+            -0.81,
+            0.352,
+            1.325
+          ],
+          "size": [
+            0.22,
+            0.7,
+            0.7
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "center": [
+            -0.96,
+            1.17,
+            0.63
+          ],
+          "size": [
+            0.12,
+            0.105,
+            0.235
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "center": [
+            0.81,
+            0.352,
+            -1.325
+          ],
+          "size": [
+            0.22,
+            0.7,
+            0.7
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "center": [
+            0.81,
+            0.352,
+            1.325
+          ],
+          "size": [
+            0.22,
+            0.7,
+            0.7
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "center": [
+            0.96,
+            1.17,
+            0.63
+          ],
+          "size": [
+            0.12,
+            0.105,
+            0.235
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "source": {
+        "asset": "assets/imported/garage/volvo.glb",
+        "sha256": "39b63a1f29bd96513b72fd6e7bbafb853c878b04d3e0d959899aee0f707c3d4d",
+        "commit": "7f52da2f8058088a1c78a056a194e92634ce25ea"
+      },
+      "asset": "res://assets/garage/volvo.glb",
+      "local_bounds": {
+        "min": [
+          -1.015992,
+          0.000977,
+          -2.175781
+        ],
+        "max": [
+          1.016234,
+          1.5625,
+          2.195195
+        ]
+      },
+      "triangles": 173562,
+      "surface_count": 23,
+      "texture_count": 0,
+      "bytes": 7571944,
+      "sha256": "f27f89fe933e8c646487c0071c5d59233d6ee578fe1e63fdb47dbe39ab649092",
+      "materials": [
+        "Brake rotor and caliper.001",
+        "Cabin and trim.011",
+        "Cabin and trim.012",
+        "Cabin and trim.013",
+        "Cabin and trim.014",
+        "Cabin and trim.015",
+        "Cabin and trim.016",
+        "Cabin and trim.017",
+        "Cabin and trim.018",
+        "Cloud Blue solid",
+        "Cool opal LED",
+        "Dark glass edge",
+        "Diamond-cut aluminium.001",
+        "Graphite wheel.001",
+        "Piano black.001",
+        "Red light guide.001",
+        "Satin black polymer.001",
+        "Smoked garnet lens.001",
+        "Smoked lamp housing",
+        "Tyre grooves.001",
+        "Tyre sidewall.001",
+        "Glazing.010",
+        "Glazing.006"
+      ]
+    }
+  ],
+  "replaced_architecture": [],
+  "replaced_static": [
+    {
+      "source": "res://assets/legacy/fixed-winter.glb",
+      "replacement": "res://assets/garden/garden-context.glb",
+      "material_profile": "legacy",
+      "collision": false,
+      "source_provenance": {
+        "asset": "assets/imported/winter-garden/fixed-winter-source.glb",
+        "sha256": "55e4861dc7b18a5d02a5644469495e163a7f52ec71c350c09f5c109fa2bb0bfd",
+        "commit": "7f52da2f8058088a1c78a056a194e92634ce25ea"
+      },
+      "source_triangles": 31572,
+      "preserved_triangles": 300,
+      "replaced_landscape_triangles": 31272,
+      "restored_fixture_triangles": 280,
+      "restored_fixture_ids": [
+        "winter-floor-spot",
+        "winter-wall-spot"
+      ],
+      "asset": "res://assets/garden/garden-context.glb",
+      "local_bounds": {
+        "min": [
+          6.721938,
+          0.0525,
+          4.55
+        ],
+        "max": [
+          9.7025,
+          2.4175,
+          7.78
+        ]
+      },
+      "triangles": 580,
+      "surface_count": 5,
+      "texture_count": 0,
+      "bytes": 31048,
+      "sha256": "38cfe3c9c70f244058fcf60ab9da9cd122a1f8ffc7b4ea410cb515e07e0006e2",
+      "materials": [
+        "LegacyPBR",
+        "oak",
+        "LegacyPBR",
+        "LegacyPBR",
+        "garden_fixture_body",
+        "light"
+      ]
+    },
+    {
+      "source": "res://assets/legacy/fixed-garage.glb",
+      "replacement": "",
+      "source_provenance": {
+        "asset": "assets/legacy/fixed-garage.glb",
+        "sha256": "a03d03698ce541a75990515897f152f92dad96d6cb016537b85d4ab8b3f61532",
+        "commit": "7f52da2f8058088a1c78a056a194e92634ce25ea"
+      },
+      "source_triangles": 113212,
+      "replacement_ids": [
+        "garage-tiggo",
+        "garage-volvo"
+      ]
+    }
+  ],
+  "budgets": {
+    "winter": {
+      "triangles": 377165,
+      "max_triangles": 380000,
+      "surfaces": 38,
+      "max_surfaces": 38,
+      "box_colliders": 12
+    },
+    "garage": {
+      "triangles": 366990,
+      "max_triangles": 370000,
+      "surfaces": 48,
+      "max_surfaces": 48,
+      "box_colliders": 16
+    }
+  },
+  "notes": [
+    "Original garden layout, all reviewed source triangles and two car poses are preserved.",
+    "Old winter landscaping and both old cars are fully replaced, not overlaid.",
+    "The 300 original sliding-frame/handle triangles retain exact position, normal, UV and color attributes.",
+    "Two original garden fixtures absent from the migration batch are restored from source dimensions; canonical light material starts off.",
+    "Five garden assets separate stone wall visibility and tiny-gravel shadows without duplicating geometry.",
+    "No leaf or pebble colliders; rigid bases, trunk and cars use authored box collision.",
+    "Identical rigid car materials are batched: 32 to 25 Tiggo surfaces, 28 to 23 Volvo surfaces. No geometry decimation.",
+    "Godot generates distance LODs and embedded texture mipmaps during import. Native Mac performance remains unmeasured."
+  ]
+}

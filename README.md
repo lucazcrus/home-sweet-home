@@ -2,7 +2,7 @@
 
 A personal 3D home app for Lucas and Fernanda. **One project, one entry point: `project.godot` at the repository root.** Godot is the active application. The earlier React/Three.js/Swift work is preserved in Git history and its authored assets, not maintained as a second application.
 
-**Current source: 0.7.0 · Engine: Godot 4.7.2 Standard · Language: GDScript.** macOS is the current target; iPad and iPhone are deferred. CI assigns an increasing patch number to each published build. See [STATUS.md](STATUS.md) for completed work, validation limits and remaining tasks.
+**Current source: 0.8.0 · Engine: Godot 4.7.2 Standard · Language: GDScript.** macOS is the current target; iPad and iPhone are deferred. The reviewed kitchen, office, bedrooms, winter garden and garage are now integrated in this same house. CI assigns an increasing patch number to each published build. See [STATUS.md](STATUS.md) for completed work, validation limits and remaining tasks.
 
 ## Open and update Home
 
@@ -10,11 +10,11 @@ Download the application from the [latest GitHub release](https://github.com/luc
 
 The existing installation remains the application to keep in the Dock. Opening this build from `/Applications/Home.app` or `~/Applications/Home.app` configures a user update agent for that exact path. The optional `Install-Home.command` also preserves an existing installation. Updates check GitHub Releases every six hours, wait while Home is open, verify the downloaded package and replace the app at the same path. They retain bundle ID `work.lucascruz.home`, its icon and personal layouts. See [AUTO_UPDATES.md](docs/AUTO_UPDATES.md).
 
-An older app without an update agent needs to receive and open this build once. Publishing a release does not prove that any particular Mac has downloaded it. Pushing source alone does not create a binary update: the release workflow must succeed.
+An older app without an update agent needs to receive and open a build with that agent once. Publishing a release does not prove that any particular Mac has downloaded it. Pushing source alone does not create a binary update: the release workflow must succeed. The 0.8.0 universal package has been exported and its packaged runtime verified; publication as a GitHub release is still pending.
 
 ## Develop in the existing repository
 
-The advanced Mac work was integrated at `f285895`, and GitHub was subsequently confirmed at `d4a41a4` before this finishing pass. The old one-time Git reconciliation is complete; the normal source of truth is `main` in this repository. Do not replace the source folder with the application ZIP. App releases contain the executable and installer; this repository contains the editable project.
+The advanced Mac work was integrated at `f285895`. GitHub `main` was confirmed at `742385b` (the 0.7 source) during this round; the 0.8 changes still need publication. The old one-time Git reconciliation is complete; the normal source of truth is `main` in this repository. Do not replace the source folder with the application ZIP. App releases contain the executable and installer; this repository contains the editable project.
 
 For development, install [Godot 4.7.2 Standard](https://godotengine.org/download/archive/4.7.2-stable/), import the root `project.godot` and press F5. `tools/run-home-macos.command` also launches it. No npm installation or web server is needed. A remote coding session does not directly update a separate Finder folder on the user's Mac.
 
@@ -46,7 +46,30 @@ Home opens in normal fullscreen on a fresh installation and remembers subsequent
 
 A short click operates a visible light, TV/soundbar or curtain in Explore, Edit and Walk. A drag continues to navigate or move furniture; it never switches a device, even if it returns to its starting pixel. A small pointer hint explains the available action. Real visible walls and furniture block actions behind them. Room settings contains curtain opening, walls, roof and the office door. Curtains can stop at intermediate positions and reverse without snapping; one slider gesture creates one undo entry. The atmosphere menu offers Day, Evening and Night with transitions. Diagnostics begin hidden. The interface is built in Godot with system fonts, restrained colors and macOS-style grouping; it is not an AppKit or Liquid Glass implementation. [UX.md](docs/UX.md) documents the design decisions and remaining usability checks.
 
-## Living-room visual pass
+## Reviewed rooms
+
+Six further rooms now load the project's reviewed assets. Geometry replacements retain the original house plan, room IDs, movable furniture IDs and saved layouts. Older overlapping batches are removed before the replacements are added.
+
+| Room | Active work |
+| --- | --- |
+| Kitchen | Oak cabinetry, mineral worktops, detailed appliances, sink and three shared oak-and-linen stools; the real sink opening and island knee recess remain clear |
+| Primary bedroom | Upholstered bed, layered bedding, paired nightstands and opal lamps, and the continuous headboard; existing rug, stool and surrounding context are retained |
+| Guest bedroom | Reviewed oak bed, bedding and nightstand at the original positions |
+| Office | Double desk, two ergonomic chairs, rug, sage cabinet, shelves and decor; the reviewed hidden door keeps its original hinge and animation |
+| Winter garden | Detailed planting, tree, stone wall, stepping stones and gravel; original paths and two existing fixture identities remain |
+| Garage | Complete Tiggo and Volvo models with original parking positions and a clear central aisle |
+
+Bathrooms and the hallway retain their existing geometry. Their architectural floors and walls receive metric finishes, with targeted wood detail on the office powder-room vanity and plaster detail on the hallway ceiling profile. They are not newly remodeled bathroom assets. The primary bedroom's retained rug and stool also remain explicitly distinguished from reviewed models.
+
+The room manifests record measured bounds, provenance, collision and resource budgets. Materials keep authored PBR maps and directional UVs; repeated furniture shares geometry while colors and power states stay independent. Fine gravel and foliage have no per-piece physics. Details are in [kitchen/QUALITY.md](docs/kitchen/QUALITY.md), [private-rooms/QUALITY.md](docs/private-rooms/QUALITY.md) and [outdoors/QUALITY.md](docs/outdoors/QUALITY.md).
+
+Room isolation retains the existing courtyard or garden visible through its windows: kitchen, primary bedroom and bathroom keep courtyard context; office, guest bedroom and hallway keep the winter garden. Six bounded daylight fills at the original openings use no additional shadow maps and remain independent of the living-room curtain. Architectural glazing keeps its physical collider while transmitting direct sun. All thirteen rooms passed supported walking-entry and capsule-clearance checks; this does not establish that every walking route has been exercised.
+
+Integration is complete for these room assets. The black sampling artifacts on kitchen glass, the cooktop and car paint are resolved in the inspected engine captures. The correction keeps anisotropic filtering for actual albedo maps and uses ordinary mipmapped filtering for scalar-only finishes; original colors, opacity, roughness and metal response remain intact. Native Mac appearance and sustained performance remain pending, as requested after this room round.
+
+[Six production room captures](docs/rooms/README.md) show the integrated house using Forward+ with software Vulkan at 1440 × 900. They preserve the production geometry, materials and lighting and are not Mac performance benchmarks.
+
+## Living room and interactions
 
 Fourteen stable furniture IDs use eight GLBs prepared from the original reviewed living-room export: sofa, two leather chairs, coffee and side tables, rug, lamp, dining table and six dining chairs. Repeated chairs share geometry while retaining independent colors. The assets retain modeled seams, upholstery, directional wood grain, leather details, books, pottery and rug edges. Positions, floor pivots and saved layouts remain compatible.
 
@@ -54,13 +77,13 @@ The standing living budget remains **245,840 triangles / 35 surfaces**, below it
 
 The existing room now has porcelain joints at their original 0.90 m spacing, slim skirting, a perimeter window frame and ceiling joints that follow cutaway visibility. The clear pane retains its original physical collider. The room view preserves the real front garden, path and sill; static GLB vertex colors are restored so foliage and wood no longer render white. Curtains fit the existing recess behind the lintel, finish 20 mm above the floor and retain clearance from the original furniture. Their track and carriers share a single instanced mesh.
 
-The lighting controller balances daylight, local window fill and warm interior lights. It connects 58 authored fixtures to their actual visible geometry, including all three movable lamps; absent source fixtures do not create phantom buttons. Explicit On/Off choices survive Day/Evening/Night changes. Only the dining pendant adds a local fixture shadow map; other fixture lights have short ranges and no shadow maps. Hidden cutaway walls/roofs retain their full shadow envelope, and local curtain opening affects window fill. The movable table lamp carries its own light. Sky/environment reflections remain enabled. Local room-probe reflections are temporarily disabled in the production configuration after repeatable Forward+ artifacts; direct lighting, soft shadows and material detail remain active. The prepared probe still supports event-driven caching for later native evaluation, through the development setting `home/rendering/local_reflections`. This is an artistic real-time approximation, not a physical lighting simulation or full global illumination. See [living-room/QUALITY.md](docs/living-room/QUALITY.md) for provenance, budgets and limitations.
+The lighting controller balances daylight, local window fill and warm interior lights. It connects **60 authored fixtures** to their actual visible geometry, including all three movable lamps; absent source fixtures do not create phantom buttons. Explicit On/Off choices survive Day/Evening/Night changes. Only the dining pendant adds a local fixture shadow map; other fixture lights have short ranges and no shadow maps. Hidden cutaway walls/roofs retain their full shadow envelope, and local curtain opening affects only its own window fill. The movable table lamp carries its own light. Sky/environment reflections remain enabled. Local room-probe reflections are temporarily disabled in the production configuration after repeatable Forward+ artifacts; direct lighting, soft shadows and material detail remain active. The prepared probe still supports event-driven caching for later native evaluation, through the development setting `home/rendering/local_reflections`. This is an artistic real-time approximation, not a physical lighting simulation or full global illumination. See [living-room/QUALITY.md](docs/living-room/QUALITY.md) for provenance, budgets and limitations.
 
 The TV console, dining buffet and pendant now use the reviewed source models: **106,972 triangles / 14 surfaces**. Their old geometry is removed precisely, preserving the TV panel and positions. Twenty-two simple cabinet collision shapes preserve the openings. Existing wall frames, shelves, books and plants are separated from the old batch so they follow hidden-wall views; source colors and leaf behavior remain intact.
 
 The original soundbar and a TV with the original dimensions are restored. One power state fades the screen, soundbar indicator and existing TV backlight together. Three small depth-tested music notes animate above the soundbar. The ambient screen is generated locally; this does not play music, video or Spotify. The visual media set uses **3,260 triangles**, up to **9 surfaces**, no additional Light3D and no network access. Its animation stops when switched off, hidden or in the background.
 
-Other rooms retain the current Godot geometry. Their richer recovered source assets are preserved under `assets/imported/` and `assets/blender/`, but are not all enabled in the live scene. Improving the living room does not mean that the entire original web experience has already been ported.
+The reviewed room models are active alongside this living-room work. Real media playback, weather and the remaining browser-only features are still separate tasks.
 
 ## Layouts on two Macs
 
@@ -85,7 +108,9 @@ The format remains `home-godot-layout` version 1. Old native layouts retain thei
 | `scripts/storage/` | Layout validation and atomic saving |
 | `data/` | Stable house layout and authored-asset manifest |
 | `assets/living/`, `assets/materials/`, `assets/media/` | Active living furniture, material resources and media devices |
-| `assets/legacy/` | Still-used geometry elsewhere in the same house |
+| `assets/kitchen/`, `assets/bedrooms/`, `assets/office/` | Active reviewed kitchen and private-room models |
+| `assets/garden/`, `assets/garage/` | Active winter garden and complete car models |
+| `assets/legacy/` | Retained architecture/context and original batches tracked by replacement manifests |
 | `assets/blender/`, `assets/imported/` | Preserved authoring sources, excluded from app export |
 | `assets/platform/check-updates.sh` | Canonical updater shipped with the app |
 | `tests/`, `tools/` | Regression gates, generation, capture and release tooling |
@@ -94,11 +119,14 @@ Godot uses meters with Y up. Original coordinates map `(x,y,z)` to `(x,z,y)`, fu
 
 ## Rebuild assets
 
-Committed GLBs and textures are ready to use. The current living-room preparation consumes the preserved reviewed export, decodes its mesh compression and replaces the eight movable templates, three fixed fixtures and legacy partition in place:
+Committed GLBs and textures are ready to use. The preparation tools consume preserved reviewed exports, decode their transport compression offline and regenerate the active assets and exact replacements in place:
 
 ```bash
 python3 tools/blender/build_living_room.py
 python3 tools/blender/build_media_device.py
+python3 tools/blender/build_kitchen.py
+python3 tools/blender/build_private_rooms.py
+python3 tools/blender/build_outdoor_rooms.py
 ```
 
 Development dependencies are NumPy, Pillow and `meshoptimizer==0.2.30a0`; they are not runtime dependencies. Godot runs the texture post-import step when it imports those GLBs. The original source export is retained unchanged. [ASSET_PIPELINE.md](docs/ASSET_PIPELINE.md) describes scale, materials and animation conventions. Blender/Cycles renders from `tools/blender/render_living_room.py` are asset previews, not screenshots of the application.
@@ -112,7 +140,7 @@ bash tools/validate-godot.sh
 bash tools/export-home-macos.sh
 ```
 
-The validator imports the project, runs fourteen real-engine suites, repeats the curtain suite with one simulated frame per second and checks startup. This pass reached **1,370 distinct suite checks with no failures**, plus the 70-check slow-frame repeat, 14 updater tests and 6 package tests; see [VALIDATION.md](docs/VALIDATION.md). It detects logged Godot errors even when the engine exits with status zero. Tests use `--no-save --no-restore` where they open the app and never configure a personal update agent.
+The validator imports the project, executes real-engine suites, repeats the curtain suite with one simulated frame per second and checks startup. The final 0.8 gate passed **1,991 distinct checks across 18 suites**, plus the **70-check slow-frame repeat**, with no failures. Dedicated room checks cover actual geometry, materials, physics, fixture power and walking entry. The 191-check room-presentation suite also guards the sampling correction while comparing original PBR values and mapped textile detail. The release process includes 14 updater tests and 6 package tests. Current execution evidence belongs in [VALIDATION.md](docs/VALIDATION.md). The gate detects logged Godot errors even when the engine exits with status zero. Tests use `--no-save --no-restore` where they open the app and never configure a personal update agent.
 
 The exporter validates by default, creates a temporary package, checks bundle identity/version/icon/universal architecture, and starts the exported PCK from an empty directory to catch missing resources. Only a successful package replaces `builds/Home-macOS.zip` and its sidecar SHA-256. Native CI also verifies its code signature and generated update-agent plist. The release ZIP contains Home.app, the optional installer, its canonical updater and instructions; it does not contain another source repository or Git bundle.
 
@@ -120,6 +148,6 @@ The exporter validates by default, creates a temporary package, checks bundle id
 
 ## Validation boundary
 
-Forward+ with Metal is configured for macOS, with fallback drivers. The foreground cap is 60 FPS; that is a target, not a benchmark. Software Compatibility captures verify the actual scene and UI composition. Headless tests verify behavior, geometry, imported material resources and saved-layout compatibility. Neither proves performance on Lucas's or Fernanda's Mac.
+Forward+ with Metal is configured for macOS, with fallback drivers. The foreground cap is 60 FPS; that is a target, not a benchmark. Actual engine captures using software rendering verify scene and UI composition and the observed material correction. Headless tests verify behavior, geometry, imported material resources and saved-layout compatibility. Neither proves performance on Lucas's or Fernanda's Mac.
 
-Native acceptance still includes appearance in Metal, fullscreen Spaces behavior, physical mouse/trackpad feel, frame pacing, memory, heat and the first real automatic update. The next visual scope is acceptance of the complete living room on the Macs, followed by progressive replacement of the other rooms' reviewed assets. Spotify, actual media playback, weather, full keyboard accessibility and cross-device synchronization remain separate work.
+Native acceptance still includes appearance in Metal, fullscreen Spaces behavior, physical mouse/trackpad feel, frame pacing, memory, heat and the first real automatic update. The other-room integration, internal rendering correction, consolidated gate and universal export are complete. GitHub publication remains pending. Spotify, actual media playback, weather, full keyboard accessibility and cross-device synchronization remain separate work.

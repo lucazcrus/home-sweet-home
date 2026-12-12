@@ -8,6 +8,14 @@ signal light_power_changed(id: String, enabled: bool)
 const Catalog = preload("res://scripts/world/light_catalog.gd")
 const FixtureFactory = preload("res://scripts/world/light_fixture_factory.gd")
 const LOCAL_REFLECTIONS_SETTING := "home/rendering/local_reflections"
+const ROOM_WINDOW_FILLS := [
+	{"room": "kitchen", "position": Vector3(3.325, 2.13, 9.50), "look": Vector3(3.60, 0.95, 12.0), "range": 5.6, "strength": 0.90},
+	{"room": "master", "position": Vector3(4.35, 2.05, 3.35), "look": Vector3(5.05, 0.85, 1.55), "range": 4.4, "strength": 0.65},
+	{"room": "office", "position": Vector3(8.325, 2.10, 4.36), "look": Vector3(8.35, 0.95, 2.45), "range": 4.0, "strength": 0.75},
+	{"room": "guest", "position": Vector3(8.325, 2.10, 7.99), "look": Vector3(8.25, 0.80, 9.25), "range": 3.8, "strength": 0.70},
+	{"room": "bath", "position": Vector3(1.05, 2.06, 3.48), "look": Vector3(1.40, 1.00, 1.80), "range": 3.0, "strength": 0.40},
+	{"room": "corridor", "position": Vector3(6.60, 2.10, 6.165), "look": Vector3(6.00, 0.80, 6.00), "range": 3.5, "strength": 0.50},
+]
 
 const PROFILES := {
 	"day": {"sun": 0.30, "sun_color": Color("fff5e6"), "rotation": Vector3(-46, -24, 0), "ambient": 0.30, "ambient_color": Color("d7dfe5"), "background": Color("e1e5e7"), "exposure": 0.88, "window": 0.32, "lamps": 0.0, "sky_top": Color("91aec5"), "sky_horizon": Color("e1e3dc")},
@@ -19,6 +27,7 @@ var environment: Environment
 var sun: DirectionalLight3D
 var warm_lights: Array[OmniLight3D] = []
 var window_lights: Array[SpotLight3D] = []
+var room_window_lights: Array[SpotLight3D] = []
 var reflection: ReflectionProbe
 var _sky_material: ProceduralSkyMaterial
 var _transition: Tween
@@ -104,8 +113,30 @@ func _create_lights() -> void:
 		add_child(light)
 		light.look_at(Vector3(8.1, 1.25, 15.4))
 		window_lights.append(light)
-	# Fixture sources are attached only after the real world has been built.
-	# No unowned broad room light remains on when a user switches a lamp off.
+	# A bounded approximation of diffuse daylight at the six original openings.
+	# These soft fills have no additional shadow maps and no per-frame script.
+	# They follow the sky preset, independently of switchable household fixtures.
+	for definition: Dictionary in ROOM_WINDOW_FILLS:
+		var light := SpotLight3D.new()
+		light.name = "Daylight_" + str(definition.room)
+		light.position = definition.position
+		light.spot_range = float(definition.range)
+		light.spot_angle = 76.0
+		light.spot_angle_attenuation = 0.55
+		light.spot_attenuation = 0.75
+		light.light_color = Color("edf2f5")
+		# This approximates diffuse bounce, not a visible lamp reflected as a
+		# large white oval in the nearby glazing or polished appliances.
+		light.light_specular = 0.0
+		light.light_size = 0.45
+		light.shadow_enabled = false
+		light.set_meta("room", str(definition.room))
+		light.set_meta("strength", float(definition.strength))
+		add_child(light)
+		light.look_at(definition.look)
+		room_window_lights.append(light)
+	# Switchable fixture sources attach only after the real world has been built.
+	# Daylight at an opening remains independent of the household lamp switches.
 
 
 func bind_world(world: Node3D) -> void:
@@ -118,7 +149,7 @@ func bind_world(world: Node3D) -> void:
 	_bound_world = world
 	_factory.setup(world)
 	var objects: Dictionary = world.get_objects()
-	for entry in Catalog.definitions():
+	for entry in _factory.definitions:
 		var id := str(entry.id)
 		if _fixtures.has(id):
 			continue
@@ -329,6 +360,8 @@ func _set_window_level(value: float) -> void:
 	var transmission := lerpf(0.25, 1.0, _curtain_opening)
 	for light in window_lights:
 		light.light_energy = _window_level * transmission
+	for light in room_window_lights:
+		light.light_energy = _window_level * float(light.get_meta("strength"))
 
 
 func set_room(id: String) -> void:
@@ -337,6 +370,8 @@ func set_room(id: String) -> void:
 	reflection.visible = _local_reflections_enabled and _living_visible
 	for light in window_lights:
 		light.visible = _living_visible
+	for light in room_window_lights:
+		light.visible = id == "all" or id == str(light.get_meta("room"))
 	for fixture: Dictionary in _fixtures.values():
 		if not fixture.movable:
 			(fixture.anchor as Node3D).visible = _fixture_room_visible(fixture)
@@ -358,6 +393,8 @@ func _fixture_room_visible(fixture: Dictionary) -> bool:
 	if _active_room == "all" or _active_room == room:
 		return true
 	if _active_room in ["garage", "facade"] and room in ["garage", "facade"]:
+		return true
+	if _bound_world != null and _bound_world.has_method("is_room_present") and _bound_world.is_room_present(room, _active_room):
 		return true
 	return _active_room == "living" and room == "facade"
 

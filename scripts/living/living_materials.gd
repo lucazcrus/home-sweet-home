@@ -42,7 +42,9 @@ static func apply(material: StandardMaterial3D, surface: String = "", world_spac
 static func _apply_reviewed_finish(material: StandardMaterial3D) -> void:
 	# The review export has directional UVs and baked PBR maps. Replacing those
 	# with the generic detail library erased its wood grain, leather and rug.
-	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	# Untextured scalar finishes must not anisotropically sample the engine's
+	# fallback albedo. Actual image maps still retain their oblique-angle detail.
+	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC if material.albedo_texture != null else BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var key := material.resource_name.to_lower()
 	if key in ["upholstery", "fabric", "sage", "throw", "throw_fringe", "upholstery_welt", "upholstery_stitch", "linen", "rug_fiber", "rug_binding", "book_linen"]:
 		# Godot does not reproduce the source glTF sheen extension. This small,

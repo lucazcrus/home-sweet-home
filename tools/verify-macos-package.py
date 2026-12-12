@@ -112,7 +112,7 @@ func _run() -> void:
         push_error("The exported runtime is missing the current updater script.")
         quit(1)
         return
-    for path in ["res://scripts/ui/home_hud.gd", "res://scripts/camera/orbit_camera.gd", "res://scripts/platform/app_updates.gd", "res://assets/living/living-sofa.glb", "res://assets/materials/linen_normal.png"]:
+    for path in ["res://scripts/ui/home_hud.gd", "res://scripts/camera/orbit_camera.gd", "res://scripts/platform/app_updates.gd", "res://assets/living/living-sofa.glb", "res://assets/materials/linen_normal.png", "res://assets/kitchen/kitchen-fittings.glb", "res://assets/bedrooms/suite-bed.glb", "res://assets/bedrooms/guest-bed.glb", "res://assets/office/office-door.glb", "res://assets/garden/winter-tree.glb", "res://assets/garage/volvo.glb"]:
         if not ResourceLoader.exists(path):
             push_error("Missing exported resource: " + path)
             quit(1)
@@ -126,6 +126,10 @@ func _run() -> void:
         await process_frame
     if current_scene == null:
         push_error("The exported Home scene did not remain open.")
+        quit(1)
+        return
+    if not current_scene.get("_world_ready"):
+        push_error("The exported Home scene did not finish building every room.")
         quit(1)
         return
     current_scene.queue_free()

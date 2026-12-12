@@ -271,9 +271,9 @@ def linear_to_srgb(value):
     return np.where(value <= 0.0031308, value * 12.92, 1.055 * value ** (1.0 / 2.4) - 0.055)
 
 
-def refine_fabric_albedo(material, document, views):
+def refine_fabric_albedo(material, document, views, force=False):
     pbr = material.get("pbrMetallicRoughness", {})
-    if material["name"] not in REFINED_FABRICS or "baseColorTexture" not in pbr:
+    if (not force and material["name"] not in REFINED_FABRICS) or "baseColorTexture" not in pbr:
         return
     image_index = document["textures"][pbr["baseColorTexture"]["index"]]["source"]
     image = document["images"][image_index]

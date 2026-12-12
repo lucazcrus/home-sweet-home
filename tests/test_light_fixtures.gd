@@ -39,10 +39,10 @@ func _run() -> void:
 
 func _test_geometry() -> void:
 	var ids: Array = _lighting.get_light_ids()
-	_check(ids.size() == 58, "Only 58 fixtures with actual exported geometry are registered")
-	for id in ["living-pendant", "living-lamp", "suite-lamp-a", "suite-lamp-b", "office-shelf-1", "kitchen-hood-1", "garage-wall-1", "pool-spot-1"]:
+	_check(ids.size() == 60, "Exactly 60 fixtures bind to the current room geometry, including the kitchen return and both real garden lights (actual: %d)" % ids.size())
+	for id in ["living-pendant", "living-lamp", "suite-lamp-a", "suite-lamp-b", "office-shelf-1", "kitchen-hood-1", "kitchen-return", "winter-floor-spot", "winter-wall-spot", "garage-wall-1", "pool-spot-1"]:
 		_check(_lighting.has_light(id), "The existing fixture is bound: " + id)
-	for id in ["ceiling-8.5-2.8", "ceiling-8.1-17", "kitchen-return", "winter-wall-spot"]:
+	for id in ["ceiling-8.5-2.8", "ceiling-8.1-17"]:
 		_check(not _lighting.has_light(id), "Missing source geometry creates no invisible interaction: " + id)
 	var all_owned := true
 	var all_bounds_valid := true

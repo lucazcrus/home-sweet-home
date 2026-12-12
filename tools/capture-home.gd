@@ -3,6 +3,19 @@ extends SceneTree
 ## Use a graphical display and -- --no-save --no-restore --preview-output=...
 
 var _app: Node3D
+const ROOM_VIEWS := {
+	"kitchen": [Vector3(6.18, 1.74, 13.75), Vector3(3.55, 1.20, 11.85), 66.0],
+	"master": [Vector3(3.95, 1.72, 3.14), Vector3(5.55, 1.05, 1.35), 69.0],
+	"guest": [Vector3(7.04, 1.68, 10.48), Vector3(8.62, 0.99, 8.67), 68.0],
+	"office": [Vector3(7.02, 1.74, 4.20), Vector3(8.73, 1.12, 2.55), 68.0],
+	"winter": [Vector3(6.45, 1.85, 6.85), Vector3(8.42, 1.00, 6.10), 68.0],
+	"garage": [Vector3(3.35, 2.25, 23.00), Vector3(3.35, 1.05, 17.60), 56.0],
+	"officeBath": [Vector3(7.02, 1.66, 1.26), Vector3(8.65, 1.13, 0.60), 73.0],
+	"guestBath": [Vector3(7.43, 1.64, 11.03), Vector3(9.05, 1.15, 11.65), 73.0],
+	"bath": [Vector3(1.88, 1.72, 1.91), Vector3(1.10, 1.05, 2.85), 73.0],
+	"corridor": [Vector3(6.25, 1.66, 10.4), Vector3(6.25, 1.37, 4.5), 65.0],
+	"pool": [Vector3(5.20, 2.66, 8.89), Vector3(2.43, 0.75, 5.80), 65.0],
+}
 
 
 func _initialize() -> void:
@@ -36,7 +49,7 @@ func _run() -> void:
 	var preset := _argument("--preview-preset", "day")
 	# Dining opens onto the kitchen/hall. Keep the actual adjacent house in
 	# that review instead of photographing the isolation cut through the passage.
-	_app._set_room("all" if mode in ["overview", "dining"] else "living")
+	_app._set_room(mode if ROOM_VIEWS.has(mode) else "all" if mode in ["overview", "dining"] else "living")
 	_app.set_lighting_preset(preset, false, true)
 	# Review the same real devices in both states without reading personal saves.
 	# Every other capture retains the default switched-off media baseline.
@@ -51,6 +64,11 @@ func _run() -> void:
 		camera.fov = 63.0
 		camera.global_position = Vector3(6.92, 1.78, 15.45)
 		camera.look_at(Vector3(8.28, 1.08, 17.72))
+		if ROOM_VIEWS.has(mode):
+			var view: Array = ROOM_VIEWS[mode]
+			camera.global_position = view[0]
+			camera.look_at(view[1])
+			camera.fov = float(view[2])
 		if mode == "material":
 			camera.global_position = Vector3(7.75, 1.12, 16.65)
 			camera.look_at(Vector3(9.0, 0.70, 17.40))
@@ -74,6 +92,16 @@ func _run() -> void:
 			_app.select_object(_app.world.get_objects()["living-sofa"])
 	if OS.get_cmdline_user_args().has("--preview-clean"):
 		_app.hud.toggle_chrome()
+	# Reproduce the diagnosed untextured-sampler regression without modifying
+	# the production project, useful when evaluating a different renderer.
+	if _argument("--preview-diagnostic", "") == "untextured-filter":
+		for mesh: MeshInstance3D in _app.world.find_children("*", "MeshInstance3D", true, false):
+			if mesh.mesh == null:
+				continue
+			for index in mesh.mesh.get_surface_count():
+				var material := mesh.get_active_material(index) as StandardMaterial3D
+				if material != null and material.albedo_texture == null:
+					material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	_app._lighting._refresh_reflection()
 	var curtain_preview := _argument("--preview-curtain", "")
 	if not curtain_preview.is_empty():

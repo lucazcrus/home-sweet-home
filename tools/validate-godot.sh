@@ -40,6 +40,10 @@ check devices --script res://tests/test_devices.gd -- --no-save --no-restore
 check navigation --script res://tests/test_navigation.gd -- --no-save --no-restore
 check hud --script res://tests/test_hud.gd -- --no-save --no-restore
 check living_quality --script res://tests/test_living_quality.gd -- --no-save --no-restore
+check kitchen --script res://tests/test_kitchen_assets.gd -- --no-save --no-restore
+check private_rooms --script res://tests/test_private_room_assets.gd -- --no-save --no-restore
+check outdoors --script res://tests/test_outdoor_assets.gd -- --no-save --no-restore
+check room_presentation --script res://tests/test_room_presentation.gd -- --no-save --no-restore
 check experience --script res://tests/test_experience.gd -- --no-save --no-restore
 check startup --quit-after 120 -- --no-save --no-restore
 echo 'Home Godot validation passed.'

@@ -4,6 +4,7 @@ extends StaticBody3D
 ## Layer 1: architecture; 2: solid furniture; 4: walker; 8: pick-only decor.
 
 const LivingMaterials = preload("res://scripts/living/living_materials.gd")
+const RoomMaterials = preload("res://scripts/world/room_materials.gd")
 
 var object_id := ""
 var display_name := ""
@@ -113,6 +114,11 @@ func _prepare_materials(root: Node) -> void:
 						LivingMaterials.apply(material, "rug" if object_id == "living-rug" else "")
 					elif source_data.get("material_profile", "") == "living_reviewed":
 						LivingMaterials.apply(material, "", false, true)
+					elif source_data.get("material_profile", "") == "authored":
+						RoomMaterials.apply_authored(material)
+					if node.mesh is ArrayMesh and node.mesh.surface_get_format(surface) & Mesh.ARRAY_FORMAT_COLOR:
+						material.vertex_color_use_as_albedo = true
+						material.vertex_color_is_srgb = false
 					node.set_surface_override_material(surface, material)
 					all_materials.append(material)
 					var tint_keys: Array = source_data.get("tint_materials", [material_key.to_lower()])

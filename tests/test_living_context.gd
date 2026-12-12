@@ -120,6 +120,7 @@ func _architecture(source_name: String) -> Dictionary:
 
 
 func _static(path: String) -> Node3D:
+	path = _app.world.resolve_static_asset_path(path)
 	for item: Dictionary in _app.world._static_assets:
 		if item.path == path:
 			return item.node

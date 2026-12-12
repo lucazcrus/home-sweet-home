@@ -57,6 +57,10 @@ COMECE PELA CASA
 - Day, Evening e Night escolhem a atmosfera. Room settings reúne cortinas,
   paredes, cobertura e porta do escritório.
 - A cortina aceita uma abertura parcial pelo controle deslizante.
+- Clique em um abajur ou luminária para ligar ou desligar. O estado manual
+  permanece quando você troca a atmosfera. Clique na TV ou soundbar para
+  ligar o conjunto; as pequenas notas indicam o estado ligado, sem áudio real.
+- Clique na cortina para abrir ou fechar, com movimento suave e reversível.
 - Tab recolhe a interface para aproveitar a cena. Show controls a restaura.
 - O botão ? mostra a ajuda. Performance fica no menu Home ou em F3.
 
@@ -64,7 +68,8 @@ SALVAR E LEVAR SEU LAYOUT PARA OUTRO MAC
 
 As edições concluídas são salvas automaticamente. Command + S também salva.
 Cada Mac guarda seu próprio layout. Móveis, abertura da cortina, atmosfera
-e porta do escritório fazem parte desse arquivo.
+e porta do escritório fazem parte desse arquivo, junto com os estados das
+luzes e do conjunto TV/soundbar.
 
 No menu Home, use Export layout e envie o arquivo JSON para o outro Mac.
 Abra-o por Open layout. Ainda não há sincronização automática de layouts.
@@ -78,10 +83,12 @@ feitos na versão web ainda não são importados automaticamente.
 
 QUALIDADE VISUAL E VALIDAÇÃO
 
-A sala tem modelos com volumes e acabamentos mais detalhados, materiais com
-trama e relevo, cortinas animadas e três atmosferas de iluminação. O tecido
-usa geometria e mapas de detalhe; fios individuais e simulação física de
-tecido ainda não fazem parte desta versão.
+A sala, o jantar, a cozinha, a suíte, o quarto de hóspedes, o escritório,
+o jardim de inverno e os carros usam os modelos detalhados do projeto.
+Pisos, paredes e janelas mantêm as medidas da casa com acabamentos revisados.
+Os banheiros preservam a geometria existente. O tecido usa geometria e mapas
+de detalhe; fios individuais e simulação física de tecido ainda não fazem
+parte desta versão.
 
 A publicação passa por testes de navegação, interface, geometria, animação,
 edição e salvamento, e abre os recursos do próprio pacote exportado. O fluxo
