@@ -1,0 +1,772 @@
+{
+  "schema_version": 1,
+  "generator": "tools/blender/build_living_fixed.py",
+  "source": {
+    "asset": "assets/imported/living/furniture.glb",
+    "sha256": "180b1e4032fd5f9f4d49f2b8ea9a9db32a03db8cdc2cc96228f3884c3807b0d5",
+    "original_static_asset": "assets/imported/living/fixed-living-source.glb",
+    "original_static_sha256": "d5fcf557b276fbb2df13d5860e175f67f674547e121d2029a07df419b07eadcd"
+  },
+  "assets": [
+    {
+      "id": "tv-rack",
+      "asset": "res://assets/living/tv-rack.glb",
+      "label": "TV console",
+      "position": [
+        6.75,
+        0.13,
+        17.39
+      ],
+      "rotation_degrees": [
+        0,
+        -90,
+        0
+      ],
+      "nominal_size": [
+        2.43,
+        0.42,
+        0.48
+      ],
+      "room": "living",
+      "category": "fixed",
+      "collision": true,
+      "collision_parts": [
+        {
+          "center": [
+            0.0,
+            0.4075,
+            0.0
+          ],
+          "size": [
+            2.43,
+            0.025,
+            0.48
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            0.0545,
+            0.001
+          ],
+          "size": [
+            2.43,
+            0.025,
+            0.474
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            0.231,
+            0.21312
+          ],
+          "size": [
+            2.38,
+            0.328,
+            0.024
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            0.231,
+            -0.221
+          ],
+          "size": [
+            2.38,
+            0.328,
+            0.043
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            0.01974,
+            0.014
+          ],
+          "size": [
+            1.9197,
+            0.03696,
+            0.3264
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            -1.2025,
+            0.231,
+            0.001
+          ],
+          "size": [
+            0.025,
+            0.328,
+            0.474
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            -0.729,
+            0.009,
+            -0.11376
+          ],
+          "size": [
+            0.068,
+            0.018,
+            0.06
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            -0.729,
+            0.009,
+            0.11376
+          ],
+          "size": [
+            0.068,
+            0.018,
+            0.06
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            1.2025,
+            0.231,
+            0.001
+          ],
+          "size": [
+            0.025,
+            0.328,
+            0.474
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            0.729,
+            0.009,
+            -0.11376
+          ],
+          "size": [
+            0.068,
+            0.018,
+            0.06
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            0.729,
+            0.009,
+            0.11376
+          ],
+          "size": [
+            0.068,
+            0.018,
+            0.06
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ],
+      "material_profile": "living_reviewed",
+      "local_bounds": {
+        "min": [
+          -1.214844,
+          0.0,
+          -0.240234
+        ],
+        "max": [
+          1.214844,
+          0.419922,
+          0.240234
+        ]
+      },
+      "triangles": 27832,
+      "surface_count": 5,
+      "bytes": 2653232,
+      "sha256": "69966ea00ee277038fd6a4fc243436fac7852e922df1ed2b68da450b151d8754",
+      "materials": [
+        "cabinet_oak",
+        "cabinet_fitting",
+        "cabinet_recess",
+        "cane_dark",
+        "cane"
+      ],
+      "texture_count": 5
+    },
+    {
+      "id": "dining-buffet",
+      "asset": "res://assets/living/dining-buffet.glb",
+      "label": "Dining buffet",
+      "position": [
+        8.39,
+        0.08,
+        13.04
+      ],
+      "rotation_degrees": [
+        0,
+        -180,
+        0
+      ],
+      "nominal_size": [
+        2.36,
+        0.82,
+        0.4
+      ],
+      "room": "living",
+      "category": "fixed",
+      "collision": true,
+      "collision_parts": [
+        {
+          "center": [
+            0.0,
+            0.8075,
+            0.0
+          ],
+          "size": [
+            2.36,
+            0.025,
+            0.4
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            0.1273,
+            0.001
+          ],
+          "size": [
+            2.36,
+            0.025,
+            0.394
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            0.4674,
+            0.1776
+          ],
+          "size": [
+            2.31,
+            0.6552,
+            0.024
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            0.4674,
+            -0.181
+          ],
+          "size": [
+            2.31,
+            0.6552,
+            0.043
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            0.053956,
+            0.014
+          ],
+          "size": [
+            1.8644,
+            0.101024,
+            0.272
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            -1.1675,
+            0.4674,
+            0.001
+          ],
+          "size": [
+            0.025,
+            0.6552,
+            0.394
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            -0.708,
+            0.009,
+            -0.0948
+          ],
+          "size": [
+            0.068,
+            0.018,
+            0.06
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            -0.708,
+            0.009,
+            0.0948
+          ],
+          "size": [
+            0.068,
+            0.018,
+            0.06
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            1.1675,
+            0.4674,
+            0.001
+          ],
+          "size": [
+            0.025,
+            0.6552,
+            0.394
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            0.708,
+            0.009,
+            -0.0948
+          ],
+          "size": [
+            0.068,
+            0.018,
+            0.06
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            0.708,
+            0.009,
+            0.0948
+          ],
+          "size": [
+            0.068,
+            0.018,
+            0.06
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ],
+      "material_profile": "living_reviewed",
+      "local_bounds": {
+        "min": [
+          -1.179688,
+          0.0,
+          -0.200195
+        ],
+        "max": [
+          1.179688,
+          0.820312,
+          0.200195
+        ]
+      },
+      "triangles": 29280,
+      "surface_count": 5,
+      "bytes": 2685116,
+      "sha256": "9c0322a26ff4ff4e3f5743dc7907a9ecc5eae62fb553b6369dc51eaa1045f3a6",
+      "materials": [
+        "cabinet_oak",
+        "cabinet_fitting",
+        "cabinet_recess",
+        "cane_dark",
+        "cane"
+      ],
+      "texture_count": 5
+    },
+    {
+      "id": "dining-pendant",
+      "asset": "res://assets/living/dining-pendant.glb",
+      "label": "Dining pendant",
+      "position": [
+        8.05,
+        2.25,
+        14.6
+      ],
+      "rotation_degrees": [
+        0,
+        0,
+        0
+      ],
+      "nominal_size": [
+        0.89,
+        2.3,
+        0.89
+      ],
+      "room": "living",
+      "category": "pendant",
+      "collision": false,
+      "collision_parts": [],
+      "material_profile": "living_reviewed",
+      "local_bounds": {
+        "min": [
+          -0.440625,
+          -0.007812,
+          -0.435938
+        ],
+        "max": [
+          0.434375,
+          2.296875,
+          0.439062
+        ]
+      },
+      "triangles": 49860,
+      "surface_count": 4,
+      "bytes": 2521156,
+      "sha256": "907c2ac01d99636e27d148ffda9cb200c55c8891d757c2d57291b90caedc480b",
+      "materials": [
+        "reed_light",
+        "reed",
+        "reed_dark",
+        "pendant_metal"
+      ],
+      "texture_count": 0,
+      "interaction_id": "living-pendant",
+      "interaction_anchor": [
+        8.05,
+        2.47,
+        14.6
+      ],
+      "interaction_local_bounds": {
+        "min": [
+          -0.445,
+          -0.01,
+          -0.445
+        ],
+        "max": [
+          0.445,
+          0.46,
+          0.445
+        ]
+      }
+    }
+  ],
+  "replaced_architecture": [
+    {
+      "name": "Rack suspenso - módulo fechado",
+      "x": 6.75,
+      "y": 17,
+      "z": 0.34,
+      "sx": 0.48,
+      "sy": 1.65,
+      "sz": 0.42,
+      "material": "cabinetLight",
+      "group": "Marcenaria fixa",
+      "label": "Floating TV console — closed cabinet"
+    },
+    {
+      "name": "Nicho do rack - fundo",
+      "x": 6.535,
+      "y": 18.235,
+      "z": 0.34,
+      "sx": 0.035,
+      "sy": 0.78,
+      "sz": 0.42,
+      "material": "wood",
+      "group": "Marcenaria fixa",
+      "label": "TV console niche — back panel"
+    },
+    {
+      "name": "Nicho do rack - prateleira",
+      "x": 6.75,
+      "y": 18.235,
+      "z": 0.15,
+      "sx": 0.48,
+      "sy": 0.78,
+      "sz": 0.04,
+      "material": "wood",
+      "group": "Marcenaria fixa",
+      "label": "TV console niche — shelf"
+    },
+    {
+      "name": "Nicho do rack - prateleira",
+      "x": 6.75,
+      "y": 18.235,
+      "z": 0.53,
+      "sx": 0.48,
+      "sy": 0.78,
+      "sz": 0.04,
+      "material": "wood",
+      "group": "Marcenaria fixa",
+      "label": "TV console niche — shelf"
+    },
+    {
+      "name": "Nicho do rack - lateral",
+      "x": 6.75,
+      "y": 17.865,
+      "z": 0.34,
+      "sx": 0.48,
+      "sy": 0.04,
+      "sz": 0.34,
+      "material": "wood",
+      "group": "Marcenaria fixa",
+      "label": "TV console niche — side panel"
+    },
+    {
+      "name": "Nicho do rack - lateral",
+      "x": 6.75,
+      "y": 18.605,
+      "z": 0.34,
+      "sx": 0.48,
+      "sy": 0.04,
+      "sz": 0.34,
+      "material": "wood",
+      "group": "Marcenaria fixa",
+      "label": "TV console niche — side panel"
+    }
+  ],
+  "wall_details": {
+    "id": "living-wall-details",
+    "label": "Original living frames and dining shelves",
+    "asset": "res://assets/living/living-wall-details.glb",
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "rotation_degrees": [
+      0,
+      0,
+      0
+    ],
+    "room": "living",
+    "category": "wall_detail",
+    "collision": true,
+    "collision_parts": [],
+    "material_profile": "legacy",
+    "bytes": 1894568,
+    "sha256": "2c4556d4003d510e9d3f5080739bee59b9ca40db04e665b726f73635c2ad2198",
+    "local_bounds": {
+      "min": [
+        7.2,
+        1.429,
+        12.713384
+      ],
+      "max": [
+        9.6525,
+        3.004784,
+        18.325001
+      ]
+    },
+    "triangles": 15992,
+    "surface_count": 3,
+    "source_surface_triangles": {
+      "Surface_0": 2232,
+      "Surface_2": 13280,
+      "VisualOnly_Foliage_3": 480
+    }
+  },
+  "filtered_legacy": {
+    "asset": "res://assets/legacy/fixed-living.glb",
+    "bytes": 162244,
+    "sha256": "2ee1c385b6d04509c06a7d244ed1141617953cff6c5b83a08ad04fdd4543d9cf",
+    "source_triangles": 31900,
+    "retained_triangles": 2460,
+    "removed_triangles": {
+      "dining-buffet": 300,
+      "dining-pendant": 12544,
+      "media": 600
+    },
+    "removed_media_components": {
+      "living-tv": {
+        "triangles": 300,
+        "source_surface": "Surface_0",
+        "selection_bounds": {
+          "min": [
+            6.6124,
+            1.0549,
+            16.5749
+          ],
+          "max": [
+            6.6476,
+            2.0451,
+            18.2251
+          ]
+        }
+      },
+      "soundbar": {
+        "triangles": 300,
+        "source_surface": "Surface_0",
+        "selection_bounds": {
+          "min": [
+            6.8399,
+            0.5544,
+            16.9499
+          ],
+          "max": [
+            6.9801,
+            0.6296,
+            17.8501
+          ]
+        }
+      }
+    },
+    "replaced_artwork_triangles": 4,
+    "separated_wall_triangles": 15992,
+    "bounds": {
+      "min": [
+        6.5775,
+        0.065,
+        12.92
+      ],
+      "max": [
+        9.748886,
+        2.1,
+        18.565332
+      ]
+    }
+  },
+  "budget": {
+    "max_triangles": 110000,
+    "max_surfaces": 14,
+    "triangles": 106972,
+    "surfaces": 14,
+    "box_colliders": 22,
+    "replaced_architecture_triangles": 72,
+    "redistributed_wall_triangles": 15992,
+    "redistributed_wall_surfaces": 3,
+    "replaced_artwork_triangles": 4,
+    "removed_media_triangles": 600,
+    "net_added_triangles": 93452
+  },
+  "notes": [
+    "Three fixed reviewed templates; original IDs, room layout and saved furniture poses remain unchanged.",
+    "Suppress only the six exact original architecture signatures in replaced_architecture; preserve the TV panel and light strip.",
+    "The original buffet, pendant, old TV, placeholder soundbar and four untextured artwork faces are removed from the immutable archived static input; all retained triangle attributes are copied exactly.",
+    "The 600 removed media triangles are replaced by interactive actors; their separate runtime geometry is outside this fixed-asset budget.",
+    "Original frames and dining shelves with books and plants move intact into a separate wall_detail asset; they follow hidden-wall cutaways without affecting freestanding decor.",
+    "Original TV backlight, console accessories, buffet vase and unrelated foliage remain in the filtered static asset.",
+    "Cabinets use eleven compound boxes each instead of collision triangles for their detailed cane weave; pendant interaction is nonblocking.",
+    "Regeneration is deterministic and never filters an already-filtered runtime file."
+  ]
+}

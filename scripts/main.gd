@@ -6,6 +6,8 @@ const LayoutStore = preload("res://scripts/storage/layout_store.gd")
 const LightingScript = preload("res://scripts/world/home_lighting.gd")
 const WindowPreferences = preload("res://scripts/platform/window_preferences.gd")
 const AppUpdates = preload("res://scripts/platform/app_updates.gd")
+const MediaScript = preload("res://scripts/interaction/home_media.gd")
+const InteractionsScript = preload("res://scripts/interaction/scene_interactions.gd")
 
 @onready var camera_rig: HomeCameraRig = $CameraRig
 @onready var hud: CanvasLayer = $Interface
@@ -36,6 +38,13 @@ var _drag_before: Dictionary = {}
 var _allow_disk_save := true
 var _world_ready := false
 var _curtain_before: Dictionary = {}
+var _media: Node3D
+var _interactions: Node
+var _action_press: Dictionary = {}
+var _action_origin := Vector2.ZERO
+var _action_moved := false
+var _hover_clock := 0.0
+var _window_focused := true
 
 
 func _ready() -> void:
@@ -51,7 +60,19 @@ func _ready() -> void:
 		hud.set_status("The home could not be loaded. Reimport the project assets in Godot.", true)
 		return
 	_world_ready = true
+	_lighting.bind_world(world)
 	_create_living_lamp()
+	_media = MediaScript.new()
+	_media.name = "LivingMedia"
+	world.add_child(_media)
+	if not _media.configure(world.data):
+		_world_ready = false
+		hud.set_status("The media devices could not be loaded. Reimport the project assets.", true)
+		return
+	_interactions = InteractionsScript.new()
+	_interactions.name = "SceneInteractions"
+	add_child(_interactions)
+	_interactions.configure(world, _lighting, _media)
 	hud.setup(world.get_rooms())
 	_connect_hud()
 	camera_rig.set_modal_guard(hud.has_modal_open)
@@ -77,6 +98,7 @@ func _ready() -> void:
 	camera_rig.walkthrough_unavailable.connect(func(message: String): hud.set_status(message, true))
 	world.set_roof_visible(_roof)
 	world.set_walls_mode(_walls)
+	_update_device_presentation()
 	hud.set_roof_state(_roof)
 	hud.set_walls_state(_walls)
 	hud.set_history(false, false)
@@ -154,6 +176,7 @@ func set_lighting_preset(preset: String, record_history: bool = true, immediate:
 
 
 func set_edit_mode(enabled: bool) -> void:
+	_cancel_action_click()
 	_cancel_drag()
 	_cancel_curtain_edit()
 	if enabled and camera_rig.is_walkthrough():
@@ -178,12 +201,15 @@ func _set_office_door_open(value: bool) -> void:
 
 
 func _get_environment_state() -> Dictionary:
-	return {"curtain_opening": world.get_curtain_opening(), "night": _night, "lighting_preset": _lighting_preset, "office_door_open": world.is_office_door_open()}
+	return {"curtain_opening": world.get_curtain_opening(), "night": _night, "lighting_preset": _lighting_preset, "office_door_open": world.is_office_door_open(),
+		"light_overrides": _lighting.get_light_overrides(), "media_power": _media.is_powered() if _media != null else false}
 
 
 func _apply_environment_state(state: Dictionary, immediate: bool = true) -> void:
 	world.set_curtain_opening(float(state.get("curtain_opening", 0.72)), immediate)
+	_lighting.apply_light_overrides(state.get("light_overrides", {}), immediate)
 	set_lighting_preset(str(state.get("lighting_preset", "night" if state.get("night", false) else "day")), false, immediate)
+	_media.set_power(bool(state.get("media_power", false)), immediate)
 	world.set_office_door_open(bool(state.get("office_door_open", false)))
 	hud.set_curtain_opening(world.get_curtain_opening())
 	hud.set_office_door_state(world.is_office_door_open())
@@ -230,6 +256,7 @@ func _finish_curtain_edit() -> void:
 
 
 func _set_view(mode: String) -> void:
+	_cancel_action_click()
 	_cancel_drag()
 	_cancel_curtain_edit()
 	if mode == "walkthrough":
@@ -253,12 +280,14 @@ func _on_camera_mode(mode: String) -> void:
 
 
 func _set_room(id: String) -> void:
+	_cancel_action_click()
 	_cancel_drag()
 	_cancel_curtain_edit()
 	select_object(null)
 	_room = id
 	world.set_room(id)
 	_lighting.set_room(id)
+	_update_device_presentation()
 	hud.set_room_state(id)
 	hud.set_curtains_available(id in ["all", "living"])
 	if id == "all":
@@ -274,15 +303,19 @@ func _set_room(id: String) -> void:
 
 
 func _set_roof(value: bool) -> void:
+	_cancel_action_click()
 	_roof = value or camera_rig.is_walkthrough()
 	world.set_roof_visible(_roof)
+	_update_device_presentation()
 	_lighting.request_reflection_refresh()
 	hud.set_roof_state(_roof)
 
 
 func _set_walls(value: String) -> void:
+	_cancel_action_click()
 	_walls = "full" if camera_rig.is_walkthrough() else value
 	world.set_walls_mode(_walls)
+	_update_device_presentation()
 	_lighting.request_reflection_refresh()
 	hud.set_walls_state(_walls)
 
@@ -290,8 +323,10 @@ func _set_walls(value: String) -> void:
 func _input(event: InputEvent) -> void:
 	if not _world_ready:
 		return
+	_observe_action_input(event)
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_ESCAPE:
+			_cancel_action_click()
 			if not _curtain_before.is_empty():
 				_cancel_curtain_edit()
 			elif _pointer_down:
@@ -395,6 +430,92 @@ func _input(event: InputEvent) -> void:
 			else:
 				hud.set_status("That position is occupied. Move away from the wall or furniture.")
 		get_viewport().set_input_as_handled()
+
+
+func _update_device_presentation() -> void:
+	if _media != null:
+		_media.set_presentation(_room, _walls, _roof)
+	if _lighting != null and _lighting.has_method("set_presentation"):
+		_lighting.set_presentation(_room, _walls, _roof)
+
+
+func _cancel_action_click() -> void:
+	_action_press = {}
+	_action_moved = false
+	if hud != null and hud.has_method("set_interaction_hint"):
+		hud.set_interaction_hint("", Vector2.ZERO)
+	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
+
+
+func _observe_action_input(event: InputEvent) -> void:
+	if event is InputEventGesture or (event is InputEventKey and event.pressed):
+		_cancel_action_click()
+	if event is InputEventMouseMotion and not _action_press.is_empty():
+		if event.position.distance_to(_action_origin) >= 6.0 or event.shift_pressed or event.alt_pressed:
+			_action_moved = true
+	if not event is InputEventMouseButton:
+		return
+	if event.button_index != MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			_cancel_action_click()
+		return
+	if event.pressed:
+		_cancel_action_click()
+		if not _window_focused or _pointer_over_ui(event.position) or hud.has_modal_open() or Input.is_physical_key_pressed(KEY_SPACE) or event.shift_pressed or event.alt_pressed or event.is_command_or_control_pressed():
+			return
+		_action_press = _interactions.pick(camera_rig.get_camera(), event.position).duplicate()
+		_action_origin = event.position
+		return
+	var pending := _action_press.duplicate()
+	var moved: bool = _action_moved or _dragging or event.position.distance_to(_action_origin) >= 6.0
+	_cancel_action_click()
+	if pending.is_empty() or moved or not _window_focused or _pointer_over_ui(event.position) or hud.has_modal_open() or Input.is_physical_key_pressed(KEY_SPACE):
+		return
+	var released: Dictionary = _interactions.pick(camera_rig.get_camera(), event.position)
+	if released.get("id", "") == pending.id and released.get("kind", "") == pending.kind:
+		_activate_scene_action(pending)
+
+
+func _activate_scene_action(action: Dictionary) -> void:
+	if action.is_empty():
+		return
+	_cancel_curtain_edit()
+	if action.kind == "curtain":
+		_set_curtain_opening(0.0 if world.get_curtain_opening() >= 0.5 else 1.0)
+		hud.set_status("Curtain opening" if world.get_curtain_opening() > 0.5 else "Curtain closing")
+		return
+	var before := _get_environment_state()
+	if action.kind == "light":
+		var enabled: bool = not _lighting.is_light_on(action.id)
+		_lighting.set_light_power(action.id, enabled, false)
+		hud.set_status(str(action.label) + (" on" if enabled else " off"))
+	elif action.kind == "media":
+		_media.set_power(not _media.is_powered(), false)
+		hud.set_status("TV and soundbar on" if _media.is_powered() else "TV and soundbar off")
+	_record_change("@environment", before, _get_environment_state())
+
+
+func _process(delta: float) -> void:
+	if not _world_ready or _interactions == null:
+		return
+	_hover_clock += delta
+	if _hover_clock < 0.12:
+		return
+	_hover_clock = 0.0
+	var point := get_viewport().get_mouse_position()
+	var action: Dictionary = {}
+	if _window_focused and not _pointer_down and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and not Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE) and not hud.has_modal_open() and not _pointer_over_ui(point):
+		action = _interactions.pick(camera_rig.get_camera(), point)
+	var text := ""
+	if not action.is_empty():
+		if action.kind == "curtain":
+			text = "Close curtain" if world.get_curtain_opening() >= 0.5 else "Open curtain"
+		elif action.kind == "media":
+			text = "Turn TV and soundbar off" if _media.is_powered() else "Turn TV and soundbar on"
+		else:
+			text = ("Turn off " if _lighting.is_light_on(action.id) else "Turn on ") + str(action.label).to_lower()
+	Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if not text.is_empty() else Input.CURSOR_ARROW)
+	hud.set_interaction_hint(text, point)
 
 
 func _pointer_over_ui(position: Vector2 = Vector2.INF) -> bool:
@@ -644,6 +765,11 @@ func _apply_loaded_layout(layout: Dictionary, is_import: bool) -> bool:
 		if not world.get_objects().has(state.id):
 			hud.set_status("This layout includes furniture that is not available in this version. Nothing was changed.", true)
 			return false
+	for id: String in layout.environment.light_overrides:
+		if not _lighting.has_light(id):
+			hud.set_status("This layout includes a light that is not available in this version. Nothing was changed.", true)
+			return false
+	_cancel_action_click()
 	for state: Dictionary in layout.objects:
 		var object: HomeObject = world.get_objects()[state.id]
 		object.apply_state(state)
@@ -663,12 +789,16 @@ func _apply_loaded_layout(layout: Dictionary, is_import: bool) -> bool:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_window_focused = false
+		_cancel_action_click()
 		_cancel_drag()
 		_cancel_curtain_edit()
 		Engine.max_fps = 15
 	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		_window_focused = true
 		Engine.max_fps = 60
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
+		_cancel_action_click()
 		_cancel_drag()
 		_cancel_curtain_edit()
 		if _dirty and _allow_disk_save:

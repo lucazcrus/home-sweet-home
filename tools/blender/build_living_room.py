@@ -2,8 +2,8 @@
 """Prepare the authored living-room assets for Godot, without remodelling them.
 
 The source export uses EXT_meshopt_compression, which Godot 4.7 cannot import.
-Decode that transport format, extract the eight used furniture templates,
-and keep their geometry, UVs, normals and baked PBR finishes. Both lounge
+Decode that transport format, extract the eight movable and three fixed
+furniture templates, and keep their geometry, UVs, normals and baked PBR finishes. Both lounge
 chairs share one output, as do the six dining chairs. Nothing is downloaded
 by the app or by this script.
 
@@ -73,6 +73,15 @@ MATERIAL_NAMES = {
     "Franjas · fios de lã mesclados": "throw_fringe",
     "Linha · algodão cru": "upholstery_stitch",
     "Manta · lã e linho café com leite": "throw",
+    "Marcenaria • carvalho claro acetinado": "cabinet_oak",
+    "Marcenaria • ferragem em bronze": "cabinet_fitting",
+    "Marcenaria • interior em madeira escurecida": "cabinet_recess",
+    "Palhinha • fibra estreita tostada": "cane_dark",
+    "Palhinha • fita natural dourada": "cane",
+    "Fibra natural clara": "reed_light",
+    "Fibra natural dourada": "reed",
+    "Fibra natural escura": "reed_dark",
+    "Metal do pendente": "pendant_metal",
 }
 
 TINT_MATERIALS = {
@@ -380,7 +389,7 @@ def extract(source, decoded, object_id, root_name):
         material["name"] = MATERIAL_NAMES.get(original_name, original_name)
         material.setdefault("extras", {}).update({"home_reviewed": True, "source_material": original_name})
         refine_fabric_albedo(material, source, views)
-        if material["name"] in TINT_MATERIALS[object_id]:
+        if material["name"] in TINT_MATERIALS.get(object_id, []):
             neutralize_tint_texture(material, source, views)
     textures = sorted({slot["index"] for i in materials for slot in texture_slots(source["materials"][i])})
     images = sorted({source["textures"][i]["source"] for i in textures})
@@ -521,6 +530,10 @@ def main():
     MANIFEST.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
     print("HOME_REVIEWED_LIVING", budgets["living"]["instanced_triangles"], "instanced triangles")
     print("HOME_REVIEWED_DINING", budgets["dining"]["instanced_triangles"], "instanced triangles")
+    # Fixed furniture uses the same reviewed source and must be regenerated
+    # with its exact legacy subtraction, never layered over its old meshes.
+    from build_living_fixed import build_fixed_assets
+    build_fixed_assets(source, decoded)
 
 
 if __name__ == "__main__":

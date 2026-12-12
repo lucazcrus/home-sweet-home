@@ -1,0 +1,2316 @@
+{
+  "schema_version": 1,
+  "provenance": {
+    "commit": "7f52da2f8058088a1c78a056a194e92634ce25ea",
+    "files": [
+      "src/reference-scenes.ts",
+      "src/kitchen.ts",
+      "src/facade.ts",
+      "src/patio.ts",
+      "src/office-door.ts",
+      "src/viewer.ts"
+    ],
+    "note": "Positions are Godot X/Y/Z metres from the original source geometry. Missing candidates are never exposed as clickable fixtures."
+  },
+  "fixtures": [
+    {
+      "id": "living-pendant",
+      "label": "Dining pendant",
+      "room": "living",
+      "asset": "res://assets/living/dining-pendant.glb",
+      "center": [
+        8.05,
+        2.47,
+        14.6
+      ],
+      "size": [
+        0.89,
+        0.48,
+        0.89
+      ],
+      "light_position": [
+        8.05,
+        2.3,
+        14.6
+      ],
+      "on_energy": 0.6,
+      "range": 4.8,
+      "shadow": true,
+      "emitter_shape": "sphere",
+      "emitter_center": [
+        8.05,
+        2.34,
+        14.6
+      ],
+      "emitter_size": [
+        0.07,
+        0.07,
+        0.07
+      ]
+    },
+    {
+      "id": "living-lamp",
+      "label": "Living room lamp",
+      "room": "living",
+      "movable_id": "living-lamp",
+      "on_energy": 0.6,
+      "range": 2.2,
+      "shadow": false
+    },
+    {
+      "id": "suite-lamp-a",
+      "label": "Left bedside lamp",
+      "room": "master",
+      "movable_id": "suite-lamp-a",
+      "on_energy": 0.28,
+      "range": 2.2,
+      "shadow": false
+    },
+    {
+      "id": "suite-lamp-b",
+      "label": "Right bedside lamp",
+      "room": "master",
+      "movable_id": "suite-lamp-b",
+      "on_energy": 0.28,
+      "range": 2.2,
+      "shadow": false
+    },
+    {
+      "id": "living-square-spot-1",
+      "label": "Living square spot 1",
+      "room": "living",
+      "asset": "res://assets/legacy/fixed-ceilings.glb",
+      "center": [
+        7.1,
+        4.515,
+        16
+      ],
+      "size": [
+        0.09,
+        0.025,
+        0.09
+      ],
+      "light_position": [
+        7.1,
+        4.455,
+        16
+      ],
+      "on_energy": 0.12,
+      "range": 2.1,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        7.1,
+        4.5009999999999994,
+        16
+      ],
+      "emitter_size": [
+        0.075,
+        0.003,
+        0.075
+      ]
+    },
+    {
+      "id": "living-square-spot-2",
+      "label": "Living square spot 2",
+      "room": "living",
+      "asset": "res://assets/legacy/fixed-ceilings.glb",
+      "center": [
+        9.05,
+        4.515,
+        16
+      ],
+      "size": [
+        0.09,
+        0.025,
+        0.09
+      ],
+      "light_position": [
+        9.05,
+        4.455,
+        16
+      ],
+      "on_energy": 0.12,
+      "range": 2.1,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        9.05,
+        4.5009999999999994,
+        16
+      ],
+      "emitter_size": [
+        0.075,
+        0.003,
+        0.075
+      ]
+    },
+    {
+      "id": "living-square-spot-3",
+      "label": "Living square spot 3",
+      "room": "living",
+      "asset": "res://assets/legacy/fixed-ceilings.glb",
+      "center": [
+        7.1,
+        4.515,
+        18.3
+      ],
+      "size": [
+        0.09,
+        0.025,
+        0.09
+      ],
+      "light_position": [
+        7.1,
+        4.455,
+        18.3
+      ],
+      "on_energy": 0.12,
+      "range": 2.1,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        7.1,
+        4.5009999999999994,
+        18.3
+      ],
+      "emitter_size": [
+        0.075,
+        0.003,
+        0.075
+      ]
+    },
+    {
+      "id": "living-square-spot-4",
+      "label": "Living square spot 4",
+      "room": "living",
+      "asset": "res://assets/legacy/fixed-ceilings.glb",
+      "center": [
+        9.05,
+        4.515,
+        18.3
+      ],
+      "size": [
+        0.09,
+        0.025,
+        0.09
+      ],
+      "light_position": [
+        9.05,
+        4.455,
+        18.3
+      ],
+      "on_energy": 0.12,
+      "range": 2.1,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        9.05,
+        4.5009999999999994,
+        18.3
+      ],
+      "emitter_size": [
+        0.075,
+        0.003,
+        0.075
+      ]
+    },
+    {
+      "id": "office-square-spot-1",
+      "label": "Office square spot 1",
+      "room": "office",
+      "asset": "res://assets/legacy/fixed-ceilings.glb",
+      "center": [
+        7.8,
+        2.7849999999999997,
+        2.2
+      ],
+      "size": [
+        0.09,
+        0.025,
+        0.09
+      ],
+      "light_position": [
+        7.8,
+        2.7249999999999996,
+        2.2
+      ],
+      "on_energy": 0.18,
+      "range": 2.1,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        7.8,
+        2.771,
+        2.2
+      ],
+      "emitter_size": [
+        0.075,
+        0.003,
+        0.075
+      ]
+    },
+    {
+      "id": "office-square-spot-2",
+      "label": "Office square spot 2",
+      "room": "office",
+      "asset": "res://assets/legacy/fixed-ceilings.glb",
+      "center": [
+        9.1,
+        2.7849999999999997,
+        3.6
+      ],
+      "size": [
+        0.09,
+        0.025,
+        0.09
+      ],
+      "light_position": [
+        9.1,
+        2.7249999999999996,
+        3.6
+      ],
+      "on_energy": 0.18,
+      "range": 2.1,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        9.1,
+        2.771,
+        3.6
+      ],
+      "emitter_size": [
+        0.075,
+        0.003,
+        0.075
+      ]
+    },
+    {
+      "id": "master-square-spot-1",
+      "label": "Master square spot 1",
+      "room": "master",
+      "asset": "res://assets/legacy/fixed-ceilings.glb",
+      "center": [
+        4.2,
+        2.7849999999999997,
+        1.2
+      ],
+      "size": [
+        0.09,
+        0.025,
+        0.09
+      ],
+      "light_position": [
+        4.2,
+        2.7249999999999996,
+        1.2
+      ],
+      "on_energy": 0.18,
+      "range": 2.1,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        4.2,
+        2.771,
+        1.2
+      ],
+      "emitter_size": [
+        0.075,
+        0.003,
+        0.075
+      ]
+    },
+    {
+      "id": "master-square-spot-2",
+      "label": "Master square spot 2",
+      "room": "master",
+      "asset": "res://assets/legacy/fixed-ceilings.glb",
+      "center": [
+        6.1,
+        2.7849999999999997,
+        2.8
+      ],
+      "size": [
+        0.09,
+        0.025,
+        0.09
+      ],
+      "light_position": [
+        6.1,
+        2.7249999999999996,
+        2.8
+      ],
+      "on_energy": 0.18,
+      "range": 2.1,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        6.1,
+        2.771,
+        2.8
+      ],
+      "emitter_size": [
+        0.075,
+        0.003,
+        0.075
+      ]
+    },
+    {
+      "id": "kitchen-square-spot-1",
+      "label": "Kitchen square spot 1",
+      "room": "kitchen",
+      "asset": "res://assets/legacy/fixed-ceilings.glb",
+      "center": [
+        2.8,
+        2.79,
+        10.2
+      ],
+      "size": [
+        0.08,
+        0.014,
+        0.08
+      ],
+      "light_position": [
+        2.8,
+        2.73,
+        10.2
+      ],
+      "on_energy": 0.16,
+      "range": 2.1,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        2.8,
+        2.781,
+        10.2
+      ],
+      "emitter_size": [
+        0.067,
+        0.003,
+        0.067
+      ]
+    },
+    {
+      "id": "kitchen-square-spot-2",
+      "label": "Kitchen square spot 2",
+      "room": "kitchen",
+      "asset": "res://assets/legacy/fixed-ceilings.glb",
+      "center": [
+        5.8,
+        2.79,
+        10.2
+      ],
+      "size": [
+        0.08,
+        0.014,
+        0.08
+      ],
+      "light_position": [
+        5.8,
+        2.73,
+        10.2
+      ],
+      "on_energy": 0.16,
+      "range": 2.1,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        5.8,
+        2.781,
+        10.2
+      ],
+      "emitter_size": [
+        0.067,
+        0.003,
+        0.067
+      ]
+    },
+    {
+      "id": "kitchen-square-spot-3",
+      "label": "Kitchen square spot 3",
+      "room": "kitchen",
+      "asset": "res://assets/legacy/fixed-ceilings.glb",
+      "center": [
+        5.8,
+        2.79,
+        13.5
+      ],
+      "size": [
+        0.08,
+        0.014,
+        0.08
+      ],
+      "light_position": [
+        5.8,
+        2.73,
+        13.5
+      ],
+      "on_energy": 0.16,
+      "range": 2.1,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        5.8,
+        2.781,
+        13.5
+      ],
+      "emitter_size": [
+        0.067,
+        0.003,
+        0.067
+      ]
+    },
+    {
+      "id": "kitchen-ceiling-led-1",
+      "label": "Kitchen ceiling led 1",
+      "room": "kitchen",
+      "asset": "res://assets/legacy/fixed-ceilings.glb",
+      "center": [
+        3.15,
+        2.781,
+        12.18
+      ],
+      "size": [
+        0.018,
+        0.009,
+        4.65
+      ],
+      "light_position": [
+        3.15,
+        2.7,
+        12.18
+      ],
+      "on_energy": 0.23,
+      "range": 2.9,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        3.15,
+        2.775,
+        12.18
+      ],
+      "emitter_size": [
+        0.018,
+        0.002,
+        4.65
+      ]
+    },
+    {
+      "id": "kitchen-ceiling-led-2",
+      "label": "Kitchen ceiling led 2",
+      "room": "kitchen",
+      "asset": "res://assets/legacy/fixed-ceilings.glb",
+      "center": [
+        4.1,
+        2.781,
+        14.5
+      ],
+      "size": [
+        1.9,
+        0.009,
+        0.018
+      ],
+      "light_position": [
+        4.1,
+        2.7,
+        14.5
+      ],
+      "on_energy": 0.23,
+      "range": 2.9,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        4.1,
+        2.775,
+        14.5
+      ],
+      "emitter_size": [
+        1.9,
+        0.002,
+        0.018
+      ]
+    },
+    {
+      "id": "kitchen-niche",
+      "label": "Kitchen niche light",
+      "room": "kitchen",
+      "asset": "res://assets/legacy/fixed-kitchen.glb",
+      "center": [
+        2.245,
+        1.61,
+        12.42
+      ],
+      "size": [
+        0.008,
+        0.009,
+        4.58
+      ],
+      "light_position": [
+        2.32,
+        1.64,
+        12.42
+      ],
+      "on_energy": 0.2,
+      "range": 2.8,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        2.251,
+        1.61,
+        12.42
+      ],
+      "emitter_size": [
+        0.002,
+        0.009,
+        4.58
+      ]
+    },
+    {
+      "id": "kitchen-return",
+      "label": "Kitchen return light",
+      "room": "kitchen",
+      "asset": "res://assets/legacy/fixed-kitchen.glb",
+      "center": [
+        5.32,
+        1.895,
+        14.25
+      ],
+      "size": [
+        1.54,
+        0.008,
+        0.013
+      ],
+      "light_position": [
+        5.32,
+        1.84,
+        14.22
+      ],
+      "on_energy": 0.18,
+      "range": 1.9,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        5.32,
+        1.889,
+        14.25
+      ],
+      "emitter_size": [
+        1.54,
+        0.002,
+        0.013
+      ]
+    },
+    {
+      "id": "kitchen-hood-1",
+      "label": "Kitchen hood 1",
+      "room": "kitchen",
+      "asset": "res://assets/legacy/fixed-kitchen.glb",
+      "center": [
+        4.45,
+        2.087,
+        11.66
+      ],
+      "size": [
+        0.05,
+        0.006,
+        0.05
+      ],
+      "light_position": [
+        4.45,
+        2.03,
+        11.66
+      ],
+      "on_energy": 0.14,
+      "range": 1.2,
+      "shadow": false,
+      "emitter_shape": "disc",
+      "emitter_center": [
+        4.45,
+        2.082,
+        11.66
+      ],
+      "emitter_size": [
+        0.044,
+        0.002,
+        0.044
+      ]
+    },
+    {
+      "id": "kitchen-hood-2",
+      "label": "Kitchen hood 2",
+      "room": "kitchen",
+      "asset": "res://assets/legacy/fixed-kitchen.glb",
+      "center": [
+        4.45,
+        2.087,
+        12.04
+      ],
+      "size": [
+        0.05,
+        0.006,
+        0.05
+      ],
+      "light_position": [
+        4.45,
+        2.03,
+        12.04
+      ],
+      "on_energy": 0.14,
+      "range": 1.2,
+      "shadow": false,
+      "emitter_shape": "disc",
+      "emitter_center": [
+        4.45,
+        2.082,
+        12.04
+      ],
+      "emitter_size": [
+        0.044,
+        0.002,
+        0.044
+      ]
+    },
+    {
+      "id": "office-shelf-1",
+      "label": "Office shelf 1",
+      "room": "office",
+      "asset": "res://assets/legacy/fixed-office.glb",
+      "center": [
+        9.538,
+        1.123,
+        3.1
+      ],
+      "size": [
+        0.008,
+        0.009,
+        2.05
+      ],
+      "light_position": [
+        9.455,
+        1.085,
+        3.1
+      ],
+      "on_energy": 0.14,
+      "range": 1.6,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        9.532,
+        1.123,
+        3.1
+      ],
+      "emitter_size": [
+        0.002,
+        0.007,
+        2.05
+      ]
+    },
+    {
+      "id": "office-shelf-2",
+      "label": "Office shelf 2",
+      "room": "office",
+      "asset": "res://assets/legacy/fixed-office.glb",
+      "center": [
+        9.538,
+        1.5930000000000002,
+        3.1
+      ],
+      "size": [
+        0.008,
+        0.009,
+        2.05
+      ],
+      "light_position": [
+        9.455,
+        1.5550000000000002,
+        3.1
+      ],
+      "on_energy": 0.14,
+      "range": 1.6,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        9.532,
+        1.5930000000000002,
+        3.1
+      ],
+      "emitter_size": [
+        0.002,
+        0.007,
+        2.05
+      ]
+    },
+    {
+      "id": "office-shelf-3",
+      "label": "Office shelf 3",
+      "room": "office",
+      "asset": "res://assets/legacy/fixed-office.glb",
+      "center": [
+        9.538,
+        2.0629999999999997,
+        3.1
+      ],
+      "size": [
+        0.008,
+        0.009,
+        2.05
+      ],
+      "light_position": [
+        9.455,
+        2.025,
+        3.1
+      ],
+      "on_energy": 0.14,
+      "range": 1.6,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        9.532,
+        2.0629999999999997,
+        3.1
+      ],
+      "emitter_size": [
+        0.002,
+        0.007,
+        2.05
+      ]
+    },
+    {
+      "id": "office-shelf-4",
+      "label": "Office shelf 4",
+      "room": "office",
+      "asset": "res://assets/legacy/fixed-office.glb",
+      "center": [
+        9.538,
+        2.533,
+        3.1
+      ],
+      "size": [
+        0.008,
+        0.009,
+        2.05
+      ],
+      "light_position": [
+        9.455,
+        2.495,
+        3.1
+      ],
+      "on_energy": 0.14,
+      "range": 1.6,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        9.532,
+        2.533,
+        3.1
+      ],
+      "emitter_size": [
+        0.002,
+        0.007,
+        2.05
+      ]
+    },
+    {
+      "id": "master-headboard",
+      "label": "Headboard light",
+      "room": "master",
+      "asset": "res://assets/legacy/fixed-master.glb",
+      "center": [
+        5.12,
+        1.235,
+        0.33
+      ],
+      "size": [
+        3.1,
+        0.015,
+        0.018
+      ],
+      "light_position": [
+        5.12,
+        1.28,
+        0.37
+      ],
+      "on_energy": 0.2,
+      "range": 2.3,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        5.12,
+        1.244,
+        0.33
+      ],
+      "emitter_size": [
+        3.1,
+        0.002,
+        0.018
+      ]
+    },
+    {
+      "id": "master-vanity-shelf-1",
+      "label": "Master vanity shelf 1",
+      "room": "master",
+      "asset": "res://assets/legacy/fixed-master.glb",
+      "center": [
+        6.43,
+        1.626,
+        2.98
+      ],
+      "size": [
+        0.015,
+        0.008,
+        0.55
+      ],
+      "light_position": [
+        6.38,
+        1.595,
+        2.98
+      ],
+      "on_energy": 0.13,
+      "range": 1.3,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        6.421,
+        1.626,
+        2.98
+      ],
+      "emitter_size": [
+        0.002,
+        0.008,
+        0.55
+      ]
+    },
+    {
+      "id": "master-vanity-shelf-2",
+      "label": "Master vanity shelf 2",
+      "room": "master",
+      "asset": "res://assets/legacy/fixed-master.glb",
+      "center": [
+        6.43,
+        2.096,
+        2.98
+      ],
+      "size": [
+        0.015,
+        0.008,
+        0.55
+      ],
+      "light_position": [
+        6.38,
+        2.065,
+        2.98
+      ],
+      "on_energy": 0.13,
+      "range": 1.3,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        6.421,
+        2.096,
+        2.98
+      ],
+      "emitter_size": [
+        0.002,
+        0.008,
+        0.55
+      ]
+    },
+    {
+      "id": "master-vanity-mirror",
+      "label": "Vanity mirror light",
+      "room": "master",
+      "asset": "res://assets/legacy/fixed-master.glb",
+      "center": [
+        6.675,
+        1.6,
+        2.01
+      ],
+      "size": [
+        0.032,
+        1.63,
+        0.57
+      ],
+      "light_position": [
+        6.52,
+        1.75,
+        2.1
+      ],
+      "on_energy": 0.21,
+      "range": 1.8,
+      "shadow": false,
+      "emitter_shape": "oval",
+      "emitter_center": [
+        6.66,
+        1.6,
+        2.01
+      ]
+    },
+    {
+      "id": "officeBath-mirror",
+      "label": "Office powder room mirror light",
+      "room": "officeBath",
+      "asset": "res://assets/legacy/fixed-officeBath.glb",
+      "center": [
+        8.1,
+        1.67,
+        0.253
+      ],
+      "size": [
+        0.65,
+        0.84,
+        0.04
+      ],
+      "light_position": [
+        8.1,
+        2.17,
+        0.54
+      ],
+      "on_energy": 0.32,
+      "range": 2.3,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        8.1,
+        2.12,
+        0.292
+      ],
+      "emitter_size": [
+        0.65,
+        0.018,
+        0.003
+      ]
+    },
+    {
+      "id": "guestBath-mirror",
+      "label": "Guest powder room mirror light",
+      "room": "guestBath",
+      "asset": "res://assets/legacy/fixed-guestBath.glb",
+      "center": [
+        8.75,
+        1.67,
+        10.923
+      ],
+      "size": [
+        0.65,
+        0.84,
+        0.04
+      ],
+      "light_position": [
+        8.75,
+        2.17,
+        11.21
+      ],
+      "on_energy": 0.32,
+      "range": 2.3,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        8.75,
+        2.12,
+        10.962
+      ],
+      "emitter_size": [
+        0.65,
+        0.018,
+        0.003
+      ]
+    },
+    {
+      "id": "winter-floor-spot",
+      "label": "Winter floor spot",
+      "room": "winter",
+      "asset": "res://assets/legacy/fixed-winter.glb",
+      "center": [
+        7.05,
+        0.3,
+        4.75
+      ],
+      "size": [
+        0.11,
+        0.06,
+        0.11
+      ],
+      "light_position": [
+        7.05,
+        0.38,
+        4.75
+      ],
+      "on_energy": 0.24,
+      "range": 2.2,
+      "shadow": false,
+      "emitter_shape": "disc",
+      "emitter_center": [
+        7.05,
+        0.321,
+        4.75
+      ],
+      "emitter_size": [
+        0.07,
+        0.003,
+        0.07
+      ]
+    },
+    {
+      "id": "winter-wall-spot",
+      "label": "Winter wall spot",
+      "room": "winter",
+      "asset": "res://assets/legacy/fixed-winter.glb",
+      "center": [
+        9.67,
+        1.8,
+        6.165
+      ],
+      "size": [
+        0.08,
+        0.12,
+        0.13
+      ],
+      "light_position": [
+        9.61,
+        1.8,
+        6.165
+      ],
+      "on_energy": 0.22,
+      "range": 1.9,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        9.627,
+        1.8,
+        6.165
+      ],
+      "emitter_size": [
+        0.003,
+        0.045,
+        0.085
+      ]
+    },
+    {
+      "id": "corridor-baseboard",
+      "label": "Hallway floor light",
+      "room": "corridor",
+      "asset": "res://assets/legacy/fixed-corridor.glb",
+      "center": [
+        5.735,
+        0.13,
+        6.2
+      ],
+      "size": [
+        0.012,
+        0.025,
+        5.1
+      ],
+      "light_position": [
+        5.86,
+        0.24,
+        6.2
+      ],
+      "on_energy": 0.21,
+      "range": 3.0,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        5.743,
+        0.13,
+        6.2
+      ],
+      "emitter_size": [
+        0.002,
+        0.025,
+        5.1
+      ]
+    },
+    {
+      "id": "corridor-cove",
+      "label": "Hallway ceiling light",
+      "room": "corridor",
+      "asset": "res://assets/legacy/fixed-corridor.glb",
+      "center": [
+        6.15,
+        2.71,
+        6.3
+      ],
+      "size": [
+        0.012,
+        0.012,
+        5.28
+      ],
+      "light_position": [
+        6.1,
+        2.65,
+        6.3
+      ],
+      "on_energy": 0.22,
+      "range": 3.0,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        6.142,
+        2.71,
+        6.3
+      ],
+      "emitter_size": [
+        0.002,
+        0.012,
+        5.28
+      ]
+    },
+    {
+      "id": "garage-spot-1",
+      "label": "Garage spot 1",
+      "room": "garage",
+      "asset": "res://assets/legacy/facade-roof.glb",
+      "center": [
+        2.1,
+        2.85,
+        16.2
+      ],
+      "size": [
+        0.09,
+        0.015,
+        0.09
+      ],
+      "light_position": [
+        2.1,
+        2.76,
+        16.2
+      ],
+      "on_energy": 0.25,
+      "range": 2.4,
+      "shadow": false,
+      "emitter_shape": "disc",
+      "emitter_center": [
+        2.1,
+        2.84,
+        16.2
+      ],
+      "emitter_size": [
+        0.077,
+        0.003,
+        0.077
+      ]
+    },
+    {
+      "id": "garage-spot-2",
+      "label": "Garage spot 2",
+      "room": "garage",
+      "asset": "res://assets/legacy/facade-roof.glb",
+      "center": [
+        5.8,
+        2.85,
+        16.2
+      ],
+      "size": [
+        0.09,
+        0.015,
+        0.09
+      ],
+      "light_position": [
+        5.8,
+        2.76,
+        16.2
+      ],
+      "on_energy": 0.25,
+      "range": 2.4,
+      "shadow": false,
+      "emitter_shape": "disc",
+      "emitter_center": [
+        5.8,
+        2.84,
+        16.2
+      ],
+      "emitter_size": [
+        0.077,
+        0.003,
+        0.077
+      ]
+    },
+    {
+      "id": "garage-spot-3",
+      "label": "Garage spot 3",
+      "room": "garage",
+      "asset": "res://assets/legacy/facade-roof.glb",
+      "center": [
+        2.1,
+        2.85,
+        19.1
+      ],
+      "size": [
+        0.09,
+        0.015,
+        0.09
+      ],
+      "light_position": [
+        2.1,
+        2.76,
+        19.1
+      ],
+      "on_energy": 0.25,
+      "range": 2.4,
+      "shadow": false,
+      "emitter_shape": "disc",
+      "emitter_center": [
+        2.1,
+        2.84,
+        19.1
+      ],
+      "emitter_size": [
+        0.077,
+        0.003,
+        0.077
+      ]
+    },
+    {
+      "id": "garage-spot-4",
+      "label": "Garage spot 4",
+      "room": "garage",
+      "asset": "res://assets/legacy/facade-roof.glb",
+      "center": [
+        5.8,
+        2.85,
+        19.1
+      ],
+      "size": [
+        0.09,
+        0.015,
+        0.09
+      ],
+      "light_position": [
+        5.8,
+        2.76,
+        19.1
+      ],
+      "on_energy": 0.25,
+      "range": 2.4,
+      "shadow": false,
+      "emitter_shape": "disc",
+      "emitter_center": [
+        5.8,
+        2.84,
+        19.1
+      ],
+      "emitter_size": [
+        0.077,
+        0.003,
+        0.077
+      ]
+    },
+    {
+      "id": "garage-wall-1",
+      "label": "Garage wall 1",
+      "room": "garage",
+      "asset": "res://assets/legacy/facade-details.glb",
+      "center": [
+        1.2,
+        1.85,
+        15.31
+      ],
+      "size": [
+        0.09,
+        0.15,
+        0.055
+      ],
+      "light_position": [
+        1.2,
+        1.85,
+        15.39
+      ],
+      "on_energy": 0.2,
+      "range": 1.9,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        1.2,
+        1.919,
+        15.31
+      ],
+      "emitter_size": [
+        0.07,
+        0.003,
+        0.036
+      ]
+    },
+    {
+      "id": "garage-wall-2",
+      "label": "Garage wall 2",
+      "room": "garage",
+      "asset": "res://assets/legacy/facade-details.glb",
+      "center": [
+        5.02,
+        1.85,
+        15.31
+      ],
+      "size": [
+        0.09,
+        0.15,
+        0.055
+      ],
+      "light_position": [
+        5.02,
+        1.85,
+        15.39
+      ],
+      "on_energy": 0.2,
+      "range": 1.9,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        5.02,
+        1.919,
+        15.31
+      ],
+      "emitter_size": [
+        0.07,
+        0.003,
+        0.036
+      ]
+    },
+    {
+      "id": "garage-wall-3",
+      "label": "Garage wall 3",
+      "room": "garage",
+      "asset": "res://assets/legacy/facade-details.glb",
+      "center": [
+        0.36,
+        1.75,
+        16.4
+      ],
+      "size": [
+        0.055,
+        0.15,
+        0.09
+      ],
+      "light_position": [
+        0.44,
+        1.75,
+        16.4
+      ],
+      "on_energy": 0.2,
+      "range": 1.9,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        0.36,
+        1.819,
+        16.4
+      ],
+      "emitter_size": [
+        0.036,
+        0.003,
+        0.07
+      ]
+    },
+    {
+      "id": "garage-wall-4",
+      "label": "Garage wall 4",
+      "room": "garage",
+      "asset": "res://assets/legacy/facade-details.glb",
+      "center": [
+        0.36,
+        1.75,
+        18.1
+      ],
+      "size": [
+        0.055,
+        0.15,
+        0.09
+      ],
+      "light_position": [
+        0.44,
+        1.75,
+        18.1
+      ],
+      "on_energy": 0.2,
+      "range": 1.9,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        0.36,
+        1.819,
+        18.1
+      ],
+      "emitter_size": [
+        0.036,
+        0.003,
+        0.07
+      ]
+    },
+    {
+      "id": "facade-path-1",
+      "label": "Facade path 1",
+      "room": "facade",
+      "asset": "res://assets/legacy/facade-site.glb",
+      "center": [
+        6.28,
+        0.062,
+        21.21
+      ],
+      "size": [
+        0.065,
+        0.03,
+        0.065
+      ],
+      "light_position": [
+        6.28,
+        0.14,
+        21.21
+      ],
+      "on_energy": 0.06,
+      "range": 0.65,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        6.28,
+        0.073,
+        21.21
+      ],
+      "emitter_size": [
+        0.043,
+        0.002,
+        0.043
+      ]
+    },
+    {
+      "id": "facade-path-2",
+      "label": "Facade path 2",
+      "room": "facade",
+      "asset": "res://assets/legacy/facade-site.glb",
+      "center": [
+        6.28,
+        0.062,
+        22.59
+      ],
+      "size": [
+        0.065,
+        0.03,
+        0.065
+      ],
+      "light_position": [
+        6.28,
+        0.14,
+        22.59
+      ],
+      "on_energy": 0.06,
+      "range": 0.65,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        6.28,
+        0.073,
+        22.59
+      ],
+      "emitter_size": [
+        0.043,
+        0.002,
+        0.043
+      ]
+    },
+    {
+      "id": "facade-path-3",
+      "label": "Facade path 3",
+      "room": "facade",
+      "asset": "res://assets/legacy/facade-site.glb",
+      "center": [
+        6.28,
+        0.062,
+        23.97
+      ],
+      "size": [
+        0.065,
+        0.03,
+        0.065
+      ],
+      "light_position": [
+        6.28,
+        0.14,
+        23.97
+      ],
+      "on_energy": 0.06,
+      "range": 0.65,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        6.28,
+        0.073,
+        23.97
+      ],
+      "emitter_size": [
+        0.043,
+        0.002,
+        0.043
+      ]
+    },
+    {
+      "id": "facade-glass-uplight-1",
+      "label": "Facade glass uplight 1",
+      "room": "facade",
+      "asset": "res://assets/legacy/fixed-facade.glb",
+      "center": [
+        7.0,
+        0.045,
+        20.4
+      ],
+      "size": [
+        0.07,
+        0.015,
+        0.07
+      ],
+      "light_position": [
+        7.0,
+        0.23,
+        20.4
+      ],
+      "on_energy": 0.22,
+      "range": 2.1,
+      "shadow": false,
+      "emitter_shape": "disc",
+      "emitter_center": [
+        7.0,
+        0.055,
+        20.4
+      ],
+      "emitter_size": [
+        0.06,
+        0.003,
+        0.06
+      ]
+    },
+    {
+      "id": "facade-glass-uplight-2",
+      "label": "Facade glass uplight 2",
+      "room": "facade",
+      "asset": "res://assets/legacy/fixed-facade.glb",
+      "center": [
+        9.25,
+        0.045,
+        20.4
+      ],
+      "size": [
+        0.07,
+        0.015,
+        0.07
+      ],
+      "light_position": [
+        9.25,
+        0.23,
+        20.4
+      ],
+      "on_energy": 0.22,
+      "range": 2.1,
+      "shadow": false,
+      "emitter_shape": "disc",
+      "emitter_center": [
+        9.25,
+        0.055,
+        20.4
+      ],
+      "emitter_size": [
+        0.06,
+        0.003,
+        0.06
+      ]
+    },
+    {
+      "id": "facade-garden-uplight-1",
+      "label": "Facade garden uplight 1",
+      "room": "facade",
+      "asset": "res://assets/legacy/fixed-facade.glb",
+      "center": [
+        7.92,
+        0.08,
+        22.66
+      ],
+      "size": [
+        0.09,
+        0.1,
+        0.09
+      ],
+      "light_position": [
+        7.92,
+        0.2,
+        22.66
+      ],
+      "on_energy": 0.22,
+      "range": 2.4,
+      "shadow": false,
+      "emitter_shape": "disc",
+      "emitter_center": [
+        7.92,
+        0.134,
+        22.66
+      ],
+      "emitter_size": [
+        0.06,
+        0.003,
+        0.06
+      ]
+    },
+    {
+      "id": "facade-garden-uplight-2",
+      "label": "Facade garden uplight 2",
+      "room": "facade",
+      "asset": "res://assets/legacy/fixed-facade.glb",
+      "center": [
+        8.89,
+        0.08,
+        22.34
+      ],
+      "size": [
+        0.09,
+        0.1,
+        0.09
+      ],
+      "light_position": [
+        8.89,
+        0.2,
+        22.34
+      ],
+      "on_energy": 0.22,
+      "range": 2.4,
+      "shadow": false,
+      "emitter_shape": "disc",
+      "emitter_center": [
+        8.89,
+        0.134,
+        22.34
+      ],
+      "emitter_size": [
+        0.06,
+        0.003,
+        0.06
+      ]
+    },
+    {
+      "id": "patio-west-wall-1",
+      "label": "Patio west wall 1",
+      "room": "pool",
+      "asset": "res://assets/legacy/patio-details.glb",
+      "center": [
+        0.26,
+        1.84,
+        4.4
+      ],
+      "size": [
+        0.045,
+        0.15,
+        0.09
+      ],
+      "light_position": [
+        0.36,
+        1.82,
+        4.4
+      ],
+      "on_energy": 0.16,
+      "range": 1.8,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        0.26,
+        1.909,
+        4.4
+      ],
+      "emitter_size": [
+        0.032,
+        0.003,
+        0.07
+      ]
+    },
+    {
+      "id": "patio-west-wall-2",
+      "label": "Patio west wall 2",
+      "room": "pool",
+      "asset": "res://assets/legacy/patio-details.glb",
+      "center": [
+        0.26,
+        1.84,
+        5.8
+      ],
+      "size": [
+        0.045,
+        0.15,
+        0.09
+      ],
+      "light_position": [
+        0.36,
+        1.82,
+        5.8
+      ],
+      "on_energy": 0.16,
+      "range": 1.8,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        0.26,
+        1.909,
+        5.8
+      ],
+      "emitter_size": [
+        0.032,
+        0.003,
+        0.07
+      ]
+    },
+    {
+      "id": "patio-west-wall-3",
+      "label": "Patio west wall 3",
+      "room": "pool",
+      "asset": "res://assets/legacy/patio-details.glb",
+      "center": [
+        0.26,
+        1.84,
+        7.15
+      ],
+      "size": [
+        0.045,
+        0.15,
+        0.09
+      ],
+      "light_position": [
+        0.36,
+        1.82,
+        7.15
+      ],
+      "on_energy": 0.16,
+      "range": 1.8,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        0.26,
+        1.909,
+        7.15
+      ],
+      "emitter_size": [
+        0.032,
+        0.003,
+        0.07
+      ]
+    },
+    {
+      "id": "patio-west-wall-4",
+      "label": "Patio west wall 4",
+      "room": "pool",
+      "asset": "res://assets/legacy/patio-details.glb",
+      "center": [
+        0.26,
+        1.84,
+        8.8
+      ],
+      "size": [
+        0.045,
+        0.15,
+        0.09
+      ],
+      "light_position": [
+        0.36,
+        1.82,
+        8.8
+      ],
+      "on_energy": 0.16,
+      "range": 1.8,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        0.26,
+        1.909,
+        8.8
+      ],
+      "emitter_size": [
+        0.032,
+        0.003,
+        0.07
+      ]
+    },
+    {
+      "id": "patio-south-wall",
+      "label": "Patio south wall",
+      "room": "pool",
+      "asset": "res://assets/legacy/patio-details.glb",
+      "center": [
+        1.15,
+        1.84,
+        9.17
+      ],
+      "size": [
+        0.09,
+        0.15,
+        0.045
+      ],
+      "light_position": [
+        1.15,
+        1.82,
+        9.07
+      ],
+      "on_energy": 0.16,
+      "range": 1.8,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        1.15,
+        1.909,
+        9.17
+      ],
+      "emitter_size": [
+        0.07,
+        0.003,
+        0.032
+      ]
+    },
+    {
+      "id": "patio-north-wall",
+      "label": "Patio north wall",
+      "room": "pool",
+      "asset": "res://assets/legacy/patio-details.glb",
+      "center": [
+        5.28,
+        1.84,
+        3.65
+      ],
+      "size": [
+        0.09,
+        0.15,
+        0.045
+      ],
+      "light_position": [
+        5.28,
+        1.82,
+        3.75
+      ],
+      "on_energy": 0.16,
+      "range": 1.8,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        5.28,
+        1.909,
+        3.65
+      ],
+      "emitter_size": [
+        0.07,
+        0.003,
+        0.032
+      ]
+    },
+    {
+      "id": "patio-east-wall-1",
+      "label": "Patio east wall 1",
+      "room": "pool",
+      "asset": "res://assets/legacy/patio-details.glb",
+      "center": [
+        5.525,
+        1.84,
+        4.65
+      ],
+      "size": [
+        0.045,
+        0.15,
+        0.09
+      ],
+      "light_position": [
+        5.425,
+        1.82,
+        4.65
+      ],
+      "on_energy": 0.16,
+      "range": 1.8,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        5.525,
+        1.909,
+        4.65
+      ],
+      "emitter_size": [
+        0.032,
+        0.003,
+        0.07
+      ]
+    },
+    {
+      "id": "patio-east-wall-2",
+      "label": "Patio east wall 2",
+      "room": "pool",
+      "asset": "res://assets/legacy/patio-details.glb",
+      "center": [
+        5.525,
+        1.84,
+        6.3
+      ],
+      "size": [
+        0.045,
+        0.15,
+        0.09
+      ],
+      "light_position": [
+        5.425,
+        1.82,
+        6.3
+      ],
+      "on_energy": 0.16,
+      "range": 1.8,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        5.525,
+        1.909,
+        6.3
+      ],
+      "emitter_size": [
+        0.032,
+        0.003,
+        0.07
+      ]
+    },
+    {
+      "id": "patio-east-wall-3",
+      "label": "Patio east wall 3",
+      "room": "pool",
+      "asset": "res://assets/legacy/patio-details.glb",
+      "center": [
+        5.525,
+        1.84,
+        8.05
+      ],
+      "size": [
+        0.045,
+        0.15,
+        0.09
+      ],
+      "light_position": [
+        5.425,
+        1.82,
+        8.05
+      ],
+      "on_energy": 0.16,
+      "range": 1.8,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        5.525,
+        1.909,
+        8.05
+      ],
+      "emitter_size": [
+        0.032,
+        0.003,
+        0.07
+      ]
+    },
+    {
+      "id": "pool-spot-1",
+      "label": "Pool spot 1",
+      "room": "pool",
+      "asset": "res://assets/legacy/patio-details.glb",
+      "center": [
+        3.338,
+        -0.44,
+        4.65
+      ],
+      "size": [
+        0.018,
+        0.11,
+        0.11
+      ],
+      "light_position": [
+        3.23,
+        -0.42,
+        4.65
+      ],
+      "on_energy": 0.3,
+      "range": 2.6,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        3.326,
+        -0.44,
+        4.65
+      ],
+      "emitter_size": [
+        0.002,
+        0.075,
+        0.075
+      ],
+      "color": "#85dedc"
+    },
+    {
+      "id": "pool-spot-2",
+      "label": "Pool spot 2",
+      "room": "pool",
+      "asset": "res://assets/legacy/patio-details.glb",
+      "center": [
+        3.338,
+        -0.44,
+        6.05
+      ],
+      "size": [
+        0.018,
+        0.11,
+        0.11
+      ],
+      "light_position": [
+        3.23,
+        -0.42,
+        6.05
+      ],
+      "on_energy": 0.3,
+      "range": 2.6,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        3.326,
+        -0.44,
+        6.05
+      ],
+      "emitter_size": [
+        0.002,
+        0.075,
+        0.075
+      ],
+      "color": "#85dedc"
+    },
+    {
+      "id": "patio-garden-uplight",
+      "label": "Patio garden uplight",
+      "room": "pool",
+      "asset": "res://assets/legacy/patio-site.glb",
+      "center": [
+        0.4,
+        0.09,
+        3.92
+      ],
+      "size": [
+        0.076,
+        0.02,
+        0.076
+      ],
+      "light_position": [
+        0.4,
+        0.14,
+        3.92
+      ],
+      "on_energy": 0.22,
+      "range": 1.9,
+      "shadow": false,
+      "emitter_shape": "disc",
+      "emitter_center": [
+        0.4,
+        0.102,
+        3.92
+      ],
+      "emitter_size": [
+        0.067,
+        0.003,
+        0.067
+      ]
+    },
+    {
+      "id": "ceiling-8.5-2.8",
+      "label": "Ceiling 8.5 2.8",
+      "room": "office",
+      "asset": "res://assets/legacy/fixed-ceilings.glb",
+      "center": [
+        8.5,
+        2.7600000000000002,
+        2.8
+      ],
+      "size": [
+        0.15,
+        0.025,
+        0.15
+      ],
+      "light_position": [
+        8.5,
+        2.68,
+        2.8
+      ],
+      "on_energy": 0.25,
+      "range": 3.3,
+      "shadow": false,
+      "emitter_shape": "disc",
+      "emitter_center": [
+        8.5,
+        2.745,
+        2.8
+      ],
+      "emitter_size": [
+        0.132,
+        0.002,
+        0.132
+      ]
+    },
+    {
+      "id": "ceiling-8.1-17",
+      "label": "Ceiling 8.1 17",
+      "room": "living",
+      "asset": "res://assets/legacy/fixed-ceilings.glb",
+      "center": [
+        8.1,
+        4.48,
+        17
+      ],
+      "size": [
+        0.15,
+        0.025,
+        0.15
+      ],
+      "light_position": [
+        8.1,
+        4.4,
+        17
+      ],
+      "on_energy": 0.25,
+      "range": 3.3,
+      "shadow": false,
+      "emitter_shape": "disc",
+      "emitter_center": [
+        8.1,
+        4.465000000000001,
+        17
+      ],
+      "emitter_size": [
+        0.132,
+        0.002,
+        0.132
+      ]
+    },
+    {
+      "id": "ceiling-8.1-14",
+      "label": "Ceiling 8.1 14",
+      "room": "living",
+      "asset": "res://assets/legacy/fixed-ceilings.glb",
+      "center": [
+        8.1,
+        4.48,
+        14
+      ],
+      "size": [
+        0.15,
+        0.025,
+        0.15
+      ],
+      "light_position": [
+        8.1,
+        4.4,
+        14
+      ],
+      "on_energy": 0.25,
+      "range": 3.3,
+      "shadow": false,
+      "emitter_shape": "disc",
+      "emitter_center": [
+        8.1,
+        4.465000000000001,
+        14
+      ],
+      "emitter_size": [
+        0.132,
+        0.002,
+        0.132
+      ]
+    },
+    {
+      "id": "ceiling-5.1-1.6",
+      "label": "Ceiling 5.1 1.6",
+      "room": "master",
+      "asset": "res://assets/legacy/fixed-ceilings.glb",
+      "center": [
+        5.1,
+        2.7600000000000002,
+        1.6
+      ],
+      "size": [
+        0.15,
+        0.025,
+        0.15
+      ],
+      "light_position": [
+        5.1,
+        2.68,
+        1.6
+      ],
+      "on_energy": 0.25,
+      "range": 3.3,
+      "shadow": false,
+      "emitter_shape": "disc",
+      "emitter_center": [
+        5.1,
+        2.745,
+        1.6
+      ],
+      "emitter_size": [
+        0.132,
+        0.002,
+        0.132
+      ]
+    },
+    {
+      "id": "ceiling-8.3-9.3",
+      "label": "Ceiling 8.3 9.3",
+      "room": "guest",
+      "asset": "res://assets/legacy/fixed-ceilings.glb",
+      "center": [
+        8.3,
+        2.7600000000000002,
+        9.3
+      ],
+      "size": [
+        0.15,
+        0.025,
+        0.15
+      ],
+      "light_position": [
+        8.3,
+        2.68,
+        9.3
+      ],
+      "on_energy": 0.25,
+      "range": 3.3,
+      "shadow": false,
+      "emitter_shape": "disc",
+      "emitter_center": [
+        8.3,
+        2.745,
+        9.3
+      ],
+      "emitter_size": [
+        0.132,
+        0.002,
+        0.132
+      ]
+    },
+    {
+      "id": "ceiling-4.45-11.85",
+      "label": "Ceiling 4.45 11.85",
+      "room": "kitchen",
+      "asset": "res://assets/legacy/fixed-ceilings.glb",
+      "center": [
+        4.45,
+        2.7600000000000002,
+        11.85
+      ],
+      "size": [
+        0.15,
+        0.025,
+        0.15
+      ],
+      "light_position": [
+        4.45,
+        2.68,
+        11.85
+      ],
+      "on_energy": 0.25,
+      "range": 3.3,
+      "shadow": false,
+      "emitter_shape": "disc",
+      "emitter_center": [
+        4.45,
+        2.745,
+        11.85
+      ],
+      "emitter_size": [
+        0.132,
+        0.002,
+        0.132
+      ]
+    }
+  ]
+}

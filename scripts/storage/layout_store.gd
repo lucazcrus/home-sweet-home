@@ -54,9 +54,17 @@ static func validate(payload: Variant) -> Dictionary:
 	var preset: Variant = environment.get("lighting_preset", "night" if night else "day")
 	if not preset is String or preset not in ["day", "evening", "night"]:
 		return {"ok": false, "error": "Choose Day, Evening or Night for lighting."}
+	var light_overrides: Variant = environment.get("light_overrides", {})
+	var media_power: Variant = environment.get("media_power", false)
+	if not light_overrides is Dictionary or light_overrides.size() > 128 or not media_power is bool:
+		return {"ok": false, "error": "Invalid device power settings."}
+	for id: Variant in light_overrides:
+		if not id is String or id.is_empty() or id.length() > 160 or not light_overrides[id] is bool:
+			return {"ok": false, "error": "Each light needs a valid identifier and a true or false power state."}
 	# The optional preset extends version 1 without invalidating earlier saves.
 	# Mirror the legacy night flag so older readers can still open this layout.
-	var scene_state := {"curtain_opening": float(opening), "night": preset == "night", "lighting_preset": preset, "office_door_open": door}
+	var scene_state := {"curtain_opening": float(opening), "night": preset == "night", "lighting_preset": preset, "office_door_open": door,
+		"light_overrides": light_overrides.duplicate(true), "media_power": media_power}
 	return {"ok": true, "layout": {"format": "home-godot-layout", "version": FORMAT_VERSION, "objects": normalized, "environment": scene_state, "source_commit": str(payload.get("source_commit", ""))}}
 
 

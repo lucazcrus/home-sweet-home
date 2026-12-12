@@ -33,6 +33,10 @@ check curtains_slow_frames --fixed-fps 1 --script res://tests/test_curtains.gd
 check living --script res://tests/test_living_room.gd -- --no-save --no-restore
 check living_architecture --script res://tests/test_living_architecture.gd
 check living_context --script res://tests/test_living_context.gd -- --no-save --no-restore
+check living_fixed --script res://tests/test_living_fixed_assets.gd -- --no-save --no-restore
+check light_fixtures --script res://tests/test_light_fixtures.gd
+check media --script res://tests/test_media.gd
+check devices --script res://tests/test_devices.gd -- --no-save --no-restore
 check navigation --script res://tests/test_navigation.gd -- --no-save --no-restore
 check hud --script res://tests/test_hud.gd -- --no-save --no-restore
 check living_quality --script res://tests/test_living_quality.gd -- --no-save --no-restore

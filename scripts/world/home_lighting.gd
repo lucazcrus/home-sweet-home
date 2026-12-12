@@ -3,6 +3,12 @@ extends Node3D
 ## Art-directed, bounded lighting for the interactive home. No baked furniture
 ## shadows: direct lighting follows edits, and reflections refresh after edits.
 
+signal light_power_changed(id: String, enabled: bool)
+
+const Catalog = preload("res://scripts/world/light_catalog.gd")
+const FixtureFactory = preload("res://scripts/world/light_fixture_factory.gd")
+const LOCAL_REFLECTIONS_SETTING := "home/rendering/local_reflections"
+
 const PROFILES := {
 	"day": {"sun": 0.30, "sun_color": Color("fff5e6"), "rotation": Vector3(-46, -24, 0), "ambient": 0.30, "ambient_color": Color("d7dfe5"), "background": Color("e1e5e7"), "exposure": 0.88, "window": 0.32, "lamps": 0.0, "sky_top": Color("91aec5"), "sky_horizon": Color("e1e3dc")},
 	"evening": {"sun": 0.26, "sun_color": Color("ffd4a0"), "rotation": Vector3(-18, -42, 0), "ambient": 0.23, "ambient_color": Color("cbd2de"), "background": Color("c4bbb3"), "exposure": 0.90, "window": 0.22, "lamps": 0.32, "sky_top": Color("8c98b4"), "sky_horizon": Color("e8bf96")},
@@ -22,9 +28,18 @@ var _curtain_opening := 0.72
 var _window_level := 0.32
 var _living_visible := true
 var _probe_offset := false
+var _default_lamp_level := 0.0
+var _light_overrides: Dictionary = {}
+var _fixtures: Dictionary = {}
+var _fixture_tweens: Dictionary = {}
+var _bound_world: Node3D
+var _active_room := "all"
+var _factory = FixtureFactory.new()
+var _local_reflections_enabled := false
 
 
 func _ready() -> void:
+	_local_reflections_enabled = bool(ProjectSettings.get_setting(LOCAL_REFLECTIONS_SETTING, false))
 	_create_environment()
 	_create_lights()
 	_create_reflection()
@@ -89,39 +104,155 @@ func _create_lights() -> void:
 		add_child(light)
 		light.look_at(Vector3(8.1, 1.25, 15.4))
 		window_lights.append(light)
-	for point in [Vector3(8.05, 2.40, 14.60), Vector3(4.3, 2.4, 11.6), Vector3(8.3, 2.45, 3.2), Vector3(5.1, 2.45, 1.8), Vector3(8.4, 2.45, 9.2)]:
-		var lamp := OmniLight3D.new()
-		lamp.name = "InteriorLight%d" % warm_lights.size()
-		lamp.position = point
-		lamp.light_color = Color("ffe0b7")
-		lamp.omni_range = 4.8
-		lamp.omni_attenuation = 1.2
-		lamp.light_size = 0.18
-		lamp.light_specular = 0.45
-		lamp.shadow_enabled = warm_lights.is_empty()
-		add_child(lamp)
-		warm_lights.append(lamp)
+	# Fixture sources are attached only after the real world has been built.
+	# No unowned broad room light remains on when a user switches a lamp off.
+
+
+func bind_world(world: Node3D) -> void:
+	if world == null or _bound_world == world:
+		return
+	# A controller belongs to one built world for its lifetime.
+	if _bound_world != null:
+		push_warning("Lighting is already bound to a different world.")
+		return
+	_bound_world = world
+	_factory.setup(world)
+	var objects: Dictionary = world.get_objects()
+	for entry in Catalog.definitions():
+		var id := str(entry.id)
+		if _fixtures.has(id):
+			continue
+		var fixture: Dictionary
+		if entry.has("movable_id"):
+			fixture = _factory.create_movable(entry, objects.get(str(entry.movable_id)))
+		else:
+			fixture = _factory.create_static(entry, self)
+		_register_fixture(fixture)
+	_factory.release_source_data()
+	set_room(_active_room)
 
 
 func attach_table_lamp(object: Node3D) -> void:
 	if object == null:
 		return
-	var bulb := OmniLight3D.new()
-	bulb.name = "WarmBulb"
-	bulb.position.y = 0.20
-	bulb.light_color = Color("ffe1b8")
-	bulb.light_energy = float(PROFILES[_preset].lamps)
-	bulb.omni_range = 2.2
-	bulb.omni_attenuation = 1.4
-	bulb.light_specular = 0.30
-	bulb.shadow_enabled = false
-	object.add_child(bulb)
-	warm_lights.append(bulb)
+	var id := str(object.get("object_id"))
+	if _fixtures.has(id):
+		return
+	for entry in Catalog.definitions():
+		if str(entry.get("movable_id", "")) == id:
+			_register_fixture(_factory.create_movable(entry, object))
+			return
+
+
+func _register_fixture(fixture: Dictionary) -> void:
+	if fixture.is_empty():
+		return
+	var id := str(fixture.id)
+	_fixtures[id] = fixture
+	warm_lights.append(fixture.light)
+	_set_fixture_level(_target_level(id), id)
+
+
+func get_light_ids() -> Array[String]:
+	var ids: Array[String] = []
+	for id: String in _fixtures:
+		ids.append(id)
+	return ids
+
+
+func has_light(id: String) -> bool:
+	return _fixtures.has(id)
+
+
+func get_light_targets() -> Array[Dictionary]:
+	var targets: Array[Dictionary] = []
+	for fixture: Dictionary in _fixtures.values():
+		targets.append({"id": fixture.id, "label": fixture.label, "room": fixture.room,
+			"anchor": fixture.anchor, "bounds": fixture.bounds})
+	return targets
+
+
+func get_light_overrides() -> Dictionary:
+	return _light_overrides.duplicate(true)
+
+
+func apply_light_overrides(states: Dictionary, immediate: bool = false) -> bool:
+	# Validate the complete payload before touching one light. Empty state restores
+	# preset-following behavior for old layouts and Reset.
+	for id: Variant in states:
+		if not id is String or not _fixtures.has(id) or not states[id] is bool:
+			return false
+	_light_overrides = states.duplicate(true)
+	for id: String in _fixtures:
+		_animate_fixture(id, _target_level(id), immediate)
+	request_reflection_refresh()
+	return true
+
+
+func is_light_on(id: String) -> bool:
+	if not _fixtures.has(id):
+		return false
+	return bool(_light_overrides[id]) if _light_overrides.has(id) else float(PROFILES[_preset].lamps) > 0.0
+
+
+func set_light_power(id: String, enabled: bool, immediate: bool = false) -> bool:
+	if not _fixtures.has(id):
+		return false
+	# Keep explicit intent even when it currently equals the ambient preset.
+	_light_overrides[id] = enabled
+	_animate_fixture(id, 1.0 if enabled else 0.0, immediate)
+	request_reflection_refresh()
+	light_power_changed.emit(id, enabled)
+	return true
+
+
+func _target_level(id: String) -> float:
+	if _light_overrides.has(id):
+		return 1.0 if bool(_light_overrides[id]) else 0.0
+	return _default_lamp_level / float(PROFILES.night.lamps)
+
+
+func _animate_fixture(id: String, level: float, immediate: bool) -> void:
+	if _fixture_tweens.has(id):
+		(_fixture_tweens[id] as Tween).kill()
+		_fixture_tweens.erase(id)
+	if immediate or is_equal_approx(float(_fixtures[id].level), level):
+		_set_fixture_level(level, id)
+		return
+	var tween := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_fixture_tweens[id] = tween
+	tween.tween_method(_set_fixture_level.bind(id), float(_fixtures[id].level), level, 0.18)
+	tween.finished.connect(func(): _fixture_tweens.erase(id))
+
+
+func _set_fixture_level(level: float, id: String) -> void:
+	if not _fixtures.has(id):
+		return
+	var fixture: Dictionary = _fixtures[id]
+	fixture.level = clampf(level, 0.0, 1.0)
+	var light := fixture.light as OmniLight3D
+	light.light_energy = float(fixture.on_energy) * float(fixture.level)
+	light.visible = level > 0.0001 and _fixture_room_visible(fixture)
+	for material: StandardMaterial3D in fixture.materials:
+		# Modest diffuse glow keeps the shade detailed rather than clipping white.
+		material.emission_energy_multiplier = float(fixture.level) * (0.22 if fixture.movable else 0.60)
+
+
+func _set_default_lamp_level(level: float) -> void:
+	_default_lamp_level = level
+	for id: String in _fixtures:
+		if not _light_overrides.has(id):
+			# A scene mood transition cannot overwrite a manual click made midfade.
+			_set_fixture_level(_target_level(id), id)
 
 
 func _create_reflection() -> void:
 	reflection = ReflectionProbe.new()
 	reflection.name = "LivingReflection"
+	# Forward+ probe captures currently produce black artifacts in this house.
+	# Keep soft direct lights and sky reflections intact; local capture is an
+	# explicit opt-in until validated on the target Mac renderer.
+	reflection.visible = _local_reflections_enabled and _living_visible
 	reflection.position = Vector3(8.10, 2.25, 16.42)
 	reflection.size = Vector3(3.75, 4.65, 7.75)
 	reflection.origin_offset = Vector3(0, -0.65, 0)
@@ -147,6 +278,10 @@ func set_preset(value: String, immediate: bool = false) -> void:
 	var profile: Dictionary = PROFILES[value]
 	if _transition != null:
 		_transition.kill()
+	for id: String in _fixture_tweens.keys():
+		if not _light_overrides.has(id):
+			(_fixture_tweens[id] as Tween).kill()
+			_fixture_tweens.erase(id)
 	_sky_material.sky_top_color = profile.sky_top
 	_sky_material.sky_horizon_color = profile.sky_horizon
 	for light in window_lights:
@@ -160,8 +295,7 @@ func set_preset(value: String, immediate: bool = false) -> void:
 		environment.background_color = profile.background
 		environment.tonemap_exposure = profile.exposure
 		_set_window_level(profile.window)
-		for light in warm_lights:
-			light.light_energy = profile.lamps
+		_set_default_lamp_level(profile.lamps)
 		request_reflection_refresh()
 		return
 	_transition = create_tween().set_parallel(true)
@@ -174,8 +308,7 @@ func set_preset(value: String, immediate: bool = false) -> void:
 	_transition.tween_property(environment, "background_color", profile.background, 0.8)
 	_transition.tween_property(environment, "tonemap_exposure", profile.exposure, 0.8)
 	_transition.tween_method(_set_window_level, _window_level, float(profile.window), 0.8)
-	for light in warm_lights:
-		_transition.tween_property(light, "light_energy", profile.lamps, 0.8)
+	_transition.tween_method(_set_default_lamp_level, _default_lamp_level, float(profile.lamps), 0.8)
 	_transition.finished.connect(request_reflection_refresh)
 
 
@@ -199,21 +332,48 @@ func _set_window_level(value: float) -> void:
 
 
 func set_room(id: String) -> void:
+	_active_room = id
 	_living_visible = id in ["all", "living"]
-	reflection.visible = _living_visible
+	reflection.visible = _local_reflections_enabled and _living_visible
 	for light in window_lights:
 		light.visible = _living_visible
+	for fixture: Dictionary in _fixtures.values():
+		if not fixture.movable:
+			(fixture.anchor as Node3D).visible = _fixture_room_visible(fixture)
+		_set_fixture_level(float(fixture.level), str(fixture.id))
 	request_reflection_refresh()
 
 
+func set_presentation(room: String, _walls: String, _roof: bool) -> void:
+	# Anchors inherit walls/roof visibility from their actual source mesh. The
+	# local light remains useful in a roof cutaway, without an invisible hotspot.
+	set_room(room)
+
+
+func _fixture_room_visible(fixture: Dictionary) -> bool:
+	if fixture.movable:
+		# A moved lamp belongs to its current visible object, not its original room.
+		return true
+	var room := str(fixture.room)
+	if _active_room == "all" or _active_room == room:
+		return true
+	if _active_room in ["garage", "facade"] and room in ["garage", "facade"]:
+		return true
+	return _active_room == "living" and room == "facade"
+
+
 func request_reflection_refresh() -> void:
-	if _reflection_timer != null and is_inside_tree() and _living_visible:
-		# One refresh after the last edit/curtain animation, never every frame.
-		_reflection_timer.start(1.2)
+	if _reflection_timer == null:
+		return
+	if not _local_reflections_enabled or not _living_visible or not is_inside_tree():
+		_reflection_timer.stop()
+		return
+	# One refresh after the last edit/curtain animation, never every frame.
+	_reflection_timer.start(1.2)
 
 
 func _refresh_reflection() -> void:
-	if not _living_visible or DisplayServer.get_name() == "headless":
+	if not _local_reflections_enabled or not _living_visible or DisplayServer.get_name() == "headless":
 		return
 	_probe_offset = not _probe_offset
 	reflection.position.x = 8.10 + (0.001 if _probe_offset else 0.0)

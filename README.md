@@ -2,7 +2,7 @@
 
 A personal 3D home app for Lucas and Fernanda. **One project, one entry point: `project.godot` at the repository root.** Godot is the active application. The earlier React/Three.js/Swift work is preserved in Git history and its authored assets, not maintained as a second application.
 
-**Current source: 0.6.0 · Engine: Godot 4.7.2 Standard · Language: GDScript.** macOS is the current target; iPad and iPhone are deferred. CI assigns an increasing patch number to each published build. See [STATUS.md](STATUS.md) for completed work, validation limits and remaining tasks.
+**Current source: 0.7.0 · Engine: Godot 4.7.2 Standard · Language: GDScript.** macOS is the current target; iPad and iPhone are deferred. CI assigns an increasing patch number to each published build. See [STATUS.md](STATUS.md) for completed work, validation limits and remaining tasks.
 
 ## Open and update Home
 
@@ -26,6 +26,9 @@ For development, install [Godot 4.7.2 Standard](https://godotengine.org/download
 | Orbit | Drag the scene with the left button, or right-drag |
 | Pan | Space + drag, middle-drag, or WASD/arrows in the overview |
 | Zoom | Mouse wheel, two-finger scroll, trackpad pinch, +/− keys or visible +/− buttons |
+| Use lights | Short-click a lamp or visible light fixture to switch it on/off |
+| TV and soundbar | Click either device to switch both together; notes indicate the on-state |
+| Open / close curtains | Click the fabric; use Room settings for intermediate positions |
 | Select and move furniture | Choose Edit, then click and drag the object |
 | Snap movement | Hold Shift for 10 cm increments |
 | Cancel an unfinished edit | Escape; the next Escape can dismiss its panel |
@@ -41,7 +44,7 @@ For development, install [Godot 4.7.2 Standard](https://godotengine.org/download
 
 Home opens in normal fullscreen on a fresh installation and remembers subsequent window/fullscreen preferences. Explore operates the camera without grabbing furniture. Edit reveals a contextual inspector for position, rotation and color. Walk exits furniture editing. Visible UI panels block scene gestures only in their occupied area; dialogs suspend scene input.
 
-Room settings contains curtain opening, walls, roof and the office door. Curtains can stop at intermediate positions and reverse without snapping; one slider gesture creates one undo entry. The atmosphere menu offers Day, Evening and Night with transitions. Diagnostics begin hidden. The interface is built in Godot with system fonts, restrained colors and macOS-style grouping; it is not an AppKit or Liquid Glass implementation. [UX.md](docs/UX.md) documents the design decisions and remaining usability checks.
+A short click operates a visible light, TV/soundbar or curtain in Explore, Edit and Walk. A drag continues to navigate or move furniture; it never switches a device, even if it returns to its starting pixel. A small pointer hint explains the available action. Real visible walls and furniture block actions behind them. Room settings contains curtain opening, walls, roof and the office door. Curtains can stop at intermediate positions and reverse without snapping; one slider gesture creates one undo entry. The atmosphere menu offers Day, Evening and Night with transitions. Diagnostics begin hidden. The interface is built in Godot with system fonts, restrained colors and macOS-style grouping; it is not an AppKit or Liquid Glass implementation. [UX.md](docs/UX.md) documents the design decisions and remaining usability checks.
 
 ## Living-room visual pass
 
@@ -51,17 +54,21 @@ The standing living budget remains **245,840 triangles / 35 surfaces**, below it
 
 The existing room now has porcelain joints at their original 0.90 m spacing, slim skirting, a perimeter window frame and ceiling joints that follow cutaway visibility. The clear pane retains its original physical collider. The room view preserves the real front garden, path and sill; static GLB vertex colors are restored so foliage and wood no longer render white. Curtains fit the existing recess behind the lintel, finish 20 mm above the floor and retain clearance from the original furniture. Their track and carriers share a single instanced mesh.
 
-The lighting controller balances daylight, local window fill and warm interior lights. Hidden cutaway walls/roofs retain their full shadow envelope, and local curtain opening affects window fill. The movable table lamp carries its own light. Room reflections are cached and refreshed after changes, not continuously on every frame. This is an artistic real-time approximation, not a physical lighting simulation or full global illumination. See [living-room/QUALITY.md](docs/living-room/QUALITY.md) for provenance, budgets and limitations.
+The lighting controller balances daylight, local window fill and warm interior lights. It connects 58 authored fixtures to their actual visible geometry, including all three movable lamps; absent source fixtures do not create phantom buttons. Explicit On/Off choices survive Day/Evening/Night changes. Only the dining pendant adds a local fixture shadow map; other fixture lights have short ranges and no shadow maps. Hidden cutaway walls/roofs retain their full shadow envelope, and local curtain opening affects window fill. The movable table lamp carries its own light. Sky/environment reflections remain enabled. Local room-probe reflections are temporarily disabled in the production configuration after repeatable Forward+ artifacts; direct lighting, soft shadows and material detail remain active. The prepared probe still supports event-driven caching for later native evaluation, through the development setting `home/rendering/local_reflections`. This is an artistic real-time approximation, not a physical lighting simulation or full global illumination. See [living-room/QUALITY.md](docs/living-room/QUALITY.md) for provenance, budgets and limitations.
+
+The TV console, dining buffet and pendant now use the reviewed source models: **106,972 triangles / 14 surfaces**. Their old geometry is removed precisely, preserving the TV panel and positions. Twenty-two simple cabinet collision shapes preserve the openings. Existing wall frames, shelves, books and plants are separated from the old batch so they follow hidden-wall views; source colors and leaf behavior remain intact.
+
+The original soundbar and a TV with the original dimensions are restored. One power state fades the screen, soundbar indicator and existing TV backlight together. Three small depth-tested music notes animate above the soundbar. The ambient screen is generated locally; this does not play music, video or Spotify. The visual media set uses **3,260 triangles**, up to **9 surfaces**, no additional Light3D and no network access. Its animation stops when switched off, hidden or in the background.
 
 Other rooms retain the current Godot geometry. Their richer recovered source assets are preserved under `assets/imported/` and `assets/blender/`, but are not all enabled in the live scene. Improving the living room does not mean that the entire original web experience has already been ported.
 
 ## Layouts on two Macs
 
-Each Mac saves independently. **Export layout** and **Open layout** transfer furniture positions, rotations, colors, curtains, lighting preset and office-door state. Automatic synchronization between Macs is not implemented.
+Each Mac saves independently. **Export layout** and **Open layout** transfer furniture positions, rotations, colors, curtains, lighting preset, individual light choices, TV/soundbar power and office-door state. Automatic synchronization between Macs is not implemented.
 
 The active layout is `~/Library/Application Support/HomeSweetHome/home-layout.json`, with the previous successful save in `home-layout.json.bak`. Writes validate the whole layout before replacing the saved file. Window preferences are separate in `window.cfg`. Updates leave this directory intact.
 
-The format remains `home-godot-layout` version 1. Old native layouts retain their IDs and positions; a legacy `night` boolean maps to the appropriate lighting preset. Layouts without environment state use curtains 72% open, daytime and a closed office door. Browser localStorage and the earlier web `home-studio.json` are not automatically imported or deleted.
+The format remains `home-godot-layout` version 1. Old native layouts retain their IDs and positions; a legacy `night` boolean maps to the appropriate lighting preset. Layouts without environment state use curtains 72% open, daytime, automatic fixture power, TV/soundbar off and a closed office door. The optional `light_overrides` and `media_power` fields preserve schema version 1. Unknown fixture IDs or invalid power values reject the whole import before any furniture moves. Browser localStorage and the earlier web `home-studio.json` are not automatically imported or deleted.
 
 ## Project structure
 
@@ -74,9 +81,10 @@ The format remains `home-godot-layout` version 1. Old native layouts retain thei
 | `scripts/ui/` | English interface and optional diagnostics |
 | `scripts/platform/` | Window preferences and installed-app updater bootstrap |
 | `scripts/living/` | Materials, import preparation and animated curtains |
+| `scripts/interaction/` | Visible-object actions and synchronized TV/soundbar visuals |
 | `scripts/storage/` | Layout validation and atomic saving |
 | `data/` | Stable house layout and authored-asset manifest |
-| `assets/living/`, `assets/materials/` | Active living furniture and material resources |
+| `assets/living/`, `assets/materials/`, `assets/media/` | Active living furniture, material resources and media devices |
 | `assets/legacy/` | Still-used geometry elsewhere in the same house |
 | `assets/blender/`, `assets/imported/` | Preserved authoring sources, excluded from app export |
 | `assets/platform/check-updates.sh` | Canonical updater shipped with the app |
@@ -86,10 +94,11 @@ Godot uses meters with Y up. Original coordinates map `(x,y,z)` to `(x,z,y)`, fu
 
 ## Rebuild assets
 
-Committed GLBs and textures are ready to use. The current living-room preparation consumes the preserved reviewed export, decodes its mesh compression and replaces the eight active templates in place:
+Committed GLBs and textures are ready to use. The current living-room preparation consumes the preserved reviewed export, decodes its mesh compression and replaces the eight movable templates, three fixed fixtures and legacy partition in place:
 
 ```bash
 python3 tools/blender/build_living_room.py
+python3 tools/blender/build_media_device.py
 ```
 
 Development dependencies are NumPy, Pillow and `meshoptimizer==0.2.30a0`; they are not runtime dependencies. Godot runs the texture post-import step when it imports those GLBs. The original source export is retained unchanged. [ASSET_PIPELINE.md](docs/ASSET_PIPELINE.md) describes scale, materials and animation conventions. Blender/Cycles renders from `tools/blender/render_living_room.py` are asset previews, not screenshots of the application.
@@ -103,7 +112,7 @@ bash tools/validate-godot.sh
 bash tools/export-home-macos.sh
 ```
 
-The validator imports the project, runs ten real-engine suites, repeats the curtain suite with one simulated frame per second and checks startup. The finishing pass reached **1,077 distinct suite checks with no failures**, plus the 70-check slow-frame repeat, 73 graphical curtain checks, 14 updater tests and 6 package tests; see [VALIDATION.md](docs/VALIDATION.md). It detects logged Godot errors even when the engine exits with status zero. Tests use `--no-save --no-restore` where they open the app and never configure a personal update agent.
+The validator imports the project, runs fourteen real-engine suites, repeats the curtain suite with one simulated frame per second and checks startup. This pass reached **1,370 distinct suite checks with no failures**, plus the 70-check slow-frame repeat, 14 updater tests and 6 package tests; see [VALIDATION.md](docs/VALIDATION.md). It detects logged Godot errors even when the engine exits with status zero. Tests use `--no-save --no-restore` where they open the app and never configure a personal update agent.
 
 The exporter validates by default, creates a temporary package, checks bundle identity/version/icon/universal architecture, and starts the exported PCK from an empty directory to catch missing resources. Only a successful package replaces `builds/Home-macOS.zip` and its sidecar SHA-256. Native CI also verifies its code signature and generated update-agent plist. The release ZIP contains Home.app, the optional installer, its canonical updater and instructions; it does not contain another source repository or Git bundle.
 
@@ -113,4 +122,4 @@ The exporter validates by default, creates a temporary package, checks bundle id
 
 Forward+ with Metal is configured for macOS, with fallback drivers. The foreground cap is 60 FPS; that is a target, not a benchmark. Software Compatibility captures verify the actual scene and UI composition. Headless tests verify behavior, geometry, imported material resources and saved-layout compatibility. Neither proves performance on Lucas's or Fernanda's Mac.
 
-Native acceptance still includes appearance in Metal, fullscreen Spaces behavior, physical mouse/trackpad feel, frame pacing, memory, heat and the first real automatic update. The next visual scope is the fixed TV rack, buffet and pendant: they need separation from old material batches before their reviewed replacements can be installed without duplicates. Other rooms, Spotify, media playback, weather, full keyboard accessibility and cross-device synchronization remain separate work.
+Native acceptance still includes appearance in Metal, fullscreen Spaces behavior, physical mouse/trackpad feel, frame pacing, memory, heat and the first real automatic update. The next visual scope is acceptance of the complete living room on the Macs, followed by progressive replacement of the other rooms' reviewed assets. Spotify, actual media playback, weather, full keyboard accessibility and cross-device synchronization remain separate work.

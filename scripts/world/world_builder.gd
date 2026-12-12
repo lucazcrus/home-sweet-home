@@ -6,6 +6,7 @@ extends Node3D
 const HomeObjectScript = preload("res://scripts/objects/home_object.gd")
 const SOURCE_PATH := "res://data/home_source.json"
 const LIVING_ASSETS_PATH := "res://data/living_assets.json"
+const LIVING_FIXED_PATH := "res://data/living_fixed_assets.json"
 const CurtainsScript = preload("res://scripts/living/living_curtains.gd")
 const LivingMaterials = preload("res://scripts/living/living_materials.gd")
 const LivingArchitectureScript = preload("res://scripts/living/living_architecture.gd")
@@ -31,6 +32,7 @@ var _curtains: HomeLivingCurtains
 var _living_art: Node3D
 var _living_architecture: Node3D
 var _front_light_materials: Array[StandardMaterial3D] = []
+var _fixed_manifest: Dictionary = {}
 
 
 func build_world() -> bool:
@@ -44,10 +46,17 @@ func build_world() -> bool:
 		push_error("Unsupported Home source data.")
 		return false
 	data = parsed
+	var fixed: Variant = JSON.parse_string(FileAccess.get_file_as_string(LIVING_FIXED_PATH))
+	if not fixed is Dictionary or not fixed.get("assets") is Array:
+		push_error("Missing reviewed fixed living assets.")
+		return false
+	_fixed_manifest = fixed
 	if not _apply_living_assets():
 		return false
 	_create_palette()
 	for entry: Dictionary in data.model.objects:
+		if _replaced_fixed_architecture(entry):
+			continue
 		if entry.get("furniture", false):
 			_create_furniture(entry)
 		else:
@@ -62,6 +71,8 @@ func build_world() -> bool:
 		if entry.get("collision", false):
 			_add_mesh_collisions(visual)
 		_static_assets.append({"node": visual, "room": entry.room, "category": entry.category, "path": entry.path})
+	if not _create_reviewed_fixed_assets():
+		return false
 	_office_door = _load_asset(String(data.office_door_asset))
 	if _office_door != null:
 		add_child(_office_door)
@@ -82,6 +93,63 @@ func build_world() -> bool:
 	_create_pool_water()
 	_apply_visibility()
 	return _objects.size() == data.furniture_assets.size()
+
+
+func _replaced_fixed_architecture(entry: Dictionary) -> bool:
+	for replaced: Dictionary in _fixed_manifest.get("replaced_architecture", []):
+		var matches := true
+		for key in ["name", "group", "x", "y", "z", "sx", "sy", "sz"]:
+			if entry.get(key) != replaced.get(key):
+				matches = false
+				break
+		if matches:
+			return true
+	return false
+
+
+func _create_reviewed_fixed_assets() -> bool:
+	var fixtures: Array = _fixed_manifest.assets.duplicate()
+	if _fixed_manifest.get("wall_details") is Dictionary:
+		fixtures.append(_fixed_manifest.wall_details)
+	for entry: Dictionary in fixtures:
+		var visual := _load_asset(str(entry.asset))
+		if visual == null:
+			return false
+		var fixture := Node3D.new()
+		fixture.name = str(entry.id)
+		add_child(fixture)
+		fixture.position = Vector3(entry.position[0], entry.position[1], entry.position[2])
+		fixture.rotation_degrees = Vector3(entry.rotation_degrees[0], entry.rotation_degrees[1], entry.rotation_degrees[2])
+		fixture.add_child(visual)
+		if str(entry.get("material_profile", "legacy")) == "living_reviewed":
+			for mesh: MeshInstance3D in visual.find_children("*", "MeshInstance3D", true, false):
+				for index in mesh.mesh.get_surface_count():
+					var original := mesh.get_active_material(index) as StandardMaterial3D
+					if original != null:
+						var material: StandardMaterial3D = original.duplicate()
+						LivingMaterials.apply(material, "", false, true)
+						mesh.set_surface_override_material(index, material)
+		_restore_legacy_vertex_colors(visual)
+		if entry.get("collision", false):
+			var parts: Array = entry.get("collision_parts", [])
+			if parts.is_empty():
+				_add_mesh_collisions(visual)
+			else:
+				var body := StaticBody3D.new()
+				body.name = "FixedCollision"
+				body.collision_layer = 1
+				body.collision_mask = 0
+				fixture.add_child(body)
+				for part: Dictionary in parts:
+					var shape := CollisionShape3D.new()
+					var box := BoxShape3D.new()
+					box.size = Vector3(part.size[0], part.size[1], part.size[2])
+					shape.shape = box
+					shape.position = Vector3(part.center[0], part.center[1], part.center[2])
+					shape.quaternion = Quaternion(part.rotation[0], part.rotation[1], part.rotation[2], part.rotation[3])
+					body.add_child(shape)
+		_static_assets.append({"node": fixture, "room": entry.room, "category": entry.category, "path": entry.asset})
+	return true
 
 
 func _apply_living_assets() -> bool:
@@ -472,6 +540,8 @@ func _apply_visibility() -> void:
 				child.visible = not living_context or String(child.name) in ["Surface_3", "Surface_4", "Surface_5"]
 		if item.category == "roof":
 			show = show and _roof_visible
+		if item.category == "wall_detail":
+			show = show and _walls_mode != "hidden"
 		(item.node as Node3D).visible = show
 	for furniture: Node3D in _objects.values():
 		var show := true
@@ -486,8 +556,6 @@ func _apply_visibility() -> void:
 	if _curtains != null:
 		_curtains.visible = _active_room in ["all", "living"] and _walls_mode != "hidden"
 	if _living_art != null:
-		# Their oak frames remain in the legacy fixed-living material batch;
-		# keep the restored paper with those frames until that batch is separated.
-		_living_art.visible = _active_room in ["all", "living"]
+		_living_art.visible = _active_room in ["all", "living"] and _walls_mode != "hidden"
 	if _living_architecture != null:
 		_living_architecture.set_presentation(_active_room, _walls_mode, _roof_visible)

@@ -77,27 +77,98 @@ fabric material or Blender cloth simulation.
 
 ## Active living-room assets
 
-The six production GLBs in `assets/living/` reuse the reviewed furniture from
-`assets/imported/living/furniture.glb`. That source uses required meshopt
-compression, which the Godot importer does not accept. Prepare the ordinary
-GLBs with Python 3, NumPy, Pillow and `meshoptimizer==0.2.30a0`:
+Eleven production furniture GLBs in `assets/living/` reuse the reviewed export
+`assets/imported/living/furniture.glb`. Eight movable templates serve fourteen
+stable furniture IDs; the other three supply the fixed TV rack, dining buffet
+and woven pendant. That source uses required meshopt compression, which the
+Godot importer does not accept. Prepare ordinary GLBs with Python 3, NumPy,
+Pillow and `meshoptimizer==0.2.30a0`:
 
 ```bash
 python3 tools/blender/build_living_room.py
 godot --headless --path . --editor --quit
 godot --headless --path . --script res://tests/test_living_quality.gd
+godot --headless --path . --script res://tests/test_living_fixed_assets.gd
+godot --headless --path . --script res://tests/test_living_context.gd -- --no-save --no-restore
 ```
 
-The preparation script runs in Python, not Blender. It preserves the authored
-geometry and PBR finishes, with the documented fabric treatment and clearance
-corrections. The seven instances total **245,840 triangles and 35 material
-surfaces**. Current bounds are 120,000 triangles per template and 260,000 for
-the set; native Mac performance still requires device validation.
+The preparation script runs in Python, without Blender or network access. It
+preserves authored geometry and PBR finishes, with the documented fabric treatment
+and clearance corrections. It calls `tools/blender/build_living_fixed.py` as part
+of the same generation command; there is one project and one active pipeline.
+
+| Runtime set | Triangles | Material surfaces | Ceiling |
+|---|---:|---:|---|
+| Seven living furniture instances | 245,840 | 35 | 260,000 triangles / 40 surfaces |
+| Dining table and six chairs | 74,916 | 40 | 80,000 triangles / 40 surfaces |
+| Fixed rack, buffet and pendant | 106,972 | 14 | 110,000 triangles / 14 surfaces |
+
+A single reviewed template remains below 120,000 triangles. These are geometry
+budgets before imported LODs; native Mac performance requires device validation.
+Original context, curtains, architecture and device visuals are outside these
+furniture budgets.
 
 The GLB imports embed their textures and use
 `scripts/living/living_import.gd` to create mipmaps once in the editor. Do not
-replace this with a runtime texture-generation step. The provenance, tint
-contract and detailed resource budget are in `docs/living-room/QUALITY.md`.
+replace this with a runtime texture-generation step. The fixed cabinet finishes
+retain five unique images each; the pendant's detailed reeds use four PBR color
+materials without texture maps. Runtime material overrides remain independent.
+The provenance, tint contract and full resource budget are in
+[`docs/living-room/QUALITY.md`](living-room/QUALITY.md).
+
+### Fixed replacements and original context
+
+`data/living_fixed_assets.json` records fixed asset paths, positions, rotations,
+local bounds, triangle/surface counts, hashes and collision metadata. Its three
+`assets` entries are `tv-rack`, `dining-buffet` and `dining-pendant`; they do not
+become movable furniture or change existing saved poses. Cabinet collision uses
+eleven box parts per cabinet, preserving floor gaps without collision on every
+strand of cane. The pendant has no blocking collider and exposes the separate
+`living-pendant` interaction identity.
+
+The same manifest records six exact `replaced_architecture` signatures. The
+world builder suppresses those original rack boxes at runtime, preserving the
+TV backing panel and light strip. Do not remove unrelated model objects or add
+reviewed fixed meshes on top of their predecessors.
+
+`assets/imported/living/fixed-living-source.glb` preserves the original static
+migration batch as an immutable authoring input. It sits outside the application
+import tree, alongside the reviewed source. The generator always starts from
+that input, never a previously filtered runtime file or a historical Git revision.
+It selects complete triangles in disjoint bounded regions, rejects boundary
+crossings, checks expected counts and copies each retained attribute exactly.
+
+The original 31,900 triangles are accounted for as follows:
+
+- `assets/legacy/fixed-living.glb`: 2,460 triangles in five surfaces, retaining
+  freestanding decor, console accessories, the buffet vase and TV backlight.
+- `assets/living/living-wall-details.glb`: 15,992 triangles in three surfaces,
+  retaining the original frames, upper shelves, books and plants.
+- Removed old buffet and pendant: 12,844 triangles. Their reviewed replacements
+  are loaded from the fixed manifest.
+- Removed baked TV and placeholder soundbar: 600 triangles, exactly 300 for
+  each component in `Surface_0`. Their interactive actors supply the visuals;
+  the original `Surface_5` backlight remains intact.
+- Removed untextured print faces: four triangles. The existing SVG supplies the
+  two original prints inside their preserved frames.
+
+The manifest's separate `wall_details` entry uses `category: wall_detail` and the
+legacy material profile. The world builder restores its original linear vertex
+colors and hides it with hidden walls or another isolated room. The SVG prints
+follow their frames; freestanding decor remains visible. Two rigid mesh collision
+surfaces remain, while `VisualOnly_Foliage_3` stays visual only. Wall cutaways keep
+physical obstacles intact.
+
+The prepared fixed assets and static subtraction add 93,452 triangles after
+removing the old fixed geometry, 600 baked media triangles and duplicate print
+faces. The new interactive media actors have a separate runtime budget. Moving
+wall details between batches adds no triangles.
+Both static partitions were regenerated and compared byte for byte. The fixed
+suite passed 110 Godot checks of actual imports, geometry budgets, maps/mipmaps,
+anchors, collision, wall visibility, removal of baked media duplicates and
+preserved TV backlight; the context suite passed 33 checks,
+including original leaf colors in both partitions. These results establish
+resource and behavior correctness, not Apple GPU frame rate.
 
 ## macOS export
 

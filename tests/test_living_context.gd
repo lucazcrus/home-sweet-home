@@ -89,6 +89,9 @@ func _test_source_colors(world: Node3D) -> void:
 	var independent := true
 	for asset: Dictionary in world._static_assets:
 		for mesh: MeshInstance3D in asset.node.find_children("*", "MeshInstance3D", true, false):
+			# Authored source geometry is ArrayMesh; fixture bulbs may be procedural.
+			if not mesh.mesh is ArrayMesh:
+				continue
 			for index in mesh.mesh.get_surface_count():
 				if not (mesh.mesh.surface_get_format(index) & Mesh.ARRAY_FORMAT_COLOR):
 					continue
@@ -98,7 +101,7 @@ func _test_source_colors(world: Node3D) -> void:
 				independent = independent and active != mesh.mesh.surface_get_material(index)
 	_check(found > 0 and restored, "Static source colors render as linear vertex albedo instead of white foliage and joinery")
 	_check(independent, "Restoring static colors does not mutate the shared imported materials")
-	for path in ["res://assets/legacy/fixed-living.glb", "res://assets/legacy/fixed-facade.glb"]:
+	for path in ["res://assets/legacy/fixed-living.glb", "res://assets/living/living-wall-details.glb", "res://assets/legacy/fixed-facade.glb"]:
 		var foliage: MeshInstance3D = _static(path).find_child("VisualOnly_Foliage_*", true, false)
 		var colors: PackedColorArray = foliage.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
 		var average := Color(0, 0, 0, 0)

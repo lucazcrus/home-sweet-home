@@ -94,6 +94,8 @@ var _selected: Node3D
 var _changing_ui := false
 var _perf_time := 0.0
 var _selection_time := 0.0
+var _interaction_hint: PanelContainer
+var _interaction_label: Label
 var _frame_times: Array[float] = []
 
 
@@ -119,6 +121,14 @@ func _build() -> void:
 	_build_performance()
 	_build_help()
 	_build_dialogs()
+	_interaction_hint = _panel(true)
+	_interaction_hint.name = "ObjectActionHint"
+	_interaction_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_interaction_hint)
+	_interaction_label = _label("", 12, INK)
+	_interaction_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_interaction_hint.add_child(_interaction_label)
+	_interaction_hint.hide()
 
 
 func _make_theme() -> Theme:
@@ -630,6 +640,18 @@ func _update_selection_details() -> void:
 		_object_size.tooltip_text = "Width × depth × height"
 
 
+func set_interaction_hint(text: String, point: Vector2) -> void:
+	if _interaction_hint == null:
+		return
+	_interaction_hint.visible = not text.is_empty() and _chrome_visible and not has_modal_open()
+	if not _interaction_hint.visible:
+		return
+	_interaction_label.text = text
+	_interaction_hint.reset_size()
+	var extent := get_viewport().get_visible_rect().size
+	_interaction_hint.position = Vector2(minf(point.x + 18.0, extent.x - _interaction_hint.size.x - 12.0), minf(point.y + 22.0, extent.y - _interaction_hint.size.y - 12.0))
+
+
 func set_status(text: String, error: bool = false) -> void:
 	if _status == null:
 		return
@@ -1031,6 +1053,7 @@ func dismiss_overlay() -> bool:
 
 
 func toggle_chrome() -> void:
+	_interaction_hint.hide()
 	_chrome_visible = not _chrome_visible
 	for panel in [_workspace_panel, _mode_panel, _top_tools, _navigation_panel]:
 		panel.visible = _chrome_visible
@@ -1096,6 +1119,7 @@ func _build_help() -> void:
 	_help_line(column, "Pan", "Space + drag or middle mouse")
 	_help_line(column, "Zoom", "Scroll, pinch, or + / −")
 	_help_line(column, "Move", "W A S D or arrow keys")
+	_help_line(column, "Use objects", "Click a light, TV or curtain")
 	column.add_child(_rule())
 	column.add_child(_label("Walk inside", 13, INK))
 	_help_line(column, "Enter / leave", "2 to walk · 1 for 3D")

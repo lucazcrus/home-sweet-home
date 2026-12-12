@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "generator": "tools/blender/build_media_device.py",
+  "source": {
+    "asset": "assets/imported/media/devices.glb",
+    "sha256": "3a3757e71cce828f7e91f116ef6c4979021a8971b750049d78975e4164122ab6"
+  },
+  "source_placement": "src/media-devices.ts at 7f52da2f8058088a1c78a056a194e92634ce25ea",
+  "soundbar": {
+    "asset": "res://assets/media/soundbar.glb",
+    "position": [
+      6.82,
+      0.551,
+      17.4
+    ],
+    "yaw_degrees": 90,
+    "local_bounds": {
+      "min": [
+        -0.616211,
+        0.0,
+        -0.068848
+      ],
+      "max": [
+        0.616211,
+        0.071472,
+        0.069824
+      ]
+    },
+    "triangles": 3060,
+    "surface_count": 4,
+    "bytes": 219900
+  },
+  "tv": {
+    "position": [
+      6.63,
+      1.55,
+      17.4
+    ],
+    "case_size": [
+      0.035,
+      0.99,
+      1.65
+    ],
+    "screen_size": [
+      1.618,
+      0.958
+    ],
+    "note": "Native TV geometry preserves the original envelope; the fixed-asset partition removes the 300-triangle static TV and 300-triangle soundbar placeholder to prevent duplication."
+  }
+}

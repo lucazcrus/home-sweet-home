@@ -104,5 +104,5 @@ jobs:
           gh release create "v${HOME_RELEASE_VERSION}" \
             builds/Home-macOS.zip builds/Home-macOS.zip.sha256 \
             --target "$GITHUB_SHA" --title "Home v${HOME_RELEASE_VERSION}" \
-            --notes "Home for Mac: refined living-room architecture, clear glazing with original garden context, fitted animated curtains, restored static source colors, and reviewed dining furniture. Fullscreen exploration and contextual editing stay in the same universal Home.app, with its existing Dock identity and automatic updater. Project tests, slow-frame animation checks, exported-runtime checks and native signature verification gate publication." \
+            --notes "Home for Mac: click lights to switch power, click TV or soundbar for synchronized ambient media, and click curtains to open or close. Includes reviewed TV console, dining buffet and pendant with preserved room proportions, individual light states, and layout undo/autosave. Fullscreen exploration and contextual editing stay in the same universal Home.app, with its existing Dock identity and automatic updater. Project tests, slow-frame animation checks, exported-runtime checks and native signature verification gate publication." \
             --latest
