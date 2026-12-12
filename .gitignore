@@ -17,3 +17,6 @@ __pycache__/
 
 # Generated macOS builds
 /dist-mac/
+
+# Generated 3D export
+/Casa-Indaiatuba.dae
