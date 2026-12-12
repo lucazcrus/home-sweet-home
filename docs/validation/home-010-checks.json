@@ -1,0 +1,173 @@
+{
+  "version": "0.10.0",
+  "date": "2026-12-12",
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "execution_platform": "Linux headless (behavior/geometry, not native Mac GPU)",
+  "distinct_checks": 2647,
+  "suite_count": 27,
+  "suites": [
+    {
+      "suite": "Foundation",
+      "checks": 64,
+      "failures": 0
+    },
+    {
+      "suite": "Application integration",
+      "checks": 67,
+      "failures": 0
+    },
+    {
+      "suite": "Curtains",
+      "checks": 70,
+      "failures": 0
+    },
+    {
+      "suite": "Living room integration",
+      "checks": 135,
+      "failures": 0
+    },
+    {
+      "suite": "Living architecture",
+      "checks": 183,
+      "failures": 0
+    },
+    {
+      "suite": "Home living context",
+      "checks": 33,
+      "failures": 0
+    },
+    {
+      "suite": "Reviewed fixed living",
+      "checks": 110,
+      "failures": 0
+    },
+    {
+      "suite": "Home light fixtures",
+      "checks": 64,
+      "failures": 0
+    },
+    {
+      "suite": "Media devices",
+      "checks": 63,
+      "failures": 0
+    },
+    {
+      "suite": "Home device integration",
+      "checks": 60,
+      "failures": 0
+    },
+    {
+      "suite": "Home navigation",
+      "checks": 44,
+      "failures": 0
+    },
+    {
+      "suite": "HUD",
+      "checks": 48,
+      "failures": 0
+    },
+    {
+      "suite": "Window UI scale",
+      "checks": 44,
+      "failures": 0
+    },
+    {
+      "suite": "GRAPHICS PREFERENCES",
+      "checks": 54,
+      "failures": 0
+    },
+    {
+      "suite": "Home performance recorder",
+      "checks": 53,
+      "failures": 0
+    },
+    {
+      "suite": "Reviewed living assets",
+      "checks": 429,
+      "failures": 0
+    },
+    {
+      "suite": "Reviewed kitchen",
+      "checks": 87,
+      "failures": 0
+    },
+    {
+      "suite": "Private room assets",
+      "checks": 279,
+      "failures": 0
+    },
+    {
+      "suite": "Reviewed outdoor rooms",
+      "checks": 78,
+      "failures": 0
+    },
+    {
+      "suite": "Primary bathroom assets",
+      "checks": 71,
+      "failures": 0
+    },
+    {
+      "suite": "Powder rooms",
+      "checks": 95,
+      "failures": 0
+    },
+    {
+      "suite": "Closet assets",
+      "checks": 57,
+      "failures": 0
+    },
+    {
+      "suite": "Bathroom integration",
+      "checks": 185,
+      "failures": 0
+    },
+    {
+      "suite": "Bathroom exterior context",
+      "checks": 17,
+      "failures": 0
+    },
+    {
+      "suite": "Vanity mirror",
+      "checks": 25,
+      "failures": 0
+    },
+    {
+      "suite": "Room presentation",
+      "checks": 196,
+      "failures": 0
+    },
+    {
+      "suite": "Home experience",
+      "checks": 36,
+      "failures": 0
+    }
+  ],
+  "slow_frame_repeat": {
+    "suite": "Curtains",
+    "checks": 70,
+    "failures": 0
+  },
+  "exit_code": 0,
+  "script_errors": 0,
+  "engine_errors": 0,
+  "package": {
+    "version": "0.10.0",
+    "bundle_identifier": "work.lucascruz.home",
+    "architectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "size_bytes": 211271273,
+    "sha256": "ab731977bfefdc4b60817235798290c7ee750068766d21d1e3b83a47d82820ec",
+    "packaged_runtime_verified": true,
+    "native_signature_check": "pending macOS CI"
+  },
+  "updater_tests": {
+    "checks": 14,
+    "failures": 0
+  },
+  "package_tests": {
+    "checks": 6,
+    "failures": 0
+  }
+}

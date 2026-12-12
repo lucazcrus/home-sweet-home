@@ -51,6 +51,7 @@ func _run() -> void:
 		return
 	var mode := _argument("--preview-scene", "living")
 	var preset := _argument("--preview-preset", "day")
+	_app._graphics.set_profile(_argument("--preview-quality", "detailed"))
 	# Dining opens onto the kitchen/hall. Keep the actual adjacent house in
 	# that review instead of photographing the isolation cut through the passage.
 	_app._set_room("bath" if mode in ["closet", "closet-wide", "bath-detail", "shower-detail"] else mode if ROOM_VIEWS.has(mode) else "all" if mode in ["overview", "dining"] else "living")
@@ -98,6 +99,8 @@ func _run() -> void:
 			_app.select_object(_app.world.get_objects()["living-sofa"])
 	if OS.get_cmdline_user_args().has("--preview-clean"):
 		_app.hud.toggle_chrome()
+	if OS.get_cmdline_user_args().has("--preview-performance"):
+		_app.hud.toggle_performance()
 	# Reproduce the diagnosed untextured-sampler regression without modifying
 	# the production project, useful when evaluating a different renderer.
 	if _argument("--preview-diagnostic", "") == "untextured-filter":
@@ -119,7 +122,7 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
 	var picture := root.get_texture().get_image()
 	var error := picture.save_png(output)
-	print(JSON.stringify({"renderer": RenderingServer.get_current_rendering_method(), "width": picture.get_width(), "height": picture.get_height(), "scene": mode, "lighting": preset, "media_power": _app._media.is_powered(), "active_mirror": _app._mirrors.get_active_id(), "mirror_refreshes": _app._mirrors._render_requests, "path": output, "saved": error == OK, "draw_calls": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), "primitives": Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)}))
+	print(JSON.stringify({"renderer": RenderingServer.get_current_rendering_method(), "width": picture.get_width(), "height": picture.get_height(), "scene": mode, "lighting": preset, "quality": _app._graphics.get_profile(), "render_scale": root.scaling_3d_scale, "mirror_edge_limit": _app._mirrors._max_edge, "media_power": _app._media.is_powered(), "active_mirror": _app._mirrors.get_active_id(), "mirror_refreshes": _app._mirrors._render_requests, "path": output, "saved": error == OK, "draw_calls": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), "primitives": Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)}))
 	_app.queue_free()
 	await process_frame
 	quit(0 if error == OK else 1)

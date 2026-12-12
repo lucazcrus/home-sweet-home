@@ -22,6 +22,7 @@ var _save_timer: Timer
 var _poll_elapsed := 0.0
 var _explicit_windowed := false
 var _applying_mode := false
+var _applying_ui_scale := false
 
 
 func configure(window: Window, allow_save: bool = true, allow_restore: bool = true, preferences_path: String = DEFAULT_PATH) -> void:
@@ -44,12 +45,14 @@ func configure(window: Window, allow_save: bool = true, allow_restore: bool = tr
 	_save_timer.timeout.connect(save_preferences)
 	add_child(_save_timer)
 	_configured = true
+	_window.size_changed.connect(_window_state_changed)
+	_update_ui_reference()
 	# A headless test has no real window; never mutate its dummy display or write
-	# personal settings while validating scene behavior.
+	# personal settings while validating scene behavior. Canvas sizing is local
+	# viewport state and follows the same production path in engine tests.
 	if _headless:
 		fullscreen_changed.emit(_desired_fullscreen)
 		return
-	_window.size_changed.connect(_window_state_changed)
 	_window.titlebar_changed.connect(_window_state_changed)
 	call_deferred("_apply_initial_mode")
 
@@ -153,8 +156,31 @@ func _input(event: InputEvent) -> void:
 
 
 func _window_state_changed() -> void:
-	if not _applying_mode:
+	_update_ui_reference()
+	if not _headless and not _applying_mode:
 		call_deferred("_observe_window")
+
+
+func _update_ui_reference() -> void:
+	if _applying_ui_scale or not is_instance_valid(_window):
+		return
+	if _window.content_scale_mode != Window.CONTENT_SCALE_MODE_CANVAS_ITEMS or _window.size.x <= 0 or _window.size.y <= 0:
+		return
+	# The headless display starts with an unrenderable 64 px dummy. Tests that
+	# exercise layout explicitly set a supported window size; scene-only tests
+	# keep the project's original logical canvas instead of shrinking it to 64.
+	if _headless and (_window.size.x < MINIMUM_SIZE.x or _window.size.y < MINIMUM_SIZE.y):
+		return
+	# The 1440 x 900 reference previously shrank every 13 px label to roughly
+	# 9 px in a 1000 px-wide window. Let compact windows lay out at 1:1 instead.
+	# Larger windows retain the original reference and HiDPI/fullscreen scaling;
+	# controls, camera projection and input still use the same viewport space.
+	var reference := Vector2i(mini(_window.size.x, DEFAULT_SIZE.x), mini(_window.size.y, DEFAULT_SIZE.y))
+	if _window.content_scale_size == reference:
+		return
+	_applying_ui_scale = true
+	_window.content_scale_size = reference
+	_applying_ui_scale = false
 
 
 func _process(delta: float) -> void:

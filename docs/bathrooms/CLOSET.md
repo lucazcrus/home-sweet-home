@@ -45,6 +45,8 @@ A substituição é encadeada: `fixed-master.glb` já era substituído por `mast
 
 O espelho oval da penteadeira continua no quarto, em X = 6,685, centro Y = 1,60 / Z = 2,01, com 0,54 m de largura e 1,60 m de altura. Seus dados estão em `retained_mirror`. As luzes `master-vanity-shelf-1`, `master-vanity-shelf-2` e `master-vanity-mirror` conservam suas identidades e passam a resolver o arquivo residual. Esta etapa não cria um espelho adicional no closet.
 
+Na revisão global seguinte, a face original `Surface_5` passou a participar das reflexões planas compartilhadas. Seus 48 triângulos preservam a silhueta oval e todos os atributos importados; nenhum GLB ou material de origem foi alterado. O seletor explícito `mesh_name` evita aplicar o reflexo ao vaso e à folhagem, que também usam o nome histórico `LegacyPBR`. O espelho da penteadeira e os três espelhos dos banheiros disputam o mesmo buffer: somente a face útil escolhida recebe uma atualização, sem uma câmera adicional permanente. A luz da moldura continua independente, com o mesmo identificador salvo.
+
 ## Recursos e materiais
 
 | Recurso | Triângulos | Superfícies | Tamanho do GLB |

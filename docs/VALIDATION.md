@@ -1,10 +1,10 @@
-# Home 0.9 — validation and release evidence
+# Home 0.10 — validation and release evidence
 
-Date: December 12, 2026. Source version **0.9.0**. Engine **Godot 4.7.2.stable.official.ed1daf0bf**. The complete gate ran on Linux against the real production world. Native Metal rendering, Mac frame time and installation/update behavior remain a separate review on Lucas's and Fernanda's computers.
+Date: December 12, 2026. Source **0.10.0**, engine **Godot 4.7.2.stable.official.ed1daf0bf**. The complete engine gate ran on Linux against the production house. Native Metal appearance, physical trackpad feel, sustained Mac performance and installation/update behavior remain separate acceptance checks.
 
-## Completed engine gate
+## Complete engine gate
 
-`bash tools/validate-godot.sh` completed with exit zero, **2,404 distinct checks across 23 suites**, plus **70 repeated curtain checks at one simulated frame per second**. No logged engine/script errors or test failures remained. The gate also reimports resources and checks application startup.
+`bash tools/validate-godot.sh` completed with exit zero, **2,647 distinct checks in 27 suites**, plus **70 repeated curtain checks at one simulated frame per second**. There were no logged script/engine errors or test failures. The gate also imports the production resources and checks startup.
 
 | Suite | Checks | Failures |
 | --- | ---: | ---: |
@@ -17,9 +17,12 @@ Date: December 12, 2026. Source version **0.9.0**. Engine **Godot 4.7.2.stable.o
 | Reviewed fixed living | 110 | 0 |
 | Home light fixtures | 64 | 0 |
 | Media devices | 63 | 0 |
-| Home device integration | 56 | 0 |
-| Home navigation | 30 | 0 |
-| HUD | 35 | 0 |
+| Home device integration | 60 | 0 |
+| Home navigation | 44 | 0 |
+| HUD | 48 | 0 |
+| Window UI scale | 44 | 0 |
+| GRAPHICS PREFERENCES | 54 | 0 |
+| Home performance recorder | 53 | 0 |
 | Reviewed living assets | 429 | 0 |
 | Reviewed kitchen | 87 | 0 |
 | Private room assets | 279 | 0 |
@@ -27,50 +30,52 @@ Date: December 12, 2026. Source version **0.9.0**. Engine **Godot 4.7.2.stable.o
 | Primary bathroom assets | 71 | 0 |
 | Powder rooms | 95 | 0 |
 | Closet assets | 57 | 0 |
-| Bathroom integration | 153 | 0 |
+| Bathroom integration | 185 | 0 |
 | Bathroom exterior context | 17 | 0 |
+| Vanity mirror | 25 | 0 |
 | Room presentation | 196 | 0 |
-| Home experience | 32 | 0 |
-| **Distinct checks** | **2,404** | **0** |
+| Home experience | 36 | 0 |
+| **Distinct checks** | **2647** | **0** |
 | Slow-frame curtain repeat | 70 | 0 |
 
-The final session log is `/tmp/home-09-gate-final.log`; the retained [machine-readable record](validation/home-09-checks.json) records suite totals. Previous stages remain in Git history rather than being relabeled as this result.
+The retained [machine-readable record](validation/home-010-checks.json) includes the exact results and package identity. The session log is `/tmp/home-010-gate.log`. Previous results remain in Git history and their dated records.
 
-## New geometry, circulation and lighting checks
+## Changes exercised
 
-The primary bathroom suite checks real hollow basin/seat geometry, source footprint replacement, PBR maps and normal data, the shower entry with rays and a 44 cm capsule, glass collision, mirror plane, light power and room visibility. The powder-room suite checks both actual fittings, exact doorway preservation, UVs/mipmaps, holes and component collisions. Closet checks include exact original attributes on the doorway/bedroom partition, bounds and aisle clearance, independent finishes, preserved bedroom lights and a real click on the new strip.
+**Navigation:** actual dispatched pointer/keyboard events verify the six-pixel camera drag threshold, horizontal trackpad movement, Plan orientation, smooth Walk zoom, focus/modal guards and physical walking. New tests reproduced failures before their fixes. Control, Command/Meta and Option/Alt are each tested for plain-shortcut and device-click suppression.
 
-The whole-app bathroom integration checks the actual walking capsule across fifteen points through the new opening and twelve points along the wardrobe aisle. It also checks the retained lintel/jambs, transparent glass versus solid tray, saved light choices and automatic minima respecting explicit Off. The general room suite confirms supported, clear Walk entry in all thirteen destinations; that is not a claim that every path in the house was traversed.
+**UI scale:** the new suite uses the production CanvasItems/Expand configuration, rather than disabling stretch in an isolated HUD. It checks the real transforms and physical-coordinate clicks at 1000 × 680, 1440 × 900, 2880 × 1800 and a wide compact window. Compact labels no longer shrink below their authored 13-pixel size; larger windows preserve the previous scaling. The doubled-size test is not native Retina validation.
 
-The corrected patio asset preserves the original raw external geometry and attributes while clipping only vegetation inside the bathroom wall. Its test exposed a meaningful import detail: compressed stem vertices use a Z quantization grid dependent on the changed bounds. The measured maximum Z difference is 9.54 micrometers, below the computed single-cell bound of 10.33 micrometers; X/Y are exact. The final test compares the actual vertex/index arrays, preserving triangle multiplicity and permitting only that calculated Z bound. Raw GLBs, foliage and the untouched ground surface keep exact comparisons. See [context evidence](bathrooms/CONTEXT.md).
+**Graphics profiles:** real root-viewport scale, antialiasing, LOD and mirror limits change without altering layout state, lighting exposure, UI size or collision geometry. Missing/invalid preferences, atomic writes, write failure and no-save behavior are checked. Background transitions restore Quiet's 30 FPS cap correctly. Four mirror faces still share one render target.
 
-## Mirrors and visual evidence
+**Recorder:** deterministic statistics and real SceneTree callbacks verify FPS, percentiles, a genuine 85 ms stall despite a supplied 1 ms delta, bounded live history, context segments, warmup, modal/focus pauses, cancellation, absent metrics, JSON and limited metadata. These tests validate measurement behavior; their synthetic intervals are not house performance results. [Recorder semantics](PERFORMANCE-RECORDER.md) explain engine counters, the fixed 33.33 ms threshold and unavailable metrics.
 
-Three optical faces bind to real authored meshes. Tests place the viewer at multiple off-axis positions, check the reflected eye, near clipping and corner projection within one pixel, and verify the fixed 640-pixel buffer budget. At continuous 120 Hz camera input, scheduling stays within fifteen reflection updates per second. A settled view stops; returning from the background, lighting changes, undo/redo and cancelled placement refresh it. Cutaway collision does not falsely occlude a visible mirror, and the optical layer is excluded from the reflection camera to prevent recursion.
+**Vanity mirror:** the original oval retains all 48 triangles and its real silhouette. Exact mesh selection leaves the nearby vase/foliage materials alone. The expanded integration suite checks off-axis projection, clipping, occlusion and cadence for all four faces. The source GLBs remain unchanged in this task.
 
-Five final room views in [the bathroom/closet gallery](bathrooms/README.md) were captured from the production app at 1440 × 900 using Forward+ and software Vulkan. A second primary-bath image also rendered without errors with GL Compatibility, checking the fallback shader and color-encoding branch. The actual [capture records](bathrooms/capture-record.json) include renderer, active mirror and frame counters. These are appearance checks, not GPU performance results; a reflection refresh adds a scene pass and frame counters depend on whether that pass is active.
+## Actual rendering evidence
 
-The old whole-room reflection probe stays disabled. Sky reflections remain, and authored geometry keeps actual maps, mipmaps and distance LODs. The 62 fixture identities include the new primary mirror and closet strip. New lamps add no shadow maps; explicit Off disables both light and emitter.
+[Presentation captures](experience/README.md) include the bedroom's real oval reflection in Detailed, its Quiet tradeoff, the 1000 × 680 graphics panel in Balanced, and a GL Compatibility fallback. These use actual Godot scenes with software Vulkan/OpenGL on Linux. The UI explicitly labels software-rendered timing as unsuitable for a Mac benchmark. Quality scales and reflection limits are recorded where available in the [capture metadata](experience/capture-record.json).
 
-## Existing behavior retained
+The reviewed lighting baseline, authored maps, separate object tints and physical geometry were preserved. Quiet deliberately omits screen-space ambient occlusion. Reflection imagery, shader differences and primitive counters vary with renderer, LOD and whether a reflection pass refreshes; no measured native FPS improvement is claimed.
 
-The complete gate also covers dispatched pointer gestures, drag thresholds, UI/modal/focus guards, zoom/trackpad routes, movement, fullscreen preferences, independent recoloring and reset, per-light power, reversible curtains, TV/soundbar synchronization, saved layout validation, import/export and undo/redo. Old version-1 layouts retain all twenty-seven movable identities and thirteen room definitions. Real audio/video playback and automatic cross-Mac layout synchronization are not implemented.
+## Delivery verification
 
-## Delivery checks
+The updater transaction suite passed **14 tests**; package failure/preservation tests passed **6 tests**. The universal app was exported, checked for bundle identity/version, Apple Silicon/Intel architecture, icon and executable permissions. Its actual PCK started in an empty directory and built the world, with graphics and recorder services present and default recording disabled. Session logs: `/tmp/home-010-updater.log`, `/tmp/home-010-package-tests.log`, `/tmp/home-010-export.log`.
 
-The updater transaction suite passed **14 tests** (`/tmp/home-09-updater.log`). Package failure/preservation checks passed **6 tests** (`/tmp/home-09-package-tests.log`). The universal export passed verification of the current ZIP, bundle identity/version, arm64 and x86_64 executable, icon and executable permissions. The complete app also built successfully from its actual exported PCK in an empty directory. The source package separately checks its bundle SHA and Git ancestry, requiring a clean existing main and a safe fast-forward; it never resets, stashes, force-pushes or creates a second source tree.
+| Artifact property | Verified value |
+| --- | --- |
+| Application | Home 0.10.0 |
+| Bundle ID | work.lucascruz.home |
+| Architectures | arm64, x86_64 |
+| ZIP bytes | 211,271,273 |
+| SHA-256 | `ab731977bfefdc4b60817235798290c7ee750068766d21d1e3b83a47d82820ec` |
+| Packaged startup | Passed outside the source checkout |
+| Native Mac signature/Metal/thermal acceptance | Pending a successful native workflow and device review |
 
-Export evidence is in `/tmp/home-09-export.log`. Native macOS signature verification runs in the release workflow, while Metal/Retina appearance, sustained FPS, heat and the installed app's first automatic update remain pending.
+The incremental source installer uses the existing repository and normal Git credentials on the Mac, checks bundle integrity/ancestry, and requires a clean safe fast-forward. It does not reset, stash, force-push or create another source tree.
 
+## Publication finding
 
-## Universal application artifact
+GitHub main was confirmed at **64fa4596de5caff938ec403be0677353f89d8225**, so the 0.8/0.9 source did reach the remote. However, [run 48988417754](https://github.com/lucazcrus/home-sweet-home/actions/runs/48988417754) failed on macos-15 in the Experience test: Control + 3 activated the unmodified Edit shortcut. Export, signature verification and publication were then skipped. `is_command_or_control_pressed()` means Command on macOS and Control elsewhere; it was incorrectly being used to exclude *both* keys. Version 0.10 fixes the explicit modifier guards and extends the regressions. The gate remains intact.
 
-- File: `Home-macOS.zip`
-- Version: **0.9.0**
-- Bundle ID: `work.lucascruz.home`
-- Architectures: **arm64 and x86_64**
-- Size: **211,248,765 bytes**
-- SHA-256: `3e78dcc11d20a1f67d5e2ff7242ebdd89a6e37fe820a8d1f9ede8b049b2be62f`
-- Exported runtime: **verified**, including the new bathroom/closet resources and mirror shader.
-
-The GitHub connection again rejected a real source blob write with **403 Resource not accessible by integration**. The observed remote main remains `742385bf5b2ec81d545099795e9ac049aef2cabb`; current source is delivered in the incremental update package. Publishing a commit or producing this ZIP does not establish that a GitHub release has completed or either installed Mac app has updated.
+The latest published release observed in this round was **v0.4.1**. A fresh actual source-blob write through the GitHub connection again returned **403 Resource not accessible by integration**. This session's publication remains pending, with the source update package available for the Mac's existing Git access. Creating this ZIP or correcting the gate does not establish that a new CI run or either installed Mac app has updated.

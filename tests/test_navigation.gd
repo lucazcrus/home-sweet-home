@@ -61,6 +61,7 @@ func _run() -> void:
 	await physics_frame
 	await _test_zoom_routes()
 	await _test_pointer_drag()
+	await _test_plan_gestures()
 	await _test_keyboard_focus()
 	await _test_walk_movement()
 	await _test_window_preferences()
@@ -107,6 +108,13 @@ func _test_zoom_routes() -> void:
 	_send(pan)
 	await process_frame
 	_check(_rig._goal_focus.distance_to(focus_before) > 0.001 and is_equal_approx(_rig._goal_distance, before), "Shift + trackpad scroll pans without changing zoom")
+	focus_before = _rig._goal_focus
+	pan = InputEventPanGesture.new()
+	pan.position = point
+	pan.delta = Vector2(2.0, 0.1)
+	_send(pan)
+	await process_frame
+	_check(_rig._goal_focus.distance_to(focus_before) > 0.001 and is_equal_approx(_rig._goal_distance, before), "Predominantly horizontal trackpad scroll pans just like a horizontal mouse wheel")
 	await _move_pointer(Vector2(80, 80))
 	before = _rig._goal_distance
 	_send(_button(Vector2(80, 80), MOUSE_BUTTON_WHEEL_UP, true))
@@ -131,6 +139,14 @@ func _test_pointer_drag() -> void:
 	var point := Vector2(460, 350)
 	await _move_pointer(point)
 	var yaw_before: float = _rig._goal_yaw
+	var focus_before: Vector3 = _rig._goal_focus
+	_send(_button(point, MOUSE_BUTTON_LEFT, true))
+	_send(_motion(point + Vector2(3, 2), Vector2(3, 2), MOUSE_BUTTON_MASK_LEFT))
+	await process_frame
+	_check(is_equal_approx(_rig._goal_yaw, yaw_before) and _rig._goal_focus.is_equal_approx(focus_before), "Small pointer drift during an object click does not also orbit or pan the camera")
+	_send(_button(point + Vector2(3, 2), MOUSE_BUTTON_LEFT, false))
+	await _move_pointer(point)
+	yaw_before = _rig._goal_yaw
 	_send(_button(point, MOUSE_BUTTON_LEFT, true))
 	_send(_motion(point + Vector2(45, 0), Vector2(45, 0), MOUSE_BUTTON_MASK_LEFT))
 	await process_frame
@@ -145,13 +161,45 @@ func _test_pointer_drag() -> void:
 	await process_frame
 	_check(is_equal_approx(_rig._goal_yaw, yaw_before), "The camera no longer moves after release over the HUD")
 	_send(_key(KEY_SPACE, true))
-	var focus_before: Vector3 = _rig._goal_focus
+	focus_before = _rig._goal_focus
 	_send(_button(point, MOUSE_BUTTON_LEFT, true))
 	_send(_motion(point + Vector2(35, 18), Vector2(35, 18), MOUSE_BUTTON_MASK_LEFT))
 	_send(_button(point + Vector2(35, 18), MOUSE_BUTTON_LEFT, false))
 	_send(_key(KEY_SPACE, false))
 	await process_frame
 	_check(_rig._goal_focus.distance_to(focus_before) > 0.001 and is_equal_approx(_rig._goal_yaw, yaw_before), "Space + drag pans without rotating")
+	await _move_pointer(point)
+	yaw_before = _rig._goal_yaw
+	_send(_button(point, MOUSE_BUTTON_LEFT, true))
+	_send(_motion(point + Vector2(3, 0), Vector2(3, 0), MOUSE_BUTTON_MASK_LEFT))
+	_send(_motion(point + Vector2(7, 0), Vector2(4, 0), MOUSE_BUTTON_MASK_LEFT))
+	await process_frame
+	_check(absf(_rig._goal_yaw - yaw_before) > 0.035, "A deliberate drag accumulates its initial movement before crossing the click threshold")
+	yaw_before = _rig._goal_yaw
+	_send(_motion(point + Vector2(4, 0), Vector2(-3, 0), MOUSE_BUTTON_MASK_LEFT))
+	await process_frame
+	_check(_rig._goal_yaw > yaw_before, "An established drag remains responsive when it returns inside the initial click threshold")
+	_send(_button(point + Vector2(4, 0), MOUSE_BUTTON_LEFT, false))
+
+
+func _test_plan_gestures() -> void:
+	_rig.set_view("floor_plan")
+	_rig.frame_bounds(AABB(Vector3(-5, 0, -5), Vector3(10, 3, 10)), false)
+	var point := Vector2(460, 350)
+	await _move_pointer(point)
+	var yaw_before: float = _rig._goal_yaw
+	var pitch_before: float = _rig._goal_pitch
+	var focus_before: Vector3 = _rig._goal_focus
+	var pan := InputEventPanGesture.new()
+	pan.position = point
+	pan.delta = Vector2(2, 3)
+	pan.alt_pressed = true
+	_send(pan)
+	await process_frame
+	_check(is_equal_approx(_rig._goal_yaw, yaw_before) and is_equal_approx(_rig._goal_pitch, pitch_before), "Option + trackpad scrolling preserves the top-down Plan orientation")
+	_check(_rig._goal_focus.distance_to(focus_before) > 0.001 and _rig.get_camera().projection == Camera3D.PROJECTION_ORTHOGONAL, "The Plan gesture moves the floor plan while keeping its orthographic projection")
+	_rig.set_view("overview")
+	_rig.frame_bounds(AABB(Vector3(-5, 0, -5), Vector3(10, 3, 10)), false)
 
 
 func _test_keyboard_focus() -> void:
@@ -236,15 +284,29 @@ func _test_walk_movement() -> void:
 	await _move_pointer(point)
 	var fov: float = _rig.get_camera().fov
 	_send(_button(point, MOUSE_BUTTON_WHEEL_UP, true))
+	_check(is_equal_approx(_rig._walk_goal_fov, fov - 4.0) and is_equal_approx(_rig.get_camera().fov, fov), "Walk wheel zoom sets a lens target without jumping the rendered field of view")
+	await process_frame
 	await process_frame
 	_check(_rig.get_camera().fov < fov, "Wheel zoom also responds in walk mode")
+	_check(_rig.get_camera().fov > _rig._walk_goal_fov, "Walk lens zoom eases toward its target instead of jumping per wheel tick")
 	fov = _rig.get_camera().fov
+	var fov_target: float = _rig._walk_goal_fov
 	var pinch := InputEventMagnifyGesture.new()
 	pinch.position = point
 	pinch.factor = 1.1
 	_send(pinch)
+	_check(is_equal_approx(_rig._walk_goal_fov, fov_target / 1.1), "Repeated walk zoom gestures accumulate against the intended target, not an unfinished frame")
+	await process_frame
 	await process_frame
 	_check(_rig.get_camera().fov < fov, "Pinch zoom also responds in walk mode")
+	var horizontal := InputEventPanGesture.new()
+	horizontal.position = point
+	horizontal.delta = Vector2(2.0, 0.1)
+	var look_before: float = _rig._walk_goal_yaw
+	fov_target = _rig._walk_goal_fov
+	_send(horizontal)
+	await process_frame
+	_check(absf(_rig._walk_goal_yaw - look_before) > 0.01 and is_equal_approx(_rig._walk_goal_fov, fov_target), "Horizontal trackpad scrolling turns in Walk without unintended lens zoom")
 	var yaw_before: float = _rig._walk_goal_yaw
 	_send(_button(point, MOUSE_BUTTON_LEFT, true))
 	_send(_motion(point + Vector2(40, 0), Vector2(40, 0), MOUSE_BUTTON_MASK_LEFT))
@@ -253,11 +315,22 @@ func _test_walk_movement() -> void:
 	_check(absf(_rig._walk_goal_yaw - yaw_before) > 0.05, "Scene drag looks around in walk mode")
 	_rig.set_interaction_locked(true)
 	before = walker.global_position
+	fov = _rig.get_camera().fov
 	_send(_key(KEY_W, true))
 	await _physics_frames(6)
 	_send(_key(KEY_W, false))
 	_check(Vector2(walker.global_position.x, walker.global_position.z).distance_to(Vector2(before.x, before.z)) < 0.005, "Object-edit locking suspends walk movement")
+	_check(is_equal_approx(_rig.get_camera().fov, fov), "Locking scene input also stops unfinished lens zoom")
 	_rig.set_interaction_locked(false)
+	_rig.zoom_by_steps(100.0)
+	_check(is_equal_approx(_rig._walk_goal_fov, 40.0), "Walk zoom keeps its existing lower field-of-view limit")
+	_rig.zoom_by_steps(-100.0)
+	_check(is_equal_approx(_rig._walk_goal_fov, 80.0), "Walk zoom keeps its existing upper field-of-view limit")
+	_rig.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	fov = _rig.get_camera().fov
+	await _physics_frames(3)
+	_check(is_equal_approx(_rig.get_camera().fov, fov) and is_equal_approx(_rig._walk_goal_fov, fov), "Losing focus freezes unfinished Walk lens movement")
+	_rig.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
 	_rig.set_walkthrough(false)
 
 
@@ -295,7 +368,13 @@ func _move_pointer(position: Vector2) -> void:
 
 func _send(event: InputEvent) -> void:
 	var delivered := event.duplicate() as InputEvent
-	if delivered is InputEventMouse or delivered is InputEventGesture:
+	if delivered is InputEventGesture:
+		# A gesture has no held-key state. Route it through the actual viewport
+		# input/GUI/unhandled pipeline once, in logical coordinates. The dummy
+		# headless window delivers parse_input_event + flush gestures twice.
+		root.push_input(delivered, true)
+		return
+	if delivered is InputEventMouse:
 		# Input.parse_input_event expects window pixels. Headless has a 64px
 		# dummy window, while the project's logical canvas is still 1440×900.
 		delivered.position = root.get_final_transform() * event.position

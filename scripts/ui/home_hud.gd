@@ -26,6 +26,11 @@ signal rotate_requested(degrees: float)
 signal tint_requested(color: Color)
 signal focus_requested
 signal reset_requested
+signal graphics_profile_requested(profile: String)
+signal performance_visibility_changed(visible: bool)
+signal performance_record_requested
+signal performance_copy_requested
+signal performance_export_requested(path: String)
 
 const INK := Color("282b30")
 const MUTED := Color("6b7078")
@@ -88,15 +93,22 @@ var _tint: ColorPickerButton
 var _status: Label
 var _performance: PanelContainer
 var _performance_text: Label
+var _performance_note: Label
+var _graphics_picker: OptionButton
+var _graphics_description: Label
+var _record_status: Label
+var _record_button: Button
+var _copy_report: Button
+var _export_report: Button
+var _report_dialog: FileDialog
+var _recording_state := "idle"
 var _import_dialog: FileDialog
 var _export_dialog: FileDialog
 var _selected: Node3D
 var _changing_ui := false
-var _perf_time := 0.0
 var _selection_time := 0.0
 var _interaction_hint: PanelContainer
 var _interaction_label: Label
-var _frame_times: Array[float] = []
 
 
 func _ready() -> void:
@@ -241,7 +253,7 @@ func _build_header() -> void:
 	popup.add_item("Pool view", MenuAction.POOL)
 	popup.add_separator()
 	popup.add_item("Navigation help", MenuAction.HELP)
-	popup.add_item("Performance", MenuAction.STATS)
+	popup.add_item("Graphics & performance…", MenuAction.STATS)
 	popup.id_pressed.connect(_menu_action)
 	popup.popup_hide.connect(_release_navigation_focus)
 	_mode_panel = _panel(true)
@@ -551,18 +563,56 @@ func _build_performance() -> void:
 	_performance = _panel()
 	_performance.name = "PerformancePanel"
 	_root.add_child(_performance)
-	_pin(_performance, 0, 1, 0, 1, 18, -242, 426, -92)
+	_pin(_performance, 0, 1, 0, 1, 18, -478, 414, -92)
 	var column := _column()
+	column.add_theme_constant_override("separation", 10)
 	_performance.add_child(column)
 	var heading := _row()
 	column.add_child(heading)
-	heading.add_child(_label("Performance", 14, INK))
+	heading.add_child(_label("Graphics & performance", 16, INK))
 	heading.add_child(_spacer())
-	heading.add_child(_icon_button("close", "Close performance · F3", toggle_performance, 30))
+	heading.add_child(_icon_button("close", "Close graphics & performance · F3", toggle_performance, 30))
+	_graphics_picker = _option()
+	_graphics_picker.name = "GraphicsProfile"
+	for item in [["detailed", "Detailed"], ["balanced", "Balanced"], ["quiet", "Quiet"]]:
+		_graphics_picker.add_item(item[1])
+		_graphics_picker.set_item_metadata(_graphics_picker.item_count - 1, item[0])
+	_graphics_picker.item_selected.connect(func(index: int):
+		graphics_profile_requested.emit(str(_graphics_picker.get_item_metadata(index)))
+		_release_navigation_focus())
+	column.add_child(_graphics_picker)
+	_graphics_description = _label("", 12, MUTED)
+	_graphics_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_graphics_description.custom_minimum_size = Vector2(350, 36)
+	column.add_child(_graphics_description)
+	set_graphics_profile("detailed")
+	column.add_child(_rule())
 	_performance_text = _label("Collecting a sample…", 12, INK)
+	_performance_text.custom_minimum_size.y = 64
 	column.add_child(_performance_text)
-	column.add_child(_label("CPU frame timing · GPU time is not measured", 11, MUTED))
+	_record_status = _label("Record while you explore, then share the report.", 12, MUTED)
+	_record_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_record_status.custom_minimum_size.y = 34
+	column.add_child(_record_status)
+	var actions := _row()
+	actions.add_theme_constant_override("separation", 6)
+	column.add_child(actions)
+	_record_button = _button("Record 30 seconds", func(): performance_record_requested.emit())
+	_record_button.name = "RecordPerformance"
+	_copy_report = _button("Copy", func(): performance_copy_requested.emit())
+	_copy_report.name = "CopyPerformance"
+	_copy_report.tooltip_text = "Copy the completed report"
+	_export_report = _button("Export…", export_performance_dialog)
+	_export_report.name = "ExportPerformance"
+	_copy_report.disabled = true
+	_export_report.disabled = true
+	for button in [_record_button, _copy_report, _export_report]:
+		actions.add_child(button)
+	_performance_note = _label("Frame pacing, not GPU time or temperature.\nReports stay on this Mac until you share them.", 11, MUTED)
+	_performance_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(_performance_note)
 	_performance.hide()
+	_performance.visibility_changed.connect(func(): performance_visibility_changed.emit(_performance.visible))
 
 
 func _build_dialogs() -> void:
@@ -595,6 +645,21 @@ func _build_dialogs() -> void:
 		_native_dialog_open = false
 		_release_navigation_focus())
 	_root.add_child(_export_dialog)
+	_report_dialog = FileDialog.new()
+	_report_dialog.title = "Export performance report"
+	_report_dialog.access = FileDialog.ACCESS_FILESYSTEM
+	_report_dialog.file_mode = FileDialog.FILE_MODE_SAVE_FILE
+	_report_dialog.filters = PackedStringArray(["*.json ; Home performance report"])
+	_report_dialog.current_file = "home-performance.json"
+	_report_dialog.use_native_dialog = true
+	_report_dialog.file_selected.connect(func(path: String):
+		_native_dialog_open = false
+		performance_export_requested.emit(path)
+		_release_navigation_focus())
+	_report_dialog.canceled.connect(func():
+		_native_dialog_open = false
+		_release_navigation_focus())
+	_root.add_child(_report_dialog)
 
 
 func setup(rooms: Array) -> void:
@@ -801,10 +866,72 @@ func _request_curtain_opening(amount: float) -> void:
 
 func toggle_performance() -> void:
 	if _performance != null:
+		if not _chrome_visible:
+			toggle_chrome()
 		_performance.visible = not _performance.visible
+		if _performance.visible:
+			_scene_controls.hide()
+			_scene_button.set_pressed_no_signal(false)
+			_help_panel.hide()
+			_help_scrim.hide()
+			_finish_curtain_edit()
 		_update_inspector_visibility()
-		_frame_times.clear()
-		_perf_time = 0.0
+		_release_navigation_focus()
+
+
+func set_graphics_profile(profile: String) -> void:
+	_select_metadata(_graphics_picker, profile)
+	var descriptions := {
+		"detailed": "Full 3D resolution and the clearest mirrors.\n60 fps limit · saved on this Mac",
+		"balanced": "Lighter 3D rendering; controls stay crisp.\n60 fps limit · saved on this Mac",
+		"quiet": "A smaller rendering workload and simpler shading.\n30 fps limit · saved on this Mac",
+	}
+	_graphics_description.text = descriptions.get(profile, descriptions.detailed)
+
+
+func set_recording_state(state: String) -> void:
+	_recording_state = state
+	var active := state in ["warming", "recording", "paused"]
+	_record_button.text = "Cancel recording" if active else "Record 30 seconds"
+	_copy_report.disabled = state != "complete"
+	_export_report.disabled = state != "complete"
+	match state:
+		"warming": _record_status.text = "Getting ready… Keep exploring your home."
+		"recording": _record_status.text = "Recording while you explore…"
+		"paused": _record_status.text = "Paused. Return to the scene to continue."
+		"complete": _record_status.text = "Recording complete. Copy or export your report."
+		_: _record_status.text = "Record while you explore, then share the report."
+
+
+func set_performance_snapshot(snapshot: Dictionary) -> void:
+	if bool(snapshot.get("headless", false)):
+		_performance_note.text = "Headless timing · no graphics benchmark.\nReports stay on this Mac until you share them."
+	elif bool(snapshot.get("software_renderer", false)):
+		_performance_note.text = "Software renderer · not a Mac benchmark.\nReports stay on this device until you share them."
+	else:
+		_performance_note.text = "Frame pacing, not GPU time or temperature.\nReports stay on this Mac until you share them."
+	var state := str(snapshot.get("state", "idle"))
+	if state != _recording_state:
+		set_recording_state(state)
+	if snapshot.get("fps") == null:
+		_performance_text.text = "Collecting frame timings…\nKeep this window in the foreground."
+	else:
+		var process_ms: Variant = snapshot.get("engine_process_ms")
+		var calls: Variant = snapshot.get("draw_calls")
+		var memory: Variant = snapshot.get("engine_memory_bytes")
+		var process_text := "Engine timing unavailable" if process_ms == null else "Engine process %.2f ms" % float(process_ms)
+		var calls_text := "Draw calls unavailable" if calls == null else "%d draw calls" % int(calls)
+		var memory_text := "Engine memory unavailable in this build" if memory == null else "Engine allocations %.0f MiB" % (float(memory) / 1048576.0)
+		_performance_text.text = "Live · %.0f fps  ·  frame p95 %.1f ms\n%s  ·  %s\n%s" % [float(snapshot.fps), float(snapshot.p95_ms), process_text, calls_text, memory_text]
+	if state == "recording":
+		_record_status.text = "Recording %.0f / %.0f seconds · explore as usual" % [float(snapshot.get("progress_seconds", 0.0)), float(snapshot.get("target_seconds", 30.0))]
+
+
+func export_performance_dialog() -> void:
+	if _recording_state != "complete":
+		return
+	_native_dialog_open = true
+	_report_dialog.popup_centered_ratio(0.70)
 
 
 func _process(delta: float) -> void:
@@ -816,23 +943,6 @@ func _process(delta: float) -> void:
 	if _selection_time >= 0.15:
 		_selection_time = 0.0
 		_update_selection_details()
-	if _performance == null or not _performance.visible:
-		return
-	_frame_times.append(delta * 1000.0)
-	if _frame_times.size() > 120:
-		_frame_times.pop_front()
-	_perf_time += delta
-	if _perf_time < 0.5:
-		return
-	_perf_time = 0.0
-	var samples := _frame_times.duplicate()
-	samples.sort()
-	var p95: float = samples[clampi(int(samples.size() * 0.95), 0, samples.size() - 1)]
-	var process_ms := Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
-	var calls := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
-	var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
-	var renderer := RenderingServer.get_current_rendering_method()
-	_performance_text.text = "%d FPS    ·    frame p95 %.1f ms\nProcess %.2f ms    ·    %d draw calls\n%s primitives    ·    %s" % [Engine.get_frames_per_second(), p95, process_ms, calls, _compact_number(primitives), renderer]
 
 
 func _compact_number(value: int) -> String:
@@ -1024,6 +1134,7 @@ func toggle_scene_controls() -> void:
 	_scene_controls.visible = not _scene_controls.visible
 	_scene_button.set_pressed_no_signal(_scene_controls.visible)
 	if _scene_controls.visible:
+		_performance.hide()
 		_help_scrim.hide()
 		_help_panel.hide()
 	else:
@@ -1036,6 +1147,7 @@ func toggle_help() -> void:
 	_help_panel.visible = show_help
 	_help_scrim.visible = show_help
 	if show_help:
+		_performance.hide()
 		_scene_controls.hide()
 		_scene_button.set_pressed_no_signal(false)
 		_finish_curtain_edit()
@@ -1043,6 +1155,10 @@ func toggle_help() -> void:
 
 
 func dismiss_overlay() -> bool:
+	if _performance.visible:
+		_performance.hide()
+		_update_inspector_visibility()
+		return true
 	if _help_panel.visible:
 		toggle_help()
 		return true
@@ -1085,7 +1201,7 @@ func has_modal_open() -> bool:
 		return true
 	if _project_menu != null and _project_menu.get_popup().visible:
 		return true
-	for option in [_room_picker, _walls_picker, _lighting_picker]:
+	for option in [_room_picker, _walls_picker, _lighting_picker, _graphics_picker]:
 		if option != null and option.get_popup().visible:
 			return true
 	return false
@@ -1116,7 +1232,7 @@ func _build_help() -> void:
 	heading.add_child(_icon_button("close", "Close help · Esc", toggle_help, 32))
 	column.add_child(_label("Explore", 13, INK))
 	_help_line(column, "Look around", "Drag on the scene")
-	_help_line(column, "Pan", "Space + drag or middle mouse")
+	_help_line(column, "Pan", "Space + drag, middle mouse or sideways scroll")
 	_help_line(column, "Zoom", "Scroll, pinch, or + / −")
 	_help_line(column, "Move", "W A S D or arrow keys")
 	_help_line(column, "Use objects", "Click a light, TV or curtain")

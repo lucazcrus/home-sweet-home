@@ -149,13 +149,24 @@ func _test_curtain_escape() -> void:
 	_send(_key(KEY_ESCAPE, false))
 	_check(not _app.hud._scene_controls.visible, "A second Escape dismisses the room panel")
 	var previous: bool = _app.is_editing()
-	var modified := _key(KEY_3, true)
-	modified.ctrl_pressed = true
-	_send(modified)
-	var released := _key(KEY_3, false)
-	released.ctrl_pressed = true
-	_send(released)
-	_check(_app.is_editing() == previous, "An unrelated modified shortcut does not trigger the plain Edit shortcut")
+	# The macos-15 release gate caught Control + 3 toggling Edit: Godot's
+	# is_command_or_control_pressed() means Cmd on macOS, Ctrl elsewhere.
+	# Every modifier must be guarded independently of that shortcut helper.
+	for modifier in ["ctrl_pressed", "meta_pressed", "alt_pressed"]:
+		var modified := _key(KEY_3, true)
+		modified.set(modifier, true)
+		_send(modified)
+		var released := _key(KEY_3, false)
+		released.set(modifier, true)
+		_send(released)
+		_check(_app.is_editing() == previous, "%s + 3 does not trigger the plain Edit shortcut on any platform" % modifier)
+		_app.set_edit_mode(previous)
+	_send(_key(KEY_3, true))
+	_send(_key(KEY_3, false))
+	_check(_app.is_editing() != previous, "The unmodified Edit shortcut still toggles the mode")
+	_send(_key(KEY_3, true))
+	_send(_key(KEY_3, false))
+	_check(_app.is_editing() == previous, "A second unmodified Edit shortcut restores the mode")
 
 
 func _send(event: InputEvent) -> void:

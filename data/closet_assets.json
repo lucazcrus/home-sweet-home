@@ -1039,6 +1039,36 @@
     "source_material": "LegacyPBR",
     "unchanged_source_geometry": true
   },
+  "mirrors": [
+    {
+      "id": "master-vanity-mirror",
+      "room": "master",
+      "asset": "res://assets/bathrooms/closet-master-context.glb",
+      "mesh_name": "Surface_5",
+      "material": "LegacyPBR",
+      "center": [
+        6.685,
+        1.6,
+        2.01
+      ],
+      "normal": [
+        -1,
+        0,
+        0
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "size": [
+        0.54,
+        1.6
+      ],
+      "shape": "ellipse",
+      "unchanged_source_geometry": true
+    }
+  ],
   "design": {
     "original_wardrobe_exists": false,
     "new_joinery_envelope": {

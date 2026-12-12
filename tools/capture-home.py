@@ -29,6 +29,9 @@ def main() -> int:
     parser.add_argument("--preset", default="day", choices=["day", "evening", "night"])
     parser.add_argument("--renderer", default="forward_plus", choices=["forward_plus", "gl_compatibility"])
     parser.add_argument("--frames", default=10, type=int)
+    parser.add_argument("--quality", default="detailed", choices=["detailed", "balanced", "quiet"])
+    parser.add_argument("--performance-panel", action="store_true")
+    parser.add_argument("--resolution", default="1440x900", choices=["1440x900", "1000x680"])
     parser.add_argument("--software", action="store_true")
     parser.add_argument("--clean", action="store_true")
     parser.add_argument("--diagnostic", choices=["untextured-filter"], help="Reproduce the known untextured anisotropic sampling defect for renderer comparison.")
@@ -63,7 +66,7 @@ def main() -> int:
         subprocess.run(["xauth", "-f", str(authority), "add", display_name, "MIT-MAGIC-COOKIE-1", secrets.token_hex(16)], check=True, capture_output=True)
         environment.update(DISPLAY=display_name, XAUTHORITY=str(authority))
         with output.with_suffix(".xvfb.log").open("w") as display_log, output.with_suffix(".log").open("w") as engine_log:
-            server = subprocess.Popen([xvfb, f":{display}", "-screen", "0", "1440x900x24", "-listen", "tcp", "-auth", str(authority), "-noreset"], stdout=display_log, stderr=subprocess.STDOUT, env=environment)
+            server = subprocess.Popen([xvfb, f":{display}", "-screen", "0", args.resolution + "x24", "-listen", "tcp", "-auth", str(authority), "-noreset"], stdout=display_log, stderr=subprocess.STDOUT, env=environment)
             try:
                 deadline = time.monotonic() + 8
                 while True:
@@ -77,9 +80,12 @@ def main() -> int:
                             raise RuntimeError("The preview display did not become ready.")
                         time.sleep(0.1)
                 command = [godot, "--path", str(ROOT), "--rendering-method", args.renderer, "--audio-driver", "Dummy",
-                           "--resolution", "1440x900", "--windowed", "--script", "res://tools/capture-home.gd", "--",
+                           "--resolution", args.resolution, "--windowed", "--script", "res://tools/capture-home.gd", "--",
                            "--no-save", "--no-restore", f"--preview-scene={args.scene}",
-                           f"--preview-preset={args.preset}", f"--preview-output={output}", f"--preview-frames={args.frames}"]
+                           f"--preview-preset={args.preset}", f"--preview-output={output}", f"--preview-frames={args.frames}",
+                           f"--preview-quality={args.quality}"]
+                if args.performance_panel:
+                    command.append("--preview-performance")
                 if args.clean:
                     command.append("--preview-clean")
                 if args.diagnostic:

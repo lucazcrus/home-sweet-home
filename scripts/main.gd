@@ -9,6 +9,8 @@ const AppUpdates = preload("res://scripts/platform/app_updates.gd")
 const MediaScript = preload("res://scripts/interaction/home_media.gd")
 const InteractionsScript = preload("res://scripts/interaction/scene_interactions.gd")
 const MirrorsScript = preload("res://scripts/world/home_mirrors.gd")
+const GraphicsScript = preload("res://scripts/platform/graphics_preferences.gd")
+const PerformanceScript = preload("res://scripts/platform/performance_recorder.gd")
 
 @onready var camera_rig: HomeCameraRig = $CameraRig
 @onready var hud: CanvasLayer = $Interface
@@ -47,6 +49,8 @@ var _action_moved := false
 var _hover_clock := 0.0
 var _window_focused := true
 var _mirrors: HomeMirrors
+var _graphics: HomeGraphicsPreferences
+var _performance_recorder: Node
 
 
 func _ready() -> void:
@@ -90,6 +94,21 @@ func _ready() -> void:
 	add_child(_window_preferences)
 	_window_preferences.fullscreen_changed.connect(hud.set_fullscreen_state)
 	_window_preferences.configure(get_window(), _allow_disk_save, not OS.get_cmdline_user_args().has("--no-restore"))
+	_graphics = GraphicsScript.new()
+	_graphics.name = "GraphicsPreferences"
+	add_child(_graphics)
+	_graphics.profile_changed.connect(hud.set_graphics_profile)
+	_graphics.save_failed.connect(func(): hud.set_status("Graphics changed for this session. The preference could not be saved.", true))
+	_graphics.configure(get_viewport(), _environment, _mirrors, _allow_disk_save, not OS.get_cmdline_user_args().has("--no-restore"))
+	_graphics.set_app_active(_window_focused)
+	_mirrors.set_app_active(_window_focused)
+	_performance_recorder = PerformanceScript.new()
+	_performance_recorder.name = "PerformanceRecorder"
+	add_child(_performance_recorder)
+	_performance_recorder.configure(_performance_context)
+	_performance_recorder.set_app_active(_window_focused)
+	_performance_recorder.snapshot_changed.connect(hud.set_performance_snapshot)
+	_performance_recorder.recording_changed.connect(hud.set_recording_state)
 	_app_updates = AppUpdates.new()
 	add_child(_app_updates)
 	_app_updates.configure(_allow_disk_save)
@@ -146,6 +165,60 @@ func _connect_hud() -> void:
 	hud.tint_requested.connect(tint_selected)
 	hud.focus_requested.connect(focus_selection)
 	hud.reset_requested.connect(reset_selected)
+	hud.graphics_profile_requested.connect(func(profile: String): _graphics.set_profile(profile))
+	hud.performance_visibility_changed.connect(func(visible: bool):
+		_performance_recorder.set_monitoring(visible)
+		if visible:
+			hud.set_performance_snapshot(_performance_recorder.get_snapshot()))
+	hud.performance_record_requested.connect(_toggle_performance_recording)
+	hud.performance_copy_requested.connect(_copy_performance_report)
+	hud.performance_export_requested.connect(_export_performance_report)
+
+
+func _performance_context() -> Dictionary:
+	return {"room": _room, "view": camera_rig.get_view_mode(), "lighting": _lighting_preset,
+		"quality": _graphics.get_profile(), "render_scale": get_viewport().scaling_3d_scale,
+		"window_size": [get_window().size.x, get_window().size.y],
+		"ui_size": [get_viewport().get_visible_rect().size.x, get_viewport().get_visible_rect().size.y],
+		"fullscreen": _window_preferences.is_fullscreen(), "frame_cap": Engine.max_fps}
+
+
+func _toggle_performance_recording() -> void:
+	if _performance_recorder.is_recording():
+		_performance_recorder.cancel_recording()
+		return
+	_performance_recorder.start_recording(30.0)
+	hud.set_status("Recording 30 seconds. Explore your home as usual.")
+
+
+func _copy_performance_report() -> void:
+	var report: Dictionary = _performance_recorder.get_report()
+	if report.is_empty():
+		return
+	DisplayServer.clipboard_set(JSON.stringify(report, "\t") + "\n")
+	hud.set_status("Performance report copied")
+
+
+func _export_performance_report(path: String) -> void:
+	var report: Dictionary = _performance_recorder.get_report()
+	if report.is_empty():
+		return
+	var temporary := path + ".home-" + str(Time.get_ticks_usec()) + ".tmp"
+	var file := FileAccess.open(temporary, FileAccess.WRITE)
+	if file == null:
+		hud.set_status("The report could not be saved. Choose a writable folder.", true)
+		return
+	file.store_string(JSON.stringify(report, "\t") + "\n")
+	file.flush()
+	var result := file.get_error()
+	file.close()
+	if result == OK:
+		result = DirAccess.rename_absolute(temporary, path)
+	if result != OK:
+		DirAccess.remove_absolute(temporary)
+		hud.set_status("The report could not be saved. Your recording is still available.", true)
+	else:
+		hud.set_status("Performance report saved")
 
 
 func _create_lighting() -> void:
@@ -367,7 +440,7 @@ func _input(event: InputEvent) -> void:
 		elif event.is_command_or_control_pressed() and event.keycode == KEY_O:
 			hud.open_layout_dialog()
 			get_viewport().set_input_as_handled()
-		elif event.is_command_or_control_pressed() or event.alt_pressed:
+		elif event.ctrl_pressed or event.meta_pressed or event.alt_pressed:
 			return
 		elif event.keycode == KEY_TAB:
 			hud.toggle_chrome()
@@ -404,7 +477,7 @@ func _input(event: InputEvent) -> void:
 			_finish_drag()
 			get_viewport().set_input_as_handled()
 			return
-		if not event.pressed or not _editing or camera_rig.is_walkthrough() or _pointer_over_ui(event.position) or hud.has_modal_open() or Input.is_physical_key_pressed(KEY_SPACE):
+		if not event.pressed or not _editing or camera_rig.is_walkthrough() or _pointer_over_ui(event.position) or hud.has_modal_open() or Input.is_physical_key_pressed(KEY_SPACE) or event.ctrl_pressed or event.meta_pressed or event.alt_pressed:
 			return
 		var hit := _pick_object(event.position)
 		if hit == null:
@@ -459,7 +532,7 @@ func _observe_action_input(event: InputEvent) -> void:
 	if event is InputEventGesture or (event is InputEventKey and event.pressed):
 		_cancel_action_click()
 	if event is InputEventMouseMotion and not _action_press.is_empty():
-		if event.position.distance_to(_action_origin) >= 6.0 or event.shift_pressed or event.alt_pressed:
+		if event.position.distance_to(_action_origin) >= 6.0 or event.shift_pressed or event.alt_pressed or event.ctrl_pressed or event.meta_pressed:
 			_action_moved = true
 	if not event is InputEventMouseButton:
 		return
@@ -469,7 +542,7 @@ func _observe_action_input(event: InputEvent) -> void:
 		return
 	if event.pressed:
 		_cancel_action_click()
-		if not _window_focused or _pointer_over_ui(event.position) or hud.has_modal_open() or Input.is_physical_key_pressed(KEY_SPACE) or event.shift_pressed or event.alt_pressed or event.is_command_or_control_pressed():
+		if not _window_focused or _pointer_over_ui(event.position) or hud.has_modal_open() or Input.is_physical_key_pressed(KEY_SPACE) or event.shift_pressed or event.alt_pressed or event.ctrl_pressed or event.meta_pressed:
 			return
 		_action_press = _interactions.pick(camera_rig.get_camera(), event.position).duplicate()
 		_action_origin = event.position
@@ -477,7 +550,7 @@ func _observe_action_input(event: InputEvent) -> void:
 	var pending := _action_press.duplicate()
 	var moved: bool = _action_moved or _dragging or event.position.distance_to(_action_origin) >= 6.0
 	_cancel_action_click()
-	if pending.is_empty() or moved or not _window_focused or _pointer_over_ui(event.position) or hud.has_modal_open() or Input.is_physical_key_pressed(KEY_SPACE):
+	if pending.is_empty() or moved or not _window_focused or _pointer_over_ui(event.position) or hud.has_modal_open() or Input.is_physical_key_pressed(KEY_SPACE) or event.shift_pressed or event.alt_pressed or event.ctrl_pressed or event.meta_pressed:
 		return
 	var released: Dictionary = _interactions.pick(camera_rig.get_camera(), event.position)
 	if released.get("id", "") == pending.id and released.get("kind", "") == pending.kind:
@@ -504,6 +577,8 @@ func _activate_scene_action(action: Dictionary) -> void:
 
 
 func _process(delta: float) -> void:
+	if _performance_recorder != null:
+		_performance_recorder.set_sampling_paused(hud.has_modal_open())
 	if not _world_ready or _interactions == null:
 		return
 	_hover_clock += delta
@@ -800,6 +875,10 @@ func _apply_loaded_layout(layout: Dictionary, is_import: bool) -> bool:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_window_focused = false
+		if _graphics != null:
+			_graphics.set_app_active(false)
+		if _performance_recorder != null:
+			_performance_recorder.set_app_active(false)
 		if _mirrors != null:
 			_mirrors.set_app_active(false)
 		_cancel_action_click()
@@ -808,9 +887,14 @@ func _notification(what: int) -> void:
 		Engine.max_fps = 15
 	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
 		_window_focused = true
+		if _performance_recorder != null:
+			_performance_recorder.set_app_active(true)
 		if _mirrors != null:
 			_mirrors.set_app_active(true)
-		Engine.max_fps = 60
+		if _graphics != null:
+			_graphics.set_app_active(true)
+		else:
+			Engine.max_fps = 60
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
 		_cancel_action_click()
 		_cancel_drag()
@@ -821,4 +905,6 @@ func _notification(what: int) -> void:
 				return
 		if _window_preferences != null:
 			_window_preferences.save_preferences()
+		if _graphics != null:
+			_graphics.save_preferences()
 		get_tree().quit()

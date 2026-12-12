@@ -62,7 +62,9 @@ COMECE PELA CASA
   ligar o conjunto; as pequenas notas indicam o estado ligado, sem áudio real.
 - Clique na cortina para abrir ou fechar, com movimento suave e reversível.
 - Tab recolhe a interface para aproveitar a cena. Show controls a restaura.
-- O botão ? mostra a ajuda. Performance fica no menu Home ou em F3.
+- O botão ? mostra a ajuda. Graphics & performance fica no menu Home ou em F3.
+- Detailed mantém o detalhe atual; Balanced reduz o custo do 3D; Quiet usa limite de 30 FPS. Cada Mac lembra sua escolha.
+- Record 30 seconds registra uma amostra local enquanto você explora. Copy/Export compartilham o relatório pronto; não há envio automático nem medição de temperatura.
 
 SALVAR E LEVAR SEU LAYOUT PARA OUTRO MAC
 

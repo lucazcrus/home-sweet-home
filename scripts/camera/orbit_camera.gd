@@ -10,6 +10,7 @@ signal walkthrough_unavailable(message: String)
 const EYE_HEIGHT := 1.65
 const MIN_DISTANCE := 0.45
 const MAX_DISTANCE := 85.0
+const DRAG_THRESHOLD := 6.0
 const DEFAULT_EYE := Vector3(7.1, EYE_HEIGHT, 19.1)
 const DEFAULT_LOOK := Vector3(8.1, 1.25, 15.3)
 const WALKING_STARTS := {
@@ -38,10 +39,13 @@ var _walk_yaw := 0.0
 var _walk_pitch := 0.0
 var _walk_goal_yaw := 0.0
 var _walk_goal_pitch := 0.0
+var _walk_goal_fov := 65.0
 var _walkthrough := false
 var _locked := false
 var _drag_mode := ""
 var _drag_button := 0
+var _drag_origin := Vector2.ZERO
+var _drag_started := false
 var _view_mode := "overview"
 var _room: Dictionary = {}
 var _last_bounds := AABB(Vector3(-0.15, 0, -0.15), Vector3(10.3, 4.6, 25.5))
@@ -125,6 +129,8 @@ func set_interaction_locked(value: bool) -> void:
 		_goal_distance = _distance
 		_walk_goal_yaw = _walk_yaw
 		_walk_goal_pitch = _walk_pitch
+		if is_instance_valid(_camera):
+			_walk_goal_fov = _camera.fov
 
 
 func frame_bounds(bounds: AABB, animate: bool = true) -> void:
@@ -217,7 +223,8 @@ func set_walkthrough(enabled: bool) -> void:
 	_camera.projection = Camera3D.PROJECTION_PERSPECTIVE
 	if enabled:
 		_view_mode = "walkthrough"
-		_camera.fov = 65.0
+		_walk_goal_fov = 65.0
+		_camera.fov = _walk_goal_fov
 		if not _enter_walk_room():
 			_walkthrough_fallback()
 			return
@@ -369,6 +376,7 @@ func _process(delta: float) -> void:
 	if _walkthrough:
 		_walk_yaw = lerp_angle(_walk_yaw, _walk_goal_yaw, weight)
 		_walk_pitch = lerpf(_walk_pitch, _walk_goal_pitch, weight)
+		_camera.fov = lerpf(_camera.fov, _walk_goal_fov, weight)
 		_camera.global_position = _walker.global_position + Vector3.UP * EYE_HEIGHT
 		_camera.global_rotation = Vector3(_walk_pitch, _walk_yaw, 0)
 		return
@@ -470,6 +478,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE] and event.pressed:
 			_release_scene_focus()
 			_drag_button = int(event.button_index)
+			_drag_origin = event.position
+			_drag_started = false
 			_drag_mode = "pan" if event.button_index == MOUSE_BUTTON_MIDDLE or _held(KEY_SPACE) or event.shift_pressed else "orbit"
 			get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion and not _drag_mode.is_empty():
@@ -479,18 +489,27 @@ func _unhandled_input(event: InputEvent) -> void:
 		if (int(event.button_mask) & drag_mask) == 0:
 			_clear_drag()
 			return
+		var motion: Vector2 = event.relative
+		if not _drag_started:
+			# Scene actions use the same six logical pixels to distinguish a
+			# click from a drag. A lamp click must not also nudge the camera.
+			motion = event.position - _drag_origin
+			if motion.length() < DRAG_THRESHOLD:
+				get_viewport().set_input_as_handled()
+				return
+			_drag_started = true
 		if _walkthrough:
-			_look(event.relative)
+			_look(motion)
 		elif _drag_mode == "pan" or _held(KEY_SPACE) or _view_mode == "floor_plan":
-			_pan(event.relative)
+			_pan(motion)
 		else:
-			_orbit(event.relative)
+			_orbit(motion)
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMagnifyGesture:
 		_release_scene_focus()
 		if is_finite(event.factor) and event.factor > 0.0:
 			if _walkthrough:
-				_camera.fov = clampf(_camera.fov / event.factor, 40.0, 80.0)
+				_walk_goal_fov = clampf(_walk_goal_fov / event.factor, 40.0, 80.0)
 			else:
 				_zoom(1.0 / event.factor)
 		get_viewport().set_input_as_handled()
@@ -508,6 +527,13 @@ func _unhandled_input(event: InputEvent) -> void:
 				_look(event.delta * 12.0)
 			else:
 				_orbit(event.delta * 12.0)
+		elif absf(event.delta.x) > absf(event.delta.y) * 1.5:
+			# Horizontal mouse wheels already pan/turn. Preserve that route for
+			# a two-finger horizontal gesture, without zooming from minor drift.
+			if _walkthrough:
+				_look(Vector2(event.delta.x * 12.0, 0))
+			else:
+				_pan(Vector2(event.delta.x * 12.0, 0))
 		else:
 			# macOS high-resolution scrolling arrives as PanGesture, not always
 			# wheel buttons. Match scroll-to-zoom on both input paths.
@@ -516,6 +542,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _orbit(pixels: Vector2) -> void:
+	if _view_mode == "floor_plan":
+		_pan(pixels)
+		return
 	_goal_yaw -= pixels.x * orbit_sensitivity
 	_goal_pitch = clampf(_goal_pitch + pixels.y * orbit_sensitivity, 0.04, 1.56)
 
@@ -538,7 +567,7 @@ func zoom_by_steps(steps: float) -> void:
 		return
 	_ensure_nodes()
 	if _walkthrough:
-		_camera.fov = clampf(_camera.fov - steps * 4.0, 40.0, 80.0)
+		_walk_goal_fov = clampf(_walk_goal_fov - steps * 4.0, 40.0, 80.0)
 	else:
 		_zoom(pow(0.82, clampf(steps, -20.0, 20.0)))
 
@@ -578,6 +607,7 @@ func _key(code: Key) -> bool:
 func _clear_drag() -> void:
 	_drag_mode = ""
 	_drag_button = 0
+	_drag_started = false
 
 
 func reset_navigation_input() -> void:
@@ -589,6 +619,8 @@ func reset_navigation_input() -> void:
 	_goal_distance = _distance
 	_walk_goal_yaw = _walk_yaw
 	_walk_goal_pitch = _walk_pitch
+	if is_instance_valid(_camera):
+		_walk_goal_fov = _camera.fov
 	if is_instance_valid(_walker):
 		_walker.velocity.x = 0.0
 		_walker.velocity.z = 0.0

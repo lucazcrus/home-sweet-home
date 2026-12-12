@@ -40,6 +40,18 @@ func _run() -> void:
 	_check(_pick(point).get("id") == "living-lamp", "A real visible ray selects the lamp action")
 	_app._history.clear()
 	var before: Dictionary = _app.get_layout().duplicate(true)
+	# Control-click is distinct from Command-click on macOS; neither belongs
+	# to a device's plain-click power action. Keep the same rule elsewhere.
+	for modifier in ["ctrl_pressed", "meta_pressed", "alt_pressed", "shift_pressed"]:
+		var press := _button(point, true)
+		press.set(modifier, true)
+		_send(press)
+		var release := _button(point, false)
+		release.set(modifier, true)
+		_send(release)
+		_check(_app.get_layout() == before and _app._history.is_empty(), "%s + click does not operate a scene device or create history" % modifier)
+		_app._apply_environment_state(before.environment, true)
+		_app._history.clear()
 	_send(_button(point, true))
 	_check(not _app._lighting.is_light_on("living-lamp"), "Pressing alone does not switch power")
 	_send(_button(point, false))

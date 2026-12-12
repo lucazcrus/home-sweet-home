@@ -36,7 +36,7 @@ The shower's three glass colliders remain solid to walking but are marked optica
 
 ## Actual mirror reflections and bounded work
 
-Only the most useful visible mirror is active. Three authored mirror faces reuse one `SubViewport` and one reflected camera. The optical faces have a dedicated render layer excluded from that camera, preventing recursion and excluding selection outlines. Other mirrors retain their PBR finish while inactive.
+Only the most useful visible mirror is active. The three authored bathroom faces reuse one `SubViewport` and one reflected camera. The later global review adds the retained bedroom oval to the same shared system, preserving its 48 original triangles and without adding a second buffer. An explicit mesh selector protects the vase and foliage that share its legacy material name. The optical faces have a dedicated render layer excluded from that camera, preventing recursion and excluding selection outlines. Other mirrors retain their PBR finish while inactive.
 
 The reflected eye is calculated from the real viewer position. An off-axis frustum spans the mirror in meters and clips just in front of its plane, so the wall behind it cannot obscure the reflected room. The planar texture uses world coordinates rather than stretched furniture UVs. The render target has a maximum edge of 640 pixels, 2× MSAA and a slightly coarser LOD threshold; reflections are capped at 15 updates per second. They stop when static, outside the view, occluded, in a different isolated room, or while the app is in the background.
 
@@ -75,4 +75,4 @@ The images below come from the running Godot app, Forward+ with software Vulkan 
 
 ## Remaining limits
 
-The shower door is modeled parked open; taps, toilet flush, wardrobe drawers and the closet sliding door are not newly animated. The old bedroom vanity mirror remains its prior PBR surface. Layout save compatibility and light toggles are preserved; editable furniture behavior is not being claimed for every new fixed fitting. Individual textile hairs, physically based indirect lighting, native Mac performance, real media playback and automatic cross-Mac layout synchronization remain separate work.
+The shower door is modeled parked open; taps, toilet flush, wardrobe drawers and the closet sliding door are not newly animated. Layout save compatibility and light toggles are preserved; editable furniture behavior is not being claimed for every new fixed fitting. Individual textile hairs, physically based indirect lighting, native Mac performance, real media playback and automatic cross-Mac layout synchronization remain separate work.

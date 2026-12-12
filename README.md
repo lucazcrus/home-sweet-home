@@ -2,7 +2,7 @@
 
 A personal 3D home app for Lucas and Fernanda. **One project, one entry point: `project.godot` at the repository root.** Godot is the active application. The earlier React/Three.js/Swift work is preserved in Git history and its authored assets, not maintained as a second application.
 
-**Current source: 0.9.0 · Engine: Godot 4.7.2 Standard · Language: GDScript.** macOS is the current target; iPad and iPhone are deferred. The reviewed kitchen, office, bedrooms, winter garden, garage, bathrooms and closet are integrated in this same house. CI assigns an increasing patch number to each published build. See [STATUS.md](STATUS.md) for completed work, validation limits and remaining tasks.
+**Current source: 0.10.0 · Engine: Godot 4.7.2 Standard · Language: GDScript.** macOS is the current target; iPad and iPhone are deferred. The reviewed kitchen, office, bedrooms, winter garden, garage, bathrooms and closet are integrated in this same house. CI assigns an increasing patch number to each published build. See [STATUS.md](STATUS.md) for completed work, validation limits and remaining tasks.
 
 ## Open and update Home
 
@@ -10,11 +10,11 @@ Download the application from the [latest GitHub release](https://github.com/luc
 
 The existing installation remains the application to keep in the Dock. Opening this build from `/Applications/Home.app` or `~/Applications/Home.app` configures a user update agent for that exact path. The optional `Install-Home.command` also preserves an existing installation. Updates check GitHub Releases every six hours, wait while Home is open, verify the downloaded package and replace the app at the same path. They retain bundle ID `work.lucascruz.home`, its icon and personal layouts. See [AUTO_UPDATES.md](docs/AUTO_UPDATES.md).
 
-An older app without an update agent needs to receive and open a build with that agent once. Publishing a release does not prove that any particular Mac has downloaded it. Pushing source alone does not create a binary update: the release workflow must succeed. The 0.9.0 universal package has been exported and its packaged runtime verified; publication as a GitHub release is still pending.
+An older app without an update agent needs to receive and open a build with that agent once. Publishing a release does not prove that any particular Mac has downloaded it. Pushing source alone does not create a binary update: the release workflow must succeed. The 0.9 source reached GitHub, but its native gate caught a platform-specific Control-key conflict and stopped before export. Version 0.10 fixes that conflict; current package/publication evidence is recorded in [VALIDATION.md](docs/VALIDATION.md).
 
 ## Develop in the existing repository
 
-The advanced Mac work was integrated at `f285895`. GitHub `main` was confirmed at `742385b` (the 0.7 source) during this round; the 0.8 and 0.9 changes still need publication. The old one-time Git reconciliation is complete; the normal source of truth is `main` in this repository. Do not replace the source folder with the application ZIP. App releases contain the executable and installer; this repository contains the editable project.
+The advanced Mac work was integrated at `f285895`. GitHub `main` was confirmed at `64fa459` (the 0.9 source) at the start of this round. The old one-time Git reconciliation is complete; the normal source of truth is `main` in this repository. Do not replace the source folder with the application ZIP. App releases contain the executable and installer; this repository contains the editable project.
 
 For development, install [Godot 4.7.2 Standard](https://godotengine.org/download/archive/4.7.2-stable/), import the root `project.godot` and press F5. `tools/run-home-macos.command` also launches it. No npm installation or web server is needed. A remote coding session does not directly update a separate Finder folder on the user's Mac.
 
@@ -24,7 +24,7 @@ For development, install [Godot 4.7.2 Standard](https://godotengine.org/download
 | --- | --- |
 | Explore / Edit | Explicit controls at the top; `3` toggles Edit |
 | Orbit | Drag the scene with the left button, or right-drag |
-| Pan | Space + drag, middle-drag, or WASD/arrows in the overview |
+| Pan | Space + drag, middle-drag, sideways trackpad scroll, or WASD/arrows in the overview |
 | Zoom | Mouse wheel, two-finger scroll, trackpad pinch, +/− keys or visible +/− buttons |
 | Use lights | Short-click a lamp or visible light fixture to switch it on/off |
 | TV and soundbar | Click either device to switch both together; notes indicate the on-state |
@@ -40,7 +40,7 @@ For development, install [Godot 4.7.2 Standard](https://godotengine.org/download
 | Save / open / export layout | Cmd + S / Cmd + O / Cmd + Shift + S |
 | Fullscreen | Presentation control, Ctrl + Cmd + F or F11 |
 | Hide / show interface | Tab; a visible button also restores the controls |
-| Help / performance | F1 / F3 |
+| Help / graphics and performance | F1 / F3 |
 
 Home opens in normal fullscreen on a fresh installation and remembers subsequent window/fullscreen preferences. Explore operates the camera without grabbing furniture. Edit reveals a contextual inspector for position, rotation and color. Walk exits furniture editing. Visible UI panels block scene gestures only in their occupied area; dialogs suspend scene input.
 
@@ -61,7 +61,7 @@ Six further rooms now load the project's reviewed assets. Geometry replacements 
 
 The primary bathroom and both powder rooms now have authored hollow basins and toilets, rounded cabinetry and stone, taps, framed mirrors and modeled fittings. The primary shower retains its footprint and includes thin glass, hardware, drain and a door modeled in its open position. The closet has new north-wall joinery, modeled clothing/hangers/boxes and a switchable warm strip. The bathroom's formerly sealed east partition now has a 0.78 m passage. These additions and the primary WC are documented design decisions, not newly recovered measurements. The hallway, primary bedroom rug/stool and other retained context remain explicitly distinguished from reviewed models.
 
-Three actual planar mirrors share one render target, with a maximum 640-pixel edge and fifteen refreshes per second during motion/transitions. Reflections stop issuing render requests after the view settles, when hidden or in the background. No recursive mirror render or CPU image readback occurs. The separate whole-room cubemap probe remains disabled. [Bathroom/closet details and captures](docs/bathrooms/README.md) record resource budgets, optical/physical rules and the remaining native review.
+Four actual planar mirrors, including the original bedroom vanity oval, share one render target, with a maximum 640-pixel edge and fifteen refreshes per second during motion/transitions in Detailed. Balanced and Quiet use lower explicit budgets. The oval retains its actual 48-triangle silhouette; the vase and foliage keep their original materials. Reflections stop issuing render requests after the view settles, when hidden or in the background. No recursive mirror render or CPU image readback occurs. The separate whole-room cubemap probe remains disabled. [Bathroom/closet details and captures](docs/bathrooms/README.md) record resource budgets, optical/physical rules and the remaining native review.
 
 The room manifests record measured bounds, provenance, collision and resource budgets. Materials keep authored PBR maps and directional UVs; repeated furniture shares geometry while colors and power states stay independent. Fine gravel and foliage have no per-piece physics. Details are in [kitchen/QUALITY.md](docs/kitchen/QUALITY.md), [private-rooms/QUALITY.md](docs/private-rooms/QUALITY.md) and [outdoors/QUALITY.md](docs/outdoors/QUALITY.md).
 
@@ -87,11 +87,25 @@ The original soundbar and a TV with the original dimensions are restored. One po
 
 The reviewed room models are active alongside this living-room work. Real media playback, weather and the remaining browser-only features are still separate tasks.
 
+## Graphics and local performance recording
+
+Open **Home menu → Graphics & performance…**, or press **F3**. Detailed is the default and preserves the reviewed image. Each Mac remembers its own profile in `graphics.cfg`; sharing a layout never replaces the other Mac's graphics preference.
+
+| Profile | 3D render scale | Foreground cap | Shared mirror budget | Shading |
+| --- | ---: | ---: | --- | --- |
+| Detailed | 100% | 60 FPS | 640 px / 15 refreshes per second | Current soft lighting and SSAO |
+| Balanced | 85% | 60 FPS | 480 px / 12 refreshes per second | Same soft lighting and SSAO |
+| Quiet | 75% | 30 FPS | 320 px / 8 refreshes per second | Same lighting, without SSAO |
+
+Only the 3D buffer is scaled. UI resolution, textures, object identities, collision and lighting choices are preserved. Forward+ uses spatial FSR when downscaling; Compatibility uses bilinear scaling. Distance LOD thresholds also increase modestly in the lighter profiles. These settings reduce rendering budgets; their caps are not measured frame rates or a promise about heat. Background operation uses a 15 FPS cap and pauses mirror updates, restoring the selected profile on return.
+
+**Record 30 seconds** captures actual foreground frame intervals while you explore. The first second and interruptions from background/modal dialogs are excluded; real stalls remain. The panel labels its rolling readings **Live**, while **Copy** and **Export…** share only the completed recording. Reports include average FPS, median/p95/p99/worst intervals, renderer, quality/room context and available engine counters. They stay local until explicitly shared. Missing release-only memory data is marked unavailable; GPU execution time, total RAM, temperature and energy use are not measured. [Recorder semantics](docs/PERFORMANCE-RECORDER.md) explain the boundaries and the fixed 33.33 ms interval count.
+
 ## Layouts on two Macs
 
 Each Mac saves independently. **Export layout** and **Open layout** transfer furniture positions, rotations, colors, curtains, lighting preset, individual light choices, TV/soundbar power and office-door state. Automatic synchronization between Macs is not implemented.
 
-The active layout is `~/Library/Application Support/HomeSweetHome/home-layout.json`, with the previous successful save in `home-layout.json.bak`. Writes validate the whole layout before replacing the saved file. Window preferences are separate in `window.cfg`. Updates leave this directory intact.
+The active layout is `~/Library/Application Support/HomeSweetHome/home-layout.json`, with the previous successful save in `home-layout.json.bak`. Writes validate the whole layout before replacing the saved file. Window preferences are separate in `window.cfg`; graphics preferences use `graphics.cfg`. Updates leave this directory intact.
 
 The format remains `home-godot-layout` version 1. Old native layouts retain their IDs and positions; a legacy `night` boolean maps to the appropriate lighting preset. Layouts without environment state use curtains 72% open, daytime, automatic fixture power (including the three windowless-room task lights), TV/soundbar off and a closed office door. The optional `light_overrides` and `media_power` fields preserve schema version 1. Unknown fixture IDs or invalid power values reject the whole import before any furniture moves. Browser localStorage and the earlier web `home-studio.json` are not automatically imported or deleted.
 
@@ -142,7 +156,7 @@ bash tools/validate-godot.sh
 bash tools/export-home-macos.sh
 ```
 
-The validator imports the project, executes real-engine suites, repeats the curtain suite with one simulated frame per second and checks startup. The final 0.8 gate passed **1,991 distinct checks across 18 suites**, plus the **70-check slow-frame repeat**, with no failures. Dedicated room checks cover actual geometry, materials, physics, fixture power and walking entry. The 191-check room-presentation suite also guards the sampling correction while comparing original PBR values and mapped textile detail. The release process includes 14 updater tests and 6 package tests. Current execution evidence belongs in [VALIDATION.md](docs/VALIDATION.md). The gate detects logged Godot errors even when the engine exits with status zero. Tests use `--no-save --no-restore` where they open the app and never configure a personal update agent.
+The validator imports the project, executes real-engine suites, repeats the curtain suite with one simulated frame per second and checks startup. Dedicated suites cover room geometry/materials, physics, fixture power, walking entry, actual UI input, presentation scale, graphics preferences and recorder timing. The release process also includes updater/package failure tests. Current totals and execution evidence belong in [VALIDATION.md](docs/VALIDATION.md). The gate detects logged Godot errors even when the engine exits with status zero. Tests use `--no-save --no-restore` where they open the app and never configure a personal update agent.
 
 The exporter validates by default, creates a temporary package, checks bundle identity/version/icon/universal architecture, and starts the exported PCK from an empty directory to catch missing resources. Only a successful package replaces `builds/Home-macOS.zip` and its sidecar SHA-256. Native CI also verifies its code signature and generated update-agent plist. The release ZIP contains Home.app, the optional installer, its canonical updater and instructions; it does not contain another source repository or Git bundle.
 
@@ -150,6 +164,6 @@ The exporter validates by default, creates a temporary package, checks bundle id
 
 ## Validation boundary
 
-Forward+ with Metal is configured for macOS, with fallback drivers. The foreground cap is 60 FPS; that is a target, not a benchmark. Actual engine captures using software rendering verify scene and UI composition and the observed material correction. Headless tests verify behavior, geometry, imported material resources and saved-layout compatibility. Neither proves performance on Lucas's or Fernanda's Mac.
+Forward+ with Metal is configured for macOS, with fallback drivers. Foreground caps are 60 FPS in Detailed/Balanced and 30 FPS in Quiet; those are limits, not benchmarks. Actual engine captures using software rendering verify scene and UI composition and the observed material correction. Headless tests verify behavior, geometry, imported material resources and saved-layout compatibility. Neither proves performance on Lucas's or Fernanda's Mac.
 
 Native acceptance still includes appearance in Metal, fullscreen Spaces behavior, physical mouse/trackpad feel, frame pacing, memory, heat and the first real automatic update. The other-room integration, internal rendering correction, consolidated gate and universal export are complete. GitHub publication remains pending. Spotify, actual media playback, weather, full keyboard accessibility and cross-device synchronization remain separate work.

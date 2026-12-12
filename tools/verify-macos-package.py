@@ -112,7 +112,7 @@ func _run() -> void:
         push_error("The exported runtime is missing the current updater script.")
         quit(1)
         return
-    for path in ["res://scripts/ui/home_hud.gd", "res://scripts/camera/orbit_camera.gd", "res://scripts/platform/app_updates.gd", "res://assets/living/living-sofa.glb", "res://assets/materials/linen_normal.png", "res://assets/kitchen/kitchen-fittings.glb", "res://assets/bedrooms/suite-bed.glb", "res://assets/bedrooms/guest-bed.glb", "res://assets/office/office-door.glb", "res://assets/garden/winter-tree.glb", "res://assets/garage/volvo.glb", "res://assets/bathrooms/primary-vanity.glb", "res://assets/bathrooms/primary-shower.glb", "res://assets/bathrooms/office-powder-fittings.glb", "res://assets/bathrooms/guest-powder-fittings.glb", "res://assets/bathrooms/closet-fittings.glb", "res://scripts/world/planar_mirror.gdshader", "res://assets/bathrooms/patio-context.glb"]:
+    for path in ["res://scripts/ui/home_hud.gd", "res://scripts/camera/orbit_camera.gd", "res://scripts/platform/app_updates.gd", "res://scripts/platform/graphics_preferences.gd", "res://scripts/platform/performance_recorder.gd", "res://assets/living/living-sofa.glb", "res://assets/materials/linen_normal.png", "res://assets/kitchen/kitchen-fittings.glb", "res://assets/bedrooms/suite-bed.glb", "res://assets/bedrooms/guest-bed.glb", "res://assets/office/office-door.glb", "res://assets/garden/winter-tree.glb", "res://assets/garage/volvo.glb", "res://assets/bathrooms/primary-vanity.glb", "res://assets/bathrooms/primary-shower.glb", "res://assets/bathrooms/office-powder-fittings.glb", "res://assets/bathrooms/guest-powder-fittings.glb", "res://assets/bathrooms/closet-fittings.glb", "res://scripts/world/planar_mirror.gdshader", "res://assets/bathrooms/patio-context.glb"]:
         if not ResourceLoader.exists(path):
             push_error("Missing exported resource: " + path)
             quit(1)
@@ -130,6 +130,14 @@ func _run() -> void:
         return
     if not current_scene.get("_world_ready"):
         push_error("The exported Home scene did not finish building every room.")
+        quit(1)
+        return
+    if current_scene.get("_graphics") == null or current_scene.get("_performance_recorder") == null:
+        push_error("The exported runtime is missing graphics or local recording services.")
+        quit(1)
+        return
+    if current_scene._graphics.get_profile() != "detailed" or current_scene._performance_recorder.is_processing():
+        push_error("The exported runtime has unexpected default rendering/recording state.")
         quit(1)
         return
     current_scene.queue_free()

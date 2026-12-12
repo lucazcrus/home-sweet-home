@@ -26,6 +26,8 @@ var _last_projection := Projection()
 var _focused := true
 var _dirty := true
 var _render_requests := 0
+var _max_edge := MAX_EDGE
+var _update_interval := UPDATE_INTERVAL
 
 
 func configure(world: Node3D, viewer: Camera3D, environment: Environment) -> void:
@@ -43,6 +45,11 @@ func configure(world: Node3D, viewer: Camera3D, environment: Environment) -> voi
 			continue
 		var surfaces: Array[Dictionary] = []
 		for mesh: MeshInstance3D in asset.find_children("*", "MeshInstance3D", true, false):
+			# Legacy batches can share one material name across unrelated meshes.
+			# An explicit face selector binds the retained oval without changing
+			# its authored vertices or turning a vase/leaf into a mirror.
+			if definition.has("mesh_name") and str(mesh.name) != str(definition.mesh_name):
+				continue
 			for index in mesh.mesh.get_surface_count():
 				var material := mesh.get_active_material(index)
 				if material == null or material.resource_name != str(definition.material):
@@ -130,14 +137,23 @@ func get_active_id() -> String:
 	return str(_mirrors[_active].id) if _active >= 0 else ""
 
 
+func set_quality_budget(edge: int, refresh_hz: float) -> void:
+	# Every profile retains the same single buffer and event-driven scheduling.
+	# An invalid preference must never request an unbounded texture or update rate.
+	_max_edge = clampi(edge, 160, MAX_EDGE)
+	_update_interval = 1.0 / clampf(refresh_hz if is_finite(refresh_hz) else 15.0, 1.0, 15.0)
+	_clock = 0.0
+	request_refresh()
+
+
 func _process(delta: float) -> void:
 	if _viewport == null or not _focused:
 		return
 	_refresh_remaining = maxf(0.0, _refresh_remaining - delta)
 	_clock += delta
-	if _clock < UPDATE_INTERVAL:
+	if _clock < _update_interval:
 		return
-	_clock = fmod(_clock, UPDATE_INTERVAL)
+	_clock = fmod(_clock, _update_interval)
 	var best := -1
 	var largest := 900.0
 	if _viewer.projection != Camera3D.PROJECTION_ORTHOGONAL:
@@ -234,7 +250,7 @@ func _update_camera(item: Dictionary) -> void:
 	var right := up.cross(-normal).normalized()
 	_camera.global_transform = Transform3D(Basis(right, up, -normal), eye)
 	var aspect := size.x / size.y
-	_viewport.size = Vector2i(MAX_EDGE, maxi(2, roundi(MAX_EDGE / aspect))) if aspect >= 1.0 else Vector2i(maxi(2, roundi(MAX_EDGE * aspect)), MAX_EDGE)
+	_viewport.size = Vector2i(_max_edge, maxi(2, roundi(_max_edge / aspect))) if aspect >= 1.0 else Vector2i(maxi(2, roundi(_max_edge * aspect)), _max_edge)
 	# Off-axis projection: the near rectangle exactly spans the mirror, rather
 	# than using the viewer's FOV and stretching a conventional camera image.
 	# Camera3D's frustum size is its vertical span (Godot projection.cpp).

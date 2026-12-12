@@ -69,8 +69,8 @@ func _test_circulation() -> void:
 func _test_mirrors() -> void:
 	var mirrors: HomeMirrors = _app._mirrors
 	var viewer: Camera3D = _app.camera_rig.get_camera()
-	_check(mirrors._mirrors.size() == 3, "The three newly authored mirror faces bind to real imported geometry")
-	_check(mirrors._viewport != null and mirrors._camera != null, "A single shared viewport/camera serves all three faces")
+	_check(mirrors._mirrors.size() == 4, "The three bathroom faces and retained bedroom oval bind to real imported geometry")
+	_check(mirrors._viewport != null and mirrors._camera != null, "A single shared viewport/camera serves all four faces")
 	_check((mirrors._camera.cull_mask & HomeMirrors.MIRROR_LAYER) == 0, "Reflection camera excludes every mirror face, preventing recursion")
 	for item: Dictionary in mirrors._mirrors:
 		_app._set_room(str(item.room))

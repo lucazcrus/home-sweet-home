@@ -1,6 +1,6 @@
 # Home — revisão de experiência para Mac
 
-Atualizado em 12 de dezembro de 2026. Fonte atual: 0.8.0. Escopo: aplicativo pessoal de Lucas e Fernanda, primeiro nos Macs, com uma única base Godot. Por orientação do Lucas, a integração dos outros ambientes acontece antes da revisão dele no Mac.
+Atualizado em 12 de dezembro de 2026. Fonte atual: 0.10.0. Escopo: aplicativo pessoal de Lucas e Fernanda, primeiro nos Macs, com uma única base Godot. A integração dos ambientes foi concluída antes da revisão pessoal no Mac, conforme orientação de Lucas.
 
 ## Problemas que orientam a revisão
 
@@ -27,6 +27,10 @@ Foram consultados o `tools/macos/HouseToolbar.swift` preservado e o `src/App.tsx
 A paleta neutra, tipografia de sistema, hierarquia de texto, espaçamento e ícones discretos apoiam essas decisões. Não há alegação de que os controles Godot sejam controles AppKit ou reproduzam o material Liquid Glass do sistema.
 
 ## Entrada e prevenção de conflitos
+
+Na revisão 0.10, a câmera passou a compartilhar o limiar de seis pixels do clique nos objetos. Pequenos tremores não deslocam mais a vista ao ligar uma luz. O movimento horizontal do trackpad desloca Explore/Plan e gira Walk; uma deriva vertical pequena não vira zoom. Option/Alt + trackpad preserva a orientação superior da planta. O zoom de Walk converge suavemente para o campo de visão solicitado, mantendo os limites de 40–80 graus e cancelando movimento pendente ao perder foco.
+
+O gate nativo de 0.9 identificou um conflito real: Control + 3 no macOS era interpretado como o atalho simples de Edit. O bloqueio agora examina Control, Command/Meta e Option/Alt individualmente; salvar/abrir/desfazer continuam usando o modificador próprio da plataforma. Cliques modificados também não operam os dispositivos. A correção amplia os testes existentes, sem remover o gate que encontrou o problema.
 
 O canvas que contém os controles não intercepta eventos. A interface informa à câmera e à seleção de móveis quais retângulos visíveis estão ocupados. Painéis ocultos deixam de bloquear a cena. Menus, ajuda e diálogos informam quando a entrada da câmera deve ficar suspensa.
 
@@ -63,6 +67,18 @@ A preferência de tela cheia é implementada na camada da janela. A UI oferece u
 A [orientação de tela cheia da Apple](https://developer.apple.com/design/human-interface-guidelines/going-full-screen) recomenda usar o comportamento do sistema, conservar acesso às ações importantes e permitir retornar da experiência. O projeto não deve trocar o modo de vídeo do monitor ou impedir a navegação normal pelo macOS.
 
 ## Evidência e limites da validação
+
+### Acabamento global de 0.10
+
+**Graphics & performance** fica no menu Home ou em F3 e começa oculto. Detailed preserva a apresentação anterior; Balanced reduz a resolução 3D e o orçamento dos reflexos; Quiet reduz também o limite para 30 FPS e desliga o efeito de oclusão de tela. A escolha é particular de cada Mac, sem alterar um layout compartilhado. A UI continua em resolução integral.
+
+As leituras do painel são marcadas **Live**. A gravação de 30 segundos tem preparação, progresso, pausa, cancelamento e confirmação; Copy/Export só ficam ativos quando existe relatório concluído. Trocar de ambiente/perfil é registrado no contexto da medição. Menus e janelas modais pausam a coleta; o usuário pode continuar navegando com o painel aberto. Não são apresentados resultados inventados para memória indisponível, tempo de GPU ou temperatura. As regras estão em [PERFORMANCE-RECORDER.md](PERFORMANCE-RECORDER.md).
+
+A captura real em 1000 × 680 revelou que a referência fixa de 1440 × 900 diminuía demais as letras, embora o teste antigo isolado de HUD passasse. A referência agora acompanha janelas menores, preservando a escala anterior nas maiores. O teste novo usa CanvasItems/Expand de produção e entrega cliques em coordenadas reais da janela: 1000 × 680 e 1440 × 900 mantêm escala 1:1; 2880 × 1800 conserva a escala 2× anterior. Isso não comprova comportamento físico em Retina; remove a redução observada na captura de janela pequena.
+
+O espelho oval da penteadeira passa a mostrar o quarto usando sua face original e o mesmo buffer dos banheiros. Os quatro espelhos continuam disputando um único reflexo ativo. A iluminação base foi mantida após inspeção; a revisão não diminuiu indiscriminadamente a exposição dos ambientes já suaves.
+
+Os resultados consolidados atuais estão em [VALIDATION.md](VALIDATION.md). As evidências abaixo descrevem também as etapas anteriores, preservando a distinção entre resultados históricos e atuais.
 
 `tests/test_hud.gd` executa o HUD no Godot com eventos de entrada reais da engine. Verifica cliques em zoom e cor, passagem de rolagem entre UI e cena, Explore/Edit, seleção contextual, ajuda, restauração dos controles, legibilidade das mensagens de erro e limites de layout em 1000 × 680 e 1440 × 900. `tests/test_devices.gd` verifica cliques efetivamente despachados na engine, arrasto iniciado sobre um abajur, obstrução física, controle da cortina e da TV, salvamento e histórico. `tests/test_light_fixtures.gd` e `tests/test_media.gd` verificam emissão individual, transições e pausa dos dispositivos. `tests/test_curtains.gd` continua verificando a prévia, confirmação e cancelamento dos gestos da cortina.
 
