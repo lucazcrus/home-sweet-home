@@ -9,6 +9,8 @@ const LIVING_ASSETS_PATH := "res://data/living_assets.json"
 const CurtainsScript = preload("res://scripts/living/living_curtains.gd")
 const LivingMaterials = preload("res://scripts/living/living_materials.gd")
 
+signal curtain_pose_changed(amount: float)
+
 var data: Dictionary = {}
 var _objects: Dictionary = {}
 var _materials: Dictionary = {}
@@ -62,6 +64,7 @@ func build_world() -> bool:
 	_curtains = CurtainsScript.new()
 	_curtains.name = "LivingCurtains"
 	add_child(_curtains)
+	_curtains.pose_changed.connect(func(value: float): curtain_pose_changed.emit(value))
 	_restore_living_art()
 	_create_pool_water()
 	_apply_visibility()
@@ -80,7 +83,8 @@ func _apply_living_assets() -> bool:
 		var asset: Dictionary = manifest.objects[id]
 		data.furniture_assets[id] = asset.asset
 		entry.collision_parts = asset.collision_parts
-		entry.material_profile = "living"
+		entry.material_profile = asset.get("material_profile", "living")
+		entry.tint_materials = asset.get("tint_materials", [entry.get("material", "wood")])
 	return true
 
 
@@ -233,10 +237,22 @@ func _create_architecture(entry: Dictionary) -> void:
 		category = "roof"
 	elif group.contains("terreno") or group.contains("paisagismo"):
 		category = "site"
+	var shadow: MeshInstance3D
+	if category in ["wall", "roof"]:
+		# A cutaway is a camera aid: the hidden upper wall/roof still shades the
+		# room. Otherwise every overview floods the interiors with direct sun.
+		shadow = MeshInstance3D.new()
+		shadow.name = "FullEnvelopeShadow"
+		var envelope := BoxMesh.new()
+		envelope.size = dimensions
+		shadow.mesh = envelope
+		shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		body.add_child(shadow)
 	_architecture.append({
 		"body": body, "visual": visual, "size": dimensions,
 		"center": body.position, "category": category,
-		"keep_full": entry.get("keepFullHeight", false), "source": entry
+		"keep_full": entry.get("keepFullHeight", false), "source": entry,
+		"shadow": shadow
 	})
 
 
@@ -336,6 +352,7 @@ func _apply_visibility() -> void:
 			maximum.x = minf(maximum.x, float(bounds.x2) + 0.13)
 			maximum.z = minf(maximum.z, float(bounds.z2) + 0.13)
 		var show := maximum.x > minimum.x and maximum.z > minimum.z
+		var within_room := show
 		if item.category == "roof":
 			show = show and _roof_visible
 		elif item.category == "site":
@@ -349,6 +366,9 @@ func _apply_visibility() -> void:
 		if show:
 			(visual.mesh as BoxMesh).size = maximum - minimum
 			visual.position = (minimum + maximum) * 0.5 - center
+		var shadow: MeshInstance3D = item.get("shadow")
+		if shadow != null:
+			shadow.visible = within_room and (not show or not (maximum - minimum).is_equal_approx(extent))
 		# Full colliders are retained during a visual wall cut so editing cannot
 		# accidentally move furniture through the real architectural envelope.
 		body.set_meta("visible_in_room", show)

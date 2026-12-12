@@ -1,5 +1,7 @@
 # Levantamento de referências — Casa de Indaiatuba
 
+> **Contexto atual — Godot:** as seções de novembro abaixo registram decisões da versão original e citam arquivos React/Three.js preservados no histórico. Elas não afirmam que esses recursos já estejam todos ativos no app atual. A base foi integrada até `f285895`; a etapa de dezembro preserva as medidas e posições da casa e aplica os modelos revisados primeiro na sala. O estado funcional está em [`../STATUS.md`](../STATUS.md).
+
 ## O que as referências mostram
 
 - **Planta baixa cotada:** retângulo cotado de 10 × 20 m na planta, sem implantação do lote confirmada; dormitórios laterais de 3,05 × 3,00 m; ilha de cozinha de 1,40 × 2,50 m; circulação indicada em 5,72 m; salas e áreas integradas com cotas de 5,00 m e 5,40 m. A planta não nomeia os ambientes e alguns trechos estão sem cotas suficientes para reconstruir cada parede com precisão.

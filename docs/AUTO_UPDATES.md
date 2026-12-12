@@ -1,38 +1,55 @@
-# Home · macOS icon and automatic updates
+# Home — installation and automatic updates on macOS
 
-This is one macOS app, using the stable bundle identifier `work.lucascruz.home` and the single installation path `~/Applications/Home.app`.
+Home keeps the bundle identifier `work.lucascruz.home` and updates the **same installed application**. The supported locations are `/Applications/Home.app` and `~/Applications/Home.app`. The updater never creates a second app to work around a folder it cannot write to.
 
-## First install
+## Installed-app behavior
 
-1. Extract `Home-macOS.zip` completely.
-2. Double-click `Install-Home.command`. It installs or replaces the same `Home.app`, locally re-signs the custom icon on macOS, and registers a per-user LaunchAgent.
-3. Drag `~/Applications/Home.app` to the Dock once. On subsequent updates the installed path and bundle identifier remain unchanged.
+The exported app now includes `assets/platform/check-updates.sh`. On launch, `scripts/platform/app_updates.gd` reads that resource and starts its `--install-agent` operation for the **actual running application path**.
 
-The per-user updater checks GitHub Releases every 6 hours. It installs an update only when Home is *not* running, checks a SHA-256 sidecar file, compares version numbers, validates the bundle identifier and verifies the code signature before replacement. The updater keeps an immediate rollback copy during the swap and writes a history file to `~/Library/Application Support/HomeSweetHome/updater/history.log`.
+The operation copies the current updater into `~/Library/Application Support/HomeSweetHome/updater/check-updates.sh` and creates or refreshes the per-user LaunchAgent `work.lucascruz.home.updater`. The agent checks at login/load and every six hours, and installs only while Home is closed. Opening the updated app refreshes the helper, so future helper fixes can arrive with ordinary app updates.
 
-**Important:** Automatic updates do not work until a public GitHub Release is published with `Home-macOS.zip` and `Home-macOS.zip.sha256`. The workflow `.github/workflows/release-home.yml` is configured to produce releases on pushes to `main` (provided GitHub Actions are enabled and the job succeeds); it has not been run or validated on GitHub. No release has been published by this change. Do not assume an auto-update already happened. An ad-hoc signed app is not Apple-notarized and may trigger macOS Gatekeeper warnings. A smoother future experience can use a paid Apple Developer ID and notarization.
+Setup is skipped in the editor, outside macOS, with `--no-save`, and when running from Downloads, a disk image, App Translocation or any unsupported application path. A read-only installed application is left in place; there is no administrator prompt, permission change to the Applications folder or alternative duplicate installation. The helper records a useful reason in its history when a supported path is not writable.
 
-## Automatic release pipeline
+The bootstrap returns `scheduled` after creating the child process. This is not proof of successful launchd registration or an installed update. Registration failures are recorded and retried on a later app launch.
 
-Pushing the new source to `main` should trigger the GitHub Actions workflow, which downloads Godot 4.7.2 and its export templates, exports a universal Mac app, signs it ad hoc, and publishes version `0.4.<run number>` as the latest GitHub release together with its checksum. If the workflow fails, no update is made available; inspect the Actions log. GitHub Actions settings must permit workflow runs and release creation. The app remains installed and the user data is unaffected. A future change to the version scheme will be needed if publishing beyond `0.4.x`.
+## First installation or an older app without an updater
 
-## Publishing an update manually
+Extract the release ZIP. The package contains one `Home.app`, `Install-Home.command`, a standalone `check-updates.sh` and the Mac quick-start document.
 
-1. Change the application version consistently in `project.godot` (`config/version`) and `export_presets.cfg` (`application/version` and `application/short_version`).
-2. Export the project **on a Mac with the matching Godot version and macOS export templates installed**:
-   `bash tools/export-home-macos.sh`.
-3. Produce the checksum alongside the ZIP:
-   `shasum -a 256 builds/Home-macOS.zip > builds/Home-macOS.zip.sha256`.
-4. Test the exported `.app` and `codesign --verify --deep Home.app` on macOS.
-5. Create a version tag matching the app version, such as `v0.3.1`, and publish a release with **exactly** these assets: `Home-macOS.zip` and `Home-macOS.zip.sha256`. For an authenticated `gh` CLI, an example is:
-   `gh release create v0.3.1 builds/Home-macOS.zip builds/Home-macOS.zip.sha256 --title 'Home v0.3.1' --notes 'Home update'`.
+The installer preserves a registered or existing installation path. For a new installation it uses `~/Applications/Home.app`. It validates the exported bundle, copies it without changing its signed resources, and registers updates. The custom icon is already part of the export; the installer no longer patches or re-signs a separate icon. It will not downgrade a newer installed version or replace a running app.
 
-No force-push, root permission, Apple account, new app identifier, or second app bundle is required. The installed layout is stored outside the app at `~/Library/Application Support/HomeSweetHome` and persists across updates.
+Alternatively, an exported Home app placed in either supported Applications folder configures its updater when opened. An old build that never had an updater cannot receive this bootstrap until the new build has been installed and opened once. Do not imply that an update already reached the user's Mac merely because a release exists.
 
-## Limitations
+## Update checks and recovery
 
-- The current installer can be prepared on Linux, but code signing and execution need macOS. Only macOS runtime testing can establish the installer, Dock, and scheduled updater behavior.
-- Updates are checked every six hours, **not continuously**. They install after Home is closed, not during a running session.
-- The current update design targets the *same Mac*, not remote devices.
-- The updater is configured to install under `~/Applications` to avoid administrator privileges. Do not run two copies from different Applications folders.
-- Never add credentials, keys, or private household data to a public release.
+The canonical runtime is `assets/platform/check-updates.sh`. `tools/macos/check-updates.sh` is only a development wrapper; release ZIPs must include the canonical runtime under the top-level name `check-updates.sh`.
+
+Each check:
+
+1. Takes a per-user lock and recovers any recorded interrupted replacement.
+2. Checks the installed bundle and whether its exact executable is running.
+3. Reads the latest public GitHub release and compares three-part decimal versions, including version parts with leading zeroes.
+4. Downloads `Home-macOS.zip` and `Home-macOS.zip.sha256`, verifies the checksum and rejects archive traversal paths.
+5. Validates the candidate's bundle identifier, executable, version and code-signature integrity.
+6. Stages the app beside the installed copy, checks again that Home is closed, and swaps it into the same path.
+7. Verifies the installed candidate and removes the temporary rollback copy after success. A failed swap restores the old app; a process interruption leaves a transaction record and rollback app for the next check.
+
+User layouts and presentation settings are outside the app in `~/Library/Application Support/HomeSweetHome` and are never included in the replacement transaction. The updater keeps its own files in the `updater` subdirectory. Relevant files are `history.log`, the launchd output/error logs, `app-path`, and a temporary `transaction` marker while a swap is in progress.
+
+The process checks are safeguards before replacement, not an operating-system lock against someone launching the app at exactly the same instant. Native update/Dock behavior must still be tested on a real Mac.
+
+## Release pipeline
+
+`.github/workflows/release-home.yml` creates a universal Mac app and publishes the ZIP/checksum pair. The first release, [v0.4.1](https://github.com/lucazcrus/home-sweet-home/releases/tag/v0.4.1), was successfully produced from commit `f28589560aa7b7eaaa425aab70731f04bf8443c2`. Each later release still requires a successful workflow run and verification; publishing is distinct from client installation.
+
+The workflow takes `major.minor` from `project.godot` and uses its run number for the patch, currently `0.5.<workflow run number>`. The project, export preset and release tag contain the same version during export. A failed validation/export job must not publish an update.
+
+The checker uses public GitHub Releases without tokens. Changing the repository/release visibility requires a deliberate distribution change; private release authentication is not implemented.
+
+## Validation and current limits
+
+`python3 tests/test_macos_updater.py` runs on Linux with native-command doubles and exercises real shell control flow and filesystem transactions. It covers same-path replacement, layout preservation, decimal version comparison, a running app, checksum/bundle/signature rejection, traversal rejection, rollback, interrupted recovery, locks, path escaping, agent refresh and downgrade prevention. The test doubles are intentionally unavailable on macOS, and their fixture paths use a dedicated test variable rather than changing the process HOME.
+
+`bash -n` validates the canonical script, installer and development wrapper. On macOS, `bash assets/platform/check-updates.sh --validate-agent-plist` exercises the actual native plist generator and validates the result in a temporary directory, without installing an agent or writing user settings. Godot validation parses the bootstrap and confirms test runs cannot start background updater setup. These checks do not establish Gatekeeper behavior, actual launchd scheduling, native UI input or Dock persistence on a user's Mac.
+
+The app currently uses **ad-hoc signing**, without Apple notarization. The checksum and `codesign --verify` detect corruption and bundle inconsistencies; they are not a separate authenticated vendor signature on the update manifest. Developer ID signing/notarization or a mature signed update framework remain future improvements.

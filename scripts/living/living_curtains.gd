@@ -4,6 +4,7 @@ extends Node3D
 ## Opening is a stable target value; the displayed pose may be moving toward it.
 
 signal opening_changed(amount: float)
+signal pose_changed(amount: float)
 
 const FABRIC_SHADER = preload("res://scripts/living/curtain_fabric.gdshader")
 const WINDOW_ORIGIN := Vector3(8.145, 4.40, 19.58)
@@ -102,6 +103,7 @@ func _apply_pose(value: float) -> void:
 	_display_opening = value
 	for fabric in _fabrics:
 		fabric.set_shader_parameter("opening", value)
+	pose_changed.emit(value)
 
 
 func _create_panel_mesh(side: float) -> ArrayMesh:

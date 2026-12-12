@@ -1,91 +1,98 @@
 # Home
 
-A personal, native 3D home app for Lucas and Fernanda. **One project, one entry point: `project.godot` at the repository root.** The active application is Godot; the previous React/Three.js app is retained in Git history rather than maintained as another application.
+A personal 3D home app for Lucas and Fernanda. **One project, one entry point: `project.godot` at the repository root.** Godot is the active application. The earlier React/Three.js/Swift work is preserved in Git history and its authored assets, not maintained as a second application.
 
-**Current app: 0.3.0 · Tested engine: Godot 4.7.2 Standard · Language: GDScript.** macOS is the target. iPad and iPhone are deferred. See [STATUS.md](STATUS.md) for the current work and remaining tasks.
+**Current source: 0.5.0 · Engine: Godot 4.7.2 Standard · Language: GDScript.** macOS is the current target; iPad and iPhone are deferred. CI assigns an increasing patch number to each published build. See [STATUS.md](STATUS.md) for completed work, validation limits and remaining tasks.
 
-## Run
+## Open and update Home
 
-The exported `Home.app` runs without installing development tools. The universal package contains Apple Silicon and Intel executables. Its declared minimum versions are macOS 13 for Apple Silicon and macOS 11 for Intel. This personal build uses an ad-hoc signature and is not Apple notarized. If macOS blocks the first launch, use its normal Privacy & Security → Open Anyway flow after attempting to open it.
+Download the application from the [latest GitHub release](https://github.com/lucazcrus/home-sweet-home/releases/latest). The universal `Home.app` contains Apple Silicon and Intel executables and does not need Godot, Python or Blender installed. Its export declares macOS 13 for Apple Silicon and macOS 11 for Intel. This personal build has an ad-hoc signature and is not Apple notarized; macOS may require its normal Privacy & Security → Open Anyway flow at first launch.
 
-For development, install [Godot 4.7.2 Standard](https://godotengine.org/download/archive/4.7.2-stable/), import the root `project.godot`, and press F5. `tools/run-home-macos.command` also launches it. No npm installation or web server is needed.
+The existing installation remains the application to keep in the Dock. Opening this build from `/Applications/Home.app` or `~/Applications/Home.app` configures a user update agent for that exact path. The optional `Install-Home.command` also preserves an existing installation. Updates check GitHub Releases every six hours, wait while Home is open, verify the downloaded package and replace the app at the same path. They retain bundle ID `work.lucascruz.home`, its icon and personal layouts. See [AUTO_UPDATES.md](docs/AUTO_UPDATES.md).
 
-## Update the existing project on a Mac
+An older app without an update agent needs to receive and open this build once. Publishing a release does not prove that any particular Mac has downloaded it. Pushing source alone does not create a binary update: the release workflow must succeed.
 
-The delivery ZIP includes `Atualizar-projeto-no-Mac.command`, `Home-source.bundle` and its checksum. Open the command and choose the **existing** `home-sweet-home` repository folder. It verifies the repository identity, bundle integrity, clean working tree and compatible history before applying a fast-forward update to `main`; it then uses the Mac's existing Git authentication to push `main` to GitHub. It never forces a push or overwrites divergent local work.
+## Develop in the existing repository
 
-If changes or divergent commits are detected, the updater stops with an explanation. Save/reconcile those changes before retrying. The exported app can be used independently of the source update. This session cannot directly write to the Mac's Finder folders.
+The advanced Mac work was integrated and pushed through commit `f285895`. The old one-time Git reconciliation is complete; the normal source of truth is now `main` in this repository. Do not replace the source folder with the application ZIP. App releases contain the executable and installer; this repository contains the editable project.
+
+For development, install [Godot 4.7.2 Standard](https://godotengine.org/download/archive/4.7.2-stable/), import the root `project.godot` and press F5. `tools/run-home-macos.command` also launches it. No npm installation or web server is needed. A remote coding session does not directly update a separate Finder folder on the user's Mac.
 
 ## Controls
 
-| Action | Mouse / keyboard |
+| Action | Control |
 | --- | --- |
-| Orbit | Drag an empty area with the left button, or right-drag |
-| Pan | Hold Space and drag; middle mouse also works |
-| Zoom | Wheel, trackpad pinch, +/- keys or the visible +/- controls |
-| Trackpad pan | Two-finger pan gesture |
-| Select and move | Click a visible furniture object and drag |
+| Explore / Edit | Explicit controls at the top; `3` toggles Edit |
+| Orbit | Drag the scene with the left button, or right-drag |
+| Pan | Space + drag, middle-drag, or WASD/arrows in the overview |
+| Zoom | Mouse wheel, two-finger scroll, trackpad pinch, +/− keys or visible +/− buttons |
+| Select and move furniture | Choose Edit, then click and drag the object |
 | Snap movement | Hold Shift for 10 cm increments |
-| Cancel an unfinished edit | Escape |
-| Rotate | Inspector ±15°, or R; Shift + R turns 90° |
-| Focus | F, or Focus object |
-| Walkthrough | Click Walk or press 2, then WASD/arrows; drag to look; Shift walks faster. Press 1 to return to overview |
+| Cancel an unfinished edit | Escape; the next Escape can dismiss its panel |
+| Rotate furniture | Inspector ±15°, or R; Shift + R turns 90° |
+| Focus | F or the frame control |
+| Walk | Walk or `2`, then WASD/arrows; drag to look; Shift walks faster |
+| Return to overview | 3D or `1` |
 | Undo / redo | Cmd + Z / Cmd + Shift + Z |
-| Save | Cmd + S; completed edits also autosave |
-| Performance | Stats or F3 |
+| Save / open / export layout | Cmd + S / Cmd + O / Cmd + Shift + S |
+| Fullscreen | Presentation control, Ctrl + Cmd + F or F11 |
+| Hide / show interface | Tab; a visible button also restores the controls |
+| Help / performance | F1 / F3 |
 
-The interface also provides room isolation, overview/floor-plan/front/pool cameras, roof and wall controls, day/night, the office door and a living-room curtain slider. Curtains can stop at any opening and reverse without snapping. One slider gesture creates one undo command.
+Home opens in normal fullscreen on a fresh installation and remembers subsequent window/fullscreen preferences. Explore operates the camera without grabbing furniture. Edit reveals a contextual inspector for position, rotation and color. Walk exits furniture editing. Visible UI panels block scene gestures only in their occupied area; dialogs suspend scene input.
 
-## Current living room
+Room settings contains curtain opening, walls, roof and the office door. Curtains can stop at intermediate positions and reverse without snapping; one slider gesture creates one undo entry. The atmosphere menu offers Day, Evening and Night with transitions. Diagnostics begin hidden. The interface is built in Godot with system fonts, restrained colors and macOS-style grouping; it is not an AppKit or Liquid Glass implementation. [UX.md](docs/UX.md) documents the design decisions and remaining usability checks.
 
-Seven stable furniture IDs now use six authored GLBs: a cushioned L sofa, two barrel armchairs, oak coffee and side tables, a woven rug and a mushroom lamp. The sofa includes piping, accent cushions and a shaped throw; the rug includes bound edges and fringe. Existing object positions and floor pivots remain compatible with saved layouts.
+## Living-room visual pass
 
-The seven instances use **47,400 triangles** and 18 material surfaces. The curtains add **7,692 triangles** across three meshes. These are asset counts, not measured renderer draw-call or FPS results. Curtain motion changes a shader parameter; no cloth simulation runs continuously.
+The seven stable furniture IDs use six GLBs prepared from the original reviewed living-room export: sofa, two leather chairs, coffee and side tables, rug and lamp. The assets retain modeled seams, upholstery, directional wood grain, leather details, books, pottery and rug edges. Positions, floor pivots and saved layouts remain compatible.
 
-Mipmapped albedo, normal and roughness maps provide meter-scale linen, wood, rug, plaster and stone detail. Materials remain independently tintable. Textile rim response approximates soft fibre highlights; individual sofa hairs are not modeled. Two existing abstract prints have been restored from their original vector construction. Native lighting uses a sun, ambient sky, a shadowed living-room pendant and a warm bulb that follows the movable lamp.
+The instanced set contains **245,840 triangles and 35 material surfaces**. Curtains add **7,692 triangles**. Imported meshes generate distance LODs; embedded material textures receive mipmaps once during import. These are resource counts, not a measured Mac frame rate. Colors remain independent between objects, and tinting preserves wood, metal and decorative accents where appropriate. Fine fabric detail uses textures and a restrained sheen; individual sofa hairs are not simulated.
+
+The lighting controller balances daylight, local window fill and warm interior lights. Hidden cutaway walls/roofs retain their full shadow envelope, and local curtain opening affects window fill. The movable table lamp carries its own light. Room reflections are cached and refreshed after changes, not continuously on every frame. This is an artistic real-time approximation, not a physical lighting simulation or full global illumination. See [living-room/QUALITY.md](docs/living-room/QUALITY.md) for provenance, budgets and limitations.
+
+Other rooms retain the current Godot geometry. Their richer recovered source assets are preserved under `assets/imported/` and `assets/blender/`, but are not all enabled in the live scene. Improving the living room does not mean that the entire original web experience has already been ported.
 
 ## Layouts on two Macs
 
-Each Mac saves independently. Use **Export** and **Open layout** to transfer furniture positions, rotations, colors, curtain opening, day/night and office-door state. Automatic synchronization is not implemented.
+Each Mac saves independently. **Export layout** and **Open layout** transfer furniture positions, rotations, colors, curtains, lighting preset and office-door state. Automatic synchronization between Macs is not implemented.
 
-The current file is `user://home-layout.json`; the previous successful save is `home-layout.json.bak`. On macOS the directory is `~/Library/Application Support/HomeSweetHome/`. Saving validates the complete layout, writes a temporary file, preserves the prior file and replaces the destination. Invalid inputs leave the current scene and saved file unchanged.
+The active layout is `~/Library/Application Support/HomeSweetHome/home-layout.json`, with the previous successful save in `home-layout.json.bak`. Writes validate the whole layout before replacing the saved file. Window preferences are separate in `window.cfg`. Updates leave this directory intact.
 
-The format remains `home-godot-layout` version 1. Earlier native layouts without `environment` still load with defaults: curtains 72% open, daytime and closed office door. Private browser `localStorage` and old web `home-studio.json` layouts are not automatically imported; their data is not deleted by this app.
+The format remains `home-godot-layout` version 1. Old native layouts retain their IDs and positions; a legacy `night` boolean maps to the appropriate lighting preset. Layouts without environment state use curtains 72% open, daytime and a closed office door. Browser localStorage and the earlier web `home-studio.json` are not automatically imported or deleted.
 
 ## Project structure
 
 | Location | Responsibility |
 | --- | --- |
 | `project.godot`, `scenes/main.tscn` | Single application entry point |
-| `scripts/main.gd` | Scene/UI coordination, edit history and persistence |
-| `scripts/world/` | Architecture, room visibility and scene assembly |
-| `scripts/objects/` | Stable object identity, picking, collision and tint |
-| `scripts/camera/` | Desktop camera and collision-aware walking |
-| `scripts/living/` | Material detail and animated curtains |
-| `scripts/storage/` | Versioned layout validation and atomic save |
-| `scripts/ui/` | English desktop controls and diagnostics |
-| `data/home_source.json` | House dimensions and stable source layout |
-| `data/living_assets.json` | Authored living assets, collision parts and budgets |
-| `assets/living/`, `assets/materials/` | Current room assets and PBR maps |
-| `assets/legacy/` | Still-used geometry for the rest of the same home |
-| `tests/` | Real-engine regression suites |
-| `tools/` | Build, validation, regeneration and safe Mac updating |
+| `scripts/main.gd` | Scene/UI coordination, history and persistence |
+| `scripts/world/` | Architecture, visibility and bounded lighting |
+| `scripts/camera/`, `scripts/objects/` | Camera, walking, picking, collision and tint |
+| `scripts/ui/` | English interface and optional diagnostics |
+| `scripts/platform/` | Window preferences and installed-app updater bootstrap |
+| `scripts/living/` | Materials, import preparation and animated curtains |
+| `scripts/storage/` | Layout validation and atomic saving |
+| `data/` | Stable house layout and authored-asset manifest |
+| `assets/living/`, `assets/materials/` | Active living furniture and material resources |
+| `assets/legacy/` | Still-used geometry elsewhere in the same house |
+| `assets/blender/`, `assets/imported/` | Preserved authoring sources, excluded from app export |
+| `assets/platform/check-updates.sh` | Canonical updater shipped with the app |
+| `tests/`, `tools/` | Regression gates, generation, capture and release tooling |
 
-The initial dimensions derive from commit `d37203e6bf5e8b4295339b522619437f94d8b86a`; their photographic estimates are documented in [MEASUREMENTS.md](docs/MEASUREMENTS.md). Godot uses meters with Y up. Original coordinates map `(x,y,z)` to `(x,z,y)`, furniture starts at the 0.055 m floor offset, and source yaw is negated once.
+Godot uses meters with Y up. Original coordinates map `(x,y,z)` to `(x,z,y)`, furniture starts at the 0.055 m floor offset and source yaw is negated once. Photographic estimates and historical geometry decisions remain in [MEASUREMENTS.md](docs/MEASUREMENTS.md); they are not construction measurements.
 
-## Rebuild artwork
+## Rebuild assets
 
-Committed GLBs and PNGs are ready to use. To regenerate them:
+Committed GLBs and textures are ready to use. The current living-room preparation consumes the preserved reviewed export, decodes its mesh compression and replaces the six active files in place:
 
 ```bash
-blender --background --factory-startup --python tools/blender/build_living_room.py
-blender --background --factory-startup --python tools/blender/create_pipeline_fixture.py
-python3 tools/generate_materials.py
+python3 tools/blender/build_living_room.py
 ```
 
-The texture generator needs NumPy and Pillow. Neither Python nor Blender is required to run or export the committed project. [ASSET_PIPELINE.md](docs/ASSET_PIPELINE.md) describes scale, material and animation conventions. A Blender/Cycles reference render can be made with `tools/blender/render_living_room.py`; it is not a screenshot of the Godot renderer.
+Development dependencies are NumPy, Pillow and `meshoptimizer==0.2.30a0`; they are not runtime dependencies. Godot runs the texture post-import step when it imports those GLBs. The original source export is retained unchanged. [ASSET_PIPELINE.md](docs/ASSET_PIPELINE.md) describes scale, materials and animation conventions. Blender/Cycles renders from `tools/blender/render_living_room.py` are asset previews, not screenshots of the application.
 
-## Validate and export
+## Validate and release
 
 ```bash
 export GODOT_BIN=/Applications/Godot.app/Contents/MacOS/Godot
@@ -94,31 +101,14 @@ bash tools/validate-godot.sh
 bash tools/export-home-macos.sh
 ```
 
-The validator checks import errors, 64 foundation assertions, 67 main-app assertions, 36 curtain assertions, 112 living-room assertions and app startup: **279 assertions total**. Tests never overwrite a personal layout. The export script creates `builds/Home-macOS.zip`, includes Portuguese instructions and engine notices, and adds the optional verified source-update bundle when prepared. Build products and Godot's import cache are ignored by Git.
+The validator imports the project, runs eight real-engine suites and checks startup. This pass completed **554 checks with no failures**, plus 14 updater tests and 6 package tests; see [VALIDATION.md](docs/VALIDATION.md). It detects logged Godot errors even when the engine exits with status zero. Tests use `--no-save --no-restore` where they open the app and never configure a personal update agent.
 
-Forward+ with Metal is configured for macOS with supported fallback drivers. Stats reports the renderer actually in use. The game is capped at 60 FPS in the foreground and 15 FPS when unfocused; a cap is not a performance measurement.
+The exporter validates by default, creates a temporary package, checks bundle identity/version/icon/universal architecture, and starts the exported PCK from an empty directory to catch missing resources. Only a successful package replaces `builds/Home-macOS.zip` and its sidecar SHA-256. Native CI also verifies its code signature and generated update-agent plist. The release ZIP contains Home.app, the optional installer, its canonical updater and instructions; it does not contain another source repository or Git bundle.
+
+`main` pushes trigger `.github/workflows/release-home.yml`: updater/package failure tests on Linux, then the Godot gate and native export checks on macOS, followed by the GitHub release. Build products and engine caches remain outside Git.
 
 ## Validation boundary
 
-Automated checks ran through Godot on Linux. Blender previews verify actual asset geometry, framing and materials using a different renderer. Native launch, Metal appearance, frame rate, frame pacing, heat and mouse/trackpad feel still need verification on both Macs. The next task is that hardware review, followed by targeted visual and performance adjustments using the observed results.
+Forward+ with Metal is configured for macOS, with fallback drivers. The foreground cap is 60 FPS; that is a target, not a benchmark. Software Compatibility captures verify the actual scene and UI composition. Headless tests verify behavior, geometry, imported material resources and saved-layout compatibility. Neither proves performance on Lucas's or Fernanda's Mac.
 
-## macOS Dock icon and updates
-
-The definitive icon is in `assets/branding/home-icon.icns` and is configured in both Godot and the macOS export preset. Use the bundled `Install-Home.command` once to install the same `~/Applications/Home.app`, retain a stable Dock identity, and enable periodic update checks. See [docs/AUTO_UPDATES.md](docs/AUTO_UPDATES.md) for release instructions and limitations. Updates require GitHub Releases; pushing commits alone does **not** publish an installable update.
-
-## Unifying an advanced local branch with this Godot project
-
-If your local `dev/living-room-blender` branch contains commit `7f52da2`,
-**do not use the older fast-forward updater**: it targets a different history.
-The one-time integration tool in `tools/migration/integrate_local_project.py`
-merges the local branch and the current Godot history without throwing away
-any commits. It preserves authored Blender assets, review screenshots, tooling
-and exported GLB/audio resources in the **same** Godot project. The original
-React/Swift code remains available at the preserved commit in Git; it is not
-considered ported until its functionality is rebuilt. See
-`docs/MIGRATION_AUDIT.md` after running the one-time integration.
-
-The migration verifies a clean working tree, the existing repository origin,
-the local backup commit, and the SHA-256 of the provided Git bundle. It uses
-a temporary worktree and no force push/reset. Existing user layout data is not
-touched. The optional push only succeeds if origin/main is a fast-forward.
+Native acceptance still includes appearance in Metal, fullscreen Spaces behavior, physical mouse/trackpad feel, frame pacing, memory, heat and the first real automatic update. The next visual scope is the rest of the living-room architecture/accessories and then the other rooms. Spotify, media playback, weather, full keyboard accessibility and cross-device synchronization remain separate work.

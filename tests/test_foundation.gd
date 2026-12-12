@@ -191,8 +191,8 @@ func _test_door(world: HomeWorld) -> void:
 func _test_materials(sofa: HomeObject, bed: HomeObject) -> void:
 	var sofa_materials := _material_map(sofa.visual)
 	var bed_materials := _material_map(bed.visual)
-	var wood_key := "oak" if sofa_materials.has("oak") else "wood"
-	_check(sofa_materials.has("upholstery") and sofa_materials.has(wood_key), "Furniture imports preserve named upholstery and wood material slots")
+	var wood_key := "base_metal" if sofa_materials.has("base_metal") else "oak" if sofa_materials.has("oak") else "wood"
+	_check(sofa_materials.has("upholstery") and sofa_materials.has(wood_key), "Furniture imports preserve named upholstery and structural material slots")
 	if not sofa_materials.has("upholstery") or not sofa_materials.has(wood_key) or not bed_materials.has("upholstery"):
 		return
 	var wood_before: Color = sofa_materials[wood_key].albedo_color

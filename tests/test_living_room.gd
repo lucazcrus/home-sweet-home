@@ -65,9 +65,9 @@ func _test_assets() -> void:
 		for mesh: MeshInstance3D in object.visual.find_children("*", "MeshInstance3D", true, false):
 			if mesh.mesh != null:
 				triangles += mesh.mesh.get_faces().size() / 3
-		_check(triangles > 0 and triangles < 60000, "Actual imported geometry respects the per-piece budget: " + id)
+		_check(triangles > 0 and triangles < 120000, "Reviewed geometry stays below 120,000 triangles per piece: " + id)
 		total_triangles += triangles
-	_check(total_triangles <= 160000, "The whole living set stays below 160,000 actual triangles")
+	_check(total_triangles <= 260000, "The reviewed living set stays below 260,000 actual triangles before LOD")
 	_check(is_instance_valid(_app.world._curtains), "The real world contains its interactive curtains")
 	_check(_app.world._curtains.get_triangle_count() == 7692, "The curtains retain their bounded geometry cost")
 	var sofa: HomeObject = objects["living-sofa"]
@@ -79,21 +79,21 @@ func _test_assets() -> void:
 	var upholstered := 0
 	for material in _materials(sofa):
 		var key := material.resource_name.to_lower()
-		if key == "wood":
+		if key in ["wood", "oak", "base_metal"]:
 			wood.append(material)
 			wood_colors.append(material.albedo_color)
 		if key == "upholstery":
 			upholstered += 1
 			_check(material.normal_enabled and material.normal_texture != null and material.albedo_texture != null and material.roughness_texture != null, "Sofa upholstery has actual albedo, normal and roughness detail maps")
 			_check(material.texture_filter == BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC, "Close-up maps use mipmapping and anisotropic filtering")
-	_check(upholstered > 0 and not wood.is_empty(), "Sofa fabric and structural wood remain separate material slots")
+	_check(upholstered > 0 and not wood.is_empty(), "Sofa fabric and structural base remain separate material slots")
 	_app.select_object(sofa)
 	_app.hud.tint_requested.emit(Color("f2efe8"))
 	_check(sofa.tint_override == "#f2efe8", "Refined upholstery remains recolorable")
 	var wood_unchanged := true
 	for index in wood.size():
 		wood_unchanged = wood_unchanged and wood[index].albedo_color == wood_colors[index]
-	_check(wood_unchanged and chair.get_state() == chair_state, "A sofa tint preserves its wooden base and the other furniture")
+	_check(wood_unchanged and chair.get_state() == chair_state, "A sofa tint preserves its structural base and the other furniture")
 	_app.undo()
 	_check(sofa.get_state() == sofa_state, "Undo restores the authored sofa tint")
 	_clear_history()

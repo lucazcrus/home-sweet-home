@@ -51,7 +51,12 @@ static func validate(payload: Variant) -> Dictionary:
 	var door: Variant = environment.get("office_door_open", false)
 	if not night is bool or not door is bool:
 		return {"ok": false, "error": "Lighting and door settings must be true or false."}
-	var scene_state := {"curtain_opening": float(opening), "night": night, "office_door_open": door}
+	var preset: Variant = environment.get("lighting_preset", "night" if night else "day")
+	if not preset is String or preset not in ["day", "evening", "night"]:
+		return {"ok": false, "error": "Choose Day, Evening or Night for lighting."}
+	# The optional preset extends version 1 without invalidating earlier saves.
+	# Mirror the legacy night flag so older readers can still open this layout.
+	var scene_state := {"curtain_opening": float(opening), "night": preset == "night", "lighting_preset": preset, "office_door_open": door}
 	return {"ok": true, "layout": {"format": "home-godot-layout", "version": FORMAT_VERSION, "objects": normalized, "environment": scene_state, "source_commit": str(payload.get("source_commit", ""))}}
 
 

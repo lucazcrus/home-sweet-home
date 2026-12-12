@@ -75,6 +75,30 @@ restoration, timed movement and reversal during movement. These checks validate
 this fixture's geometry, material definitions and animation path, not a production
 fabric material or Blender cloth simulation.
 
+## Active living-room assets
+
+The six production GLBs in `assets/living/` reuse the reviewed furniture from
+`assets/imported/living/furniture.glb`. That source uses required meshopt
+compression, which the Godot importer does not accept. Prepare the ordinary
+GLBs with Python 3, NumPy, Pillow and `meshoptimizer==0.2.30a0`:
+
+```bash
+python3 tools/blender/build_living_room.py
+godot --headless --path . --editor --quit
+godot --headless --path . --script res://tests/test_living_quality.gd
+```
+
+The preparation script runs in Python, not Blender. It preserves the authored
+geometry and PBR finishes, with the documented fabric treatment and clearance
+corrections. The seven instances total **245,840 triangles and 35 material
+surfaces**. Current bounds are 120,000 triangles per template and 260,000 for
+the set; native Mac performance still requires device validation.
+
+The GLB imports embed their textures and use
+`scripts/living/living_import.gd` to create mipmaps once in the editor. Do not
+replace this with a runtime texture-generation step. The provenance, tint
+contract and detailed resource budget are in `docs/living-room/QUALITY.md`.
+
 ## macOS export
 
 Install **4.7.2 export templates** with Editor → Manage Export Templates. The

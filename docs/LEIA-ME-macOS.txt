@@ -1,81 +1,93 @@
-HOME · SALA E PROJETO CONSOLIDADO
-Versão 0.3.0 · Godot 4.7.2
+HOME · UM ÚNICO APP PARA O SEU MAC
+Godot 4.7.2 · a versão instalada aparece nas informações de Home.app
 
-ABRIR NO MAC
+INSTALAR OU ATUALIZAR
 
-1. Extraia o ZIP.
-2. Arraste Home.app para a pasta Aplicativos e abra. Se já houver Home.app,
-   escolha Substituir para manter um único aplicativo instalado.
-3. Se o macOS bloquear a abertura, após tentar abrir o aplicativo, acesse
-   Ajustes do Sistema > Privacidade e Segurança > Abrir Mesmo Assim.
+1. Feche o Home se ele estiver aberto e extraia o ZIP completo.
+2. Abra Install-Home.command. Ele preserva o local do Home já instalado,
+   substitui o aplicativo quando há uma versão nova e configura as atualizações.
+   Na primeira instalação, usa a pasta Aplicativos do seu usuário.
+3. O Home abre ao concluir. Você pode manter esse mesmo aplicativo no Dock.
 
-Esta versão foi preparada para uso pessoal. A assinatura é local (ad hoc),
-sem notarização da Apple. Não é necessário instalar Godot, Blender ou Node
-para usar o aplicativo. O pacote contém Apple Silicon e Intel.
-Versão mínima declarada pelo pacote: macOS 13 no Apple Silicon;
-macOS 11 no Intel. O desempenho depende do Mac utilizado.
+O ícone já faz parte do aplicativo. As próximas versões usam o mesmo nome,
+o mesmo identificador e o mesmo local, sem precisar trocar o item do Dock.
+Também é possível arrastar Home.app para Aplicativos e abri-lo de lá: o próprio
+app configura seu atualizador quando está instalado em um local compatível.
 
-ATUALIZAR A MESMA PASTA DO PROJETO E ENVIAR AO GITHUB
+Se o macOS bloquear a abertura, tente abrir uma vez e acesse Ajustes do Sistema
+> Privacidade e Segurança > Abrir Mesmo Assim. A assinatura atual é local
+(ad hoc), sem notarização da Apple. A permissão para abrir continua sendo
+uma decisão do macOS; o instalador não remove essa proteção.
 
-1. Mantenha os arquivos deste ZIP juntos depois de extrair.
-2. Abra Atualizar-projeto-no-Mac.command.
-3. Escolha a pasta EXISTENTE home-sweet-home no seu Mac.
+Não é necessário instalar Godot, Blender ou Node para usar o Home.
+O pacote inclui Apple Silicon e Intel. A versão mínima declarada é
+macOS 13 no Apple Silicon e macOS 11 no Intel.
 
-O atualizador confere a identidade do repositório, a integridade do bundle,
-o histórico e as alterações locais. Se houver trabalho não salvo no Git
-ou histórico divergente, ele para e explica o motivo. Quando as verificações
-passam, atualiza a branch main e tenta enviar usando seu login Git no Mac.
-Não usa push forçado. Se o envio falhar, a atualização local permanece
-aplicada e o Terminal mostra o comando para tentar o envio novamente.
+COMO AS ATUALIZAÇÕES FUNCIONAM
 
-O código fica na mesma pasta: project.godot passa a estar na raiz.
-A versão web anterior fica no histórico do Git. Caches gerados antigos
-podem ser movidos para uma pasta identificada na Lixeira, de forma reversível.
-Não é necessário executar esse atualizador para apenas experimentar Home.app.
+O Home consulta as versões publicadas no GitHub em segundo plano, a cada
+seis horas. A substituição acontece com o aplicativo fechado. Se ele estiver
+aberto, a tentativa fica para uma próxima consulta. Internet e permissão
+de gravação na pasta do aplicativo são necessárias.
 
-COMECE POR AQUI
+Antes de substituir, o atualizador confere o arquivo baixado, a identidade,
+a versão e a assinatura do aplicativo. Os layouts pessoais ficam fora de
+Home.app e continuam no mesmo local. Se a instalação não puder ser validada,
+o aplicativo anterior é preservado ou recuperado.
 
-- Arraste uma área vazia para girar a câmera.
-- Segure Espaço e arraste para deslocar a câmera.
-- Use a roda do mouse ou o gesto de pinça para aproximar e afastar.
-- Clique em um móvel para selecioná-lo e arraste para reposicioná-lo.
-- Segure Shift durante o movimento para encaixar em intervalos de 10 cm.
-- Use o painel lateral para mudar a cor e girar o objeto.
-- Cmd + Z desfaz. Cmd + Shift + Z refaz. Escape cancela um movimento.
-- Em Walkthrough, use WASD ou as setas e arraste para olhar ao redor.
-- Stats mostra os dados de desempenho. F3 também abre o painel.
-- Curtains controla a abertura parcial da cortina, com animação reversível.
+O ZIP instala o aplicativo. O código-fonte continua na única pasta
+home-sweet-home ligada ao GitHub; ele não é atualizado pelo instalador do app.
+Não use o conteúdo deste ZIP para substituir a pasta do projeto.
 
-SALVAR E COMPARTILHAR O LAYOUT
+COMECE PELA CASA
 
-O aplicativo salva as edições concluídas automaticamente. Cmd + S também
-salva. Cada Mac guarda seu próprio layout. A abertura da cortina, o modo
-dia/noite e o estado da porta do escritório são salvos com os móveis.
+- O Home abre inicialmente em tela cheia e depois lembra sua preferência.
+- O controle no canto superior direito ou Control + Command + F alterna
+  entre janela e tela cheia. F11 também funciona.
+- Explore permite navegar sem mover os móveis. Arraste para girar a vista.
+- Role com dois dedos no trackpad ou use a roda do mouse para aproximar
+  e afastar. O gesto de pinça e os botões − / + também controlam o zoom.
+- Segure Espaço e arraste para deslocar a câmera. Shift + rolagem também
+  desloca a vista. WASD ou as setas movem a câmera.
+- Walk entra na casa. Use WASD ou as setas e arraste para olhar ao redor.
+- Edit permite selecionar um móvel, arrastá-lo, trocar a cor e girá-lo.
+  Segure Shift ao arrastar para encaixar em intervalos de 10 cm.
+- Command + Z desfaz; Command + Shift + Z refaz. Escape cancela o gesto
+  em andamento, fecha um painel ou remove a seleção, nessa ordem.
+- Day, Evening e Night escolhem a atmosfera. Room settings reúne cortinas,
+  paredes, cobertura e porta do escritório.
+- A cortina aceita uma abertura parcial pelo controle deslizante.
+- Tab recolhe a interface para aproveitar a cena. Show controls a restaura.
+- O botão ? mostra a ajuda. Performance fica no menu Home ou em F3.
 
-Para levar o layout para o outro Mac, use Export e envie o arquivo JSON.
-No outro Mac, abra esse arquivo usando Open layout. Ainda não existe
-sincronização automática entre os computadores.
+SALVAR E LEVAR SEU LAYOUT PARA OUTRO MAC
 
-Os dados locais ficam em:
+As edições concluídas são salvas automaticamente. Command + S também salva.
+Cada Mac guarda seu próprio layout. Móveis, abertura da cortina, atmosfera
+e porta do escritório fazem parte desse arquivo.
+
+No menu Home, use Export layout e envie o arquivo JSON para o outro Mac.
+Abra-o por Open layout. Ainda não há sincronização automática de layouts.
+
+Os dados pessoais ficam em:
 ~/Library/Application Support/HomeSweetHome/
 
-O arquivo anterior é preservado como home-layout.json.bak.
-Os layouts antigos da versão web ainda não são importados nesta versão.
+A cópia anterior do layout é preservada como home-layout.json.bak.
+Layouts nativos anteriores continuam compatíveis. Os layouts antigos
+feitos na versão web ainda não são importados automaticamente.
 
-O QUE ESTA VERSÃO REPRESENTA
+QUALIDADE VISUAL E VALIDAÇÃO
 
-A sala agora usa novos modelos para sete móveis, materiais com trama,
-relevo e rugosidade, cortinas animadas e iluminação inicial refinada.
-Os layouts nativos anteriores continuam compatíveis. O tecido usa mapas
-de detalhe; ainda não há fios individuais nem simulação física de tecido.
+A sala tem modelos com volumes e acabamentos mais detalhados, materiais com
+trama e relevo, cortinas animadas e três atmosferas de iluminação. O tecido
+usa geometria e mapas de detalhe; fios individuais e simulação física de
+tecido ainda não fazem parte desta versão.
 
-A validação automatizada cobre geometria, colisões, câmera, animação,
-edição e salvamento, com 279 verificações aprovadas. A aparência e o desempenho gráfico precisam ser
-conferidos nos Macs reais. Esta versão não tem uma medição de FPS no Mac.
+A publicação passa por testes de navegação, interface, geometria, animação,
+edição e salvamento, e abre os recursos do próprio pacote exportado. O fluxo
+de release também verifica a assinatura e o aplicativo universal no macOS.
+Esses testes não substituem a avaliação visual e de desempenho nos seus Macs.
 
-O STATUS.md na pasta atualizada registra as tarefas concluídas e pendentes.
-
-Repositório de referência do projeto:
-https://github.com/lucazcrus/home-sweet-home
-
+O STATUS.md do repositório registra o trabalho concluído e o que falta.
+Repositório: https://github.com/lucazcrus/home-sweet-home
 Os avisos e licenças do motor estão em THIRD_PARTY_NOTICES.txt.

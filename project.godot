@@ -4,7 +4,7 @@ config_version=5
 [application]
 config/name="Home"
 config/description="A home to explore, play with, and make your own."
-config/version="0.3.0"
+config/version="0.5.0"
 config/features=PackedStringArray("4.7", "Forward Plus")
 run/main_scene="res://scenes/main.tscn"
 config/icon="res://assets/branding/home-icon.png"
@@ -20,6 +20,7 @@ window/size/window_height_override=900
 window/size/min_width=1000
 window/size/min_height=680
 window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
 window/vsync/vsync_mode=1
 
 [rendering]
@@ -37,5 +38,5 @@ environment/defaults/default_clear_color=Color(0.055, 0.066, 0.071, 1)
 [physics]
 common/physics_ticks_per_second=60
 
-[editor]
+[filesystem]
 import/blender/enabled=false

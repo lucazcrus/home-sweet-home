@@ -3,6 +3,9 @@ extends Node3D
 
 const WorldScript = preload("res://scripts/world/world_builder.gd")
 const LayoutStore = preload("res://scripts/storage/layout_store.gd")
+const LightingScript = preload("res://scripts/world/home_lighting.gd")
+const WindowPreferences = preload("res://scripts/platform/window_preferences.gd")
+const AppUpdates = preload("res://scripts/platform/app_updates.gd")
 
 @onready var camera_rig: HomeCameraRig = $CameraRig
 @onready var hud: CanvasLayer = $Interface
@@ -13,7 +16,11 @@ var _sun: DirectionalLight3D
 var _environment: Environment
 var _night_lights: Array[OmniLight3D] = []
 var _night := false
-var _light_tween: Tween
+var _lighting: Node3D
+var _window_preferences: Node
+var _app_updates: Node
+var _lighting_preset := "day"
+var _editing := false
 var _room := "all"
 var _roof := false
 var _walls := "low"
@@ -47,6 +54,19 @@ func _ready() -> void:
 	_create_living_lamp()
 	hud.setup(world.get_rooms())
 	_connect_hud()
+	camera_rig.set_modal_guard(hud.has_modal_open)
+	camera_rig.set_pointer_guard(hud.is_pointer_over_ui)
+	hud.set_edit_mode(false)
+	hud.set_lighting_preset(_lighting_preset)
+	_window_preferences = WindowPreferences.new()
+	add_child(_window_preferences)
+	_window_preferences.fullscreen_changed.connect(hud.set_fullscreen_state)
+	_window_preferences.configure(get_window(), _allow_disk_save, not OS.get_cmdline_user_args().has("--no-restore"))
+	_app_updates = AppUpdates.new()
+	add_child(_app_updates)
+	_app_updates.configure(_allow_disk_save)
+	world.curtain_pose_changed.connect(_lighting.set_curtain_opening)
+	_lighting.set_curtain_opening(world.get_curtain_opening())
 	_autosave = Timer.new()
 	_autosave.one_shot = true
 	_autosave.wait_time = 0.8
@@ -68,12 +88,16 @@ func _ready() -> void:
 		elif not restored.get("missing", false):
 			hud.set_status(str(restored.error) + " Your previous file has been kept.", true)
 		else:
-			hud.set_status("Your home is ready. Select a piece of furniture to make it yours.")
+			hud.set_status("Your home is ready. Explore, or choose Edit to arrange your furniture.")
 	else:
 		hud.set_status("Your home is ready.")
 
 
 func _connect_hud() -> void:
+	hud.edit_mode_requested.connect(set_edit_mode)
+	hud.fullscreen_requested.connect(func(): _window_preferences.toggle_fullscreen())
+	hud.lighting_preset_requested.connect(set_lighting_preset)
+	hud.deselect_requested.connect(func(): select_object(null))
 	hud.view_requested.connect(_set_view)
 	hud.zoom_requested.connect(func(steps: float): camera_rig.zoom_by_steps(steps))
 	hud.room_requested.connect(_set_room)
@@ -96,87 +120,51 @@ func _connect_hud() -> void:
 
 
 func _create_lighting() -> void:
-	var world_environment := WorldEnvironment.new()
-	world_environment.name = "Atmosphere"
-	_environment = Environment.new()
-	_environment.background_mode = Environment.BG_COLOR
-	_environment.background_color = Color("172222")
-	_environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	_environment.ambient_light_color = Color("c7d6df")
-	_environment.ambient_light_energy = 0.34
-	_environment.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	_environment.tonemap_mode = Environment.TONE_MAPPER_ACES
-	var sky := Sky.new()
-	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color("7398b0")
-	sky_material.sky_horizon_color = Color("d5d9d0")
-	sky_material.ground_bottom_color = Color("63706b")
-	sky_material.ground_horizon_color = Color("d5d9d0")
-	sky.sky_material = sky_material
-	_environment.sky = sky
-	if RenderingServer.get_current_rendering_method() == "forward_plus":
-		_environment.ssao_enabled = true
-		_environment.ssao_radius = 0.45
-		_environment.ssao_intensity = 1.1
-	world_environment.environment = _environment
-	add_child(world_environment)
-	_sun = DirectionalLight3D.new()
-	_sun.name = "Sunlight"
-	_sun.rotation_degrees = Vector3(-52, -30, 0)
-	_sun.light_color = Color("fff1d6")
-	_sun.light_energy = 0.82
-	_sun.shadow_enabled = true
-	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-	_sun.directional_shadow_max_distance = 70.0
-	_sun.shadow_bias = 0.025
-	add_child(_sun)
-	for point in [Vector3(8.05, 2.40, 14.60), Vector3(4.3, 2.4, 11.6), Vector3(8.3, 2.45, 3.2), Vector3(5.1, 2.45, 1.8), Vector3(8.4, 2.45, 9.2)]:
-		var lamp := OmniLight3D.new()
-		lamp.position = point
-		lamp.light_color = Color("ffd1a0")
-		lamp.light_energy = 0.0
-		lamp.omni_range = 5.5
-		# Only the living-room pendant adds local shadow work; other rooms keep
-		# the lightweight baseline lights until they receive their own art pass.
-		lamp.shadow_enabled = _night_lights.is_empty()
-		add_child(lamp)
-		_night_lights.append(lamp)
+	_lighting = LightingScript.new()
+	_lighting.name = "Lighting"
+	add_child(_lighting)
+	_sun = _lighting.sun
+	_environment = _lighting.environment
+	_night_lights = _lighting.warm_lights
 
 
 func _create_living_lamp() -> void:
-	var lamp_object: HomeObject = world.get_objects().get("living-lamp")
-	if lamp_object == null:
-		return
-	var bulb := OmniLight3D.new()
-	bulb.name = "WarmBulb"
-	bulb.position.y = 0.22
-	bulb.light_color = Color("ffd3a3")
-	bulb.light_energy = 0.0
-	bulb.omni_range = 2.3
-	bulb.shadow_enabled = false
-	lamp_object.add_child(bulb)
-	_night_lights.append(bulb)
+	_lighting.attach_table_lamp(world.get_objects().get("living-lamp"))
 
 
 func set_night(enabled: bool, record_history: bool = true, immediate: bool = false) -> void:
+	# Keep the original API and version-1 layouts compatible.
+	set_lighting_preset("night" if enabled else "day", record_history, immediate)
+
+
+func set_lighting_preset(preset: String, record_history: bool = true, immediate: bool = false) -> void:
+	if preset not in ["day", "evening", "night"]:
+		return
 	if record_history:
 		_cancel_curtain_edit()
 	var before := _get_environment_state() if record_history else {}
-	_night = enabled
-	if _light_tween != null:
-		_light_tween.kill()
-	_light_tween = create_tween().set_parallel(true)
-	_light_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	var duration := 0.0 if immediate else 0.7
-	_light_tween.tween_property(_sun, "light_energy", 0.08 if enabled else 0.82, duration)
-	_light_tween.tween_property(_sun, "light_color", Color("99b5df") if enabled else Color("fff1d6"), duration)
-	_light_tween.tween_property(_environment, "ambient_light_energy", 0.14 if enabled else 0.34, duration)
-	_light_tween.tween_property(_environment, "background_color", Color("10181f") if enabled else Color("172222"), duration)
-	for light in _night_lights:
-		_light_tween.tween_property(light, "light_energy", 1.15 if enabled else 0.0, duration)
-	hud.set_night_state(enabled)
+	_lighting_preset = preset
+	_night = preset == "night"
+	_lighting.set_preset(preset, immediate)
+	hud.set_lighting_preset(preset)
 	if record_history:
 		_record_change("@environment", before, _get_environment_state())
+
+
+func set_edit_mode(enabled: bool) -> void:
+	_cancel_drag()
+	_cancel_curtain_edit()
+	if enabled and camera_rig.is_walkthrough():
+		_set_view("overview")
+	_editing = enabled
+	if not enabled:
+		select_object(null)
+	hud.set_edit_mode(enabled)
+	hud.set_status("Select furniture to move, rotate or change its colour." if enabled else "Drag to look around · Scroll to zoom · Space + drag to pan")
+
+
+func is_editing() -> bool:
+	return _editing
 
 
 func _set_office_door_open(value: bool) -> void:
@@ -188,12 +176,12 @@ func _set_office_door_open(value: bool) -> void:
 
 
 func _get_environment_state() -> Dictionary:
-	return {"curtain_opening": world.get_curtain_opening(), "night": _night, "office_door_open": world.is_office_door_open()}
+	return {"curtain_opening": world.get_curtain_opening(), "night": _night, "lighting_preset": _lighting_preset, "office_door_open": world.is_office_door_open()}
 
 
 func _apply_environment_state(state: Dictionary, immediate: bool = true) -> void:
 	world.set_curtain_opening(float(state.get("curtain_opening", 0.72)), immediate)
-	set_night(bool(state.get("night", false)), false, immediate)
+	set_lighting_preset(str(state.get("lighting_preset", "night" if state.get("night", false) else "day")), false, immediate)
 	world.set_office_door_open(bool(state.get("office_door_open", false)))
 	hud.set_curtain_opening(world.get_curtain_opening())
 	hud.set_office_door_state(world.is_office_door_open())
@@ -242,6 +230,8 @@ func _finish_curtain_edit() -> void:
 func _set_view(mode: String) -> void:
 	_cancel_drag()
 	_cancel_curtain_edit()
+	if mode == "walkthrough":
+		set_edit_mode(false)
 	if mode in ["front", "pool"]:
 		_set_room("all")
 	camera_rig.set_view(mode)
@@ -266,6 +256,7 @@ func _set_room(id: String) -> void:
 	select_object(null)
 	_room = id
 	world.set_room(id)
+	_lighting.set_room(id)
 	hud.set_room_state(id)
 	hud.set_curtains_available(id in ["all", "living"])
 	if id == "all":
@@ -283,12 +274,14 @@ func _set_room(id: String) -> void:
 func _set_roof(value: bool) -> void:
 	_roof = value or camera_rig.is_walkthrough()
 	world.set_roof_visible(_roof)
+	_lighting.request_reflection_refresh()
 	hud.set_roof_state(_roof)
 
 
 func _set_walls(value: String) -> void:
 	_walls = "full" if camera_rig.is_walkthrough() else value
 	world.set_walls_mode(_walls)
+	_lighting.request_reflection_refresh()
 	hud.set_walls_state(_walls)
 
 
@@ -301,14 +294,25 @@ func _input(event: InputEvent) -> void:
 				_cancel_curtain_edit()
 			elif _pointer_down:
 				_cancel_drag()
+			elif hud.dismiss_overlay():
+				pass
+			elif hud.has_modal_open():
+				# Let the native/color/menu popup consume its own cancellation.
+				return
 			else:
 				select_object(null)
 			get_viewport().set_input_as_handled()
 			return
-		if _text_has_focus():
+		if _text_has_focus() or hud.has_modal_open():
+			return
+		# The window helper owns this standard Mac shortcut.
+		if event.keycode == KEY_F and event.ctrl_pressed and event.meta_pressed:
 			return
 		if event.is_command_or_control_pressed() and event.keycode == KEY_S:
-			save_layout()
+			if event.shift_pressed:
+				hud.export_layout_dialog()
+			else:
+				save_layout()
 			get_viewport().set_input_as_handled()
 		elif event.is_command_or_control_pressed() and event.keycode == KEY_Z:
 			if event.shift_pressed:
@@ -316,7 +320,21 @@ func _input(event: InputEvent) -> void:
 			else:
 				undo()
 			get_viewport().set_input_as_handled()
-		elif event.keycode in [KEY_EQUAL, KEY_KP_ADD]:
+		elif event.is_command_or_control_pressed() and event.keycode == KEY_O:
+			hud.open_layout_dialog()
+			get_viewport().set_input_as_handled()
+		elif event.is_command_or_control_pressed() or event.alt_pressed:
+			return
+		elif event.keycode == KEY_TAB:
+			hud.toggle_chrome()
+			get_viewport().set_input_as_handled()
+		elif event.keycode == KEY_F1:
+			hud.toggle_help()
+			get_viewport().set_input_as_handled()
+		elif event.keycode == KEY_3:
+			set_edit_mode(not _editing)
+			get_viewport().set_input_as_handled()
+		elif event.keycode in [KEY_EQUAL, KEY_PLUS, KEY_KP_ADD]:
 			camera_rig.zoom_by_steps(1.0)
 			get_viewport().set_input_as_handled()
 		elif event.keycode in [KEY_MINUS, KEY_KP_SUBTRACT]:
@@ -334,7 +352,7 @@ func _input(event: InputEvent) -> void:
 		elif event.keycode == KEY_F:
 			focus_selection()
 			get_viewport().set_input_as_handled()
-		elif event.keycode == KEY_R and selected != null:
+		elif event.keycode == KEY_R and selected != null and _editing:
 			rotate_selected(90.0 if event.shift_pressed else 15.0)
 			get_viewport().set_input_as_handled()
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
@@ -342,9 +360,11 @@ func _input(event: InputEvent) -> void:
 			_finish_drag()
 			get_viewport().set_input_as_handled()
 			return
-		if not event.pressed or _pointer_over_ui() or Input.is_physical_key_pressed(KEY_SPACE):
+		if not event.pressed or not _editing or camera_rig.is_walkthrough() or _pointer_over_ui(event.position) or hud.has_modal_open() or Input.is_physical_key_pressed(KEY_SPACE):
 			return
 		var hit := _pick_object(event.position)
+		if hit == null:
+			select_object(null)
 		if hit != null:
 			select_object(hit)
 			_pointer_down = true
@@ -375,7 +395,9 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func _pointer_over_ui() -> bool:
+func _pointer_over_ui(position: Vector2 = Vector2.INF) -> bool:
+	if position.is_finite():
+		return hud.is_pointer_over_ui(position)
 	var control: Control = get_viewport().gui_get_hovered_control()
 	while control != null:
 		if control.mouse_filter == Control.MOUSE_FILTER_STOP:
@@ -386,7 +408,7 @@ func _pointer_over_ui() -> bool:
 
 func _text_has_focus() -> bool:
 	var control: Control = get_viewport().gui_get_focus_owner()
-	return control is LineEdit or control is TextEdit
+	return control is LineEdit or control is TextEdit or control is SpinBox or control is Slider
 
 
 func _pick_object(screen_position: Vector2) -> HomeObject:
@@ -507,6 +529,7 @@ func reset_selected() -> void:
 func _record_change(id: String, before: Dictionary, after: Dictionary) -> void:
 	if before == after:
 		return
+	_lighting.request_reflection_refresh()
 	_history.append({"id": id, "before": before.duplicate(true), "after": after.duplicate(true)})
 	if _history.size() > 80:
 		_history.pop_front()
@@ -585,7 +608,7 @@ func save_layout() -> void:
 	if result.get("ok", false):
 		_dirty = false
 		hud.set_dirty(false)
-		hud.set_status("Saved on this Mac. Export your layout to use it on another Mac.")
+		hud.set_status("Saved on this Mac.")
 	else:
 		hud.set_status(str(result.error), true)
 
@@ -650,4 +673,6 @@ func _notification(what: int) -> void:
 			save_layout()
 			if _dirty:
 				return
+		if _window_preferences != null:
+			_window_preferences.save_preferences()
 		get_tree().quit()

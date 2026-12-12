@@ -15,7 +15,21 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  updater-and-package-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check updater and package failure handling
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash -n assets/platform/check-updates.sh tools/macos/Install-Home.command tools/macos/check-updates.sh tools/export-home-macos.sh
+          # Updater test doubles are intentionally disabled on real macOS.
+          python3 tests/test_macos_updater.py
+          python3 -m unittest discover -s tests -p 'test_release_package.py'
   release:
+    needs: updater-and-package-tests
     runs-on: macos-15
     timeout-minutes: 45
     steps:
@@ -46,9 +60,13 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import os, re
-          version = f"0.4.{os.environ['RELEASE_NUMBER']}"
           project = Path('project.godot')
           source = project.read_text()
+          match = re.search(r'^config/version="(\d+)\.(\d+)\.\d+"$', source, re.M)
+          assert match, 'project.godot must declare major.minor.patch'
+          release_number = os.environ['RELEASE_NUMBER']
+          assert re.fullmatch(r'[1-9]\d*', release_number), release_number
+          version = f"{match[1]}.{match[2]}.{release_number}"
           source, count = re.subn(r'config/version="[^"]+"', f'config/version="{version}"', source, count=1)
           assert count == 1
           project.write_text(source)
@@ -61,18 +79,22 @@ jobs:
           with open(os.environ['GITHUB_ENV'], 'a') as fd:
               fd.write(f'HOME_RELEASE_VERSION={version}\n')
           PY
-      - name: Import resources and export signed universal Home app
+      - name: Validate Godot resources, interaction and persistence
         shell: bash
         run: |
           set -euo pipefail
-          "$GODOT_BIN" --headless --path . --editor --quit
-          mkdir -p builds
-          "$GODOT_BIN" --headless --path . --export-release macOS builds/Home-macOS.zip
-          unzip -q builds/Home-macOS.zip 'Home.app/*' -d "$RUNNER_TEMP/verify-app"
-          /usr/bin/codesign --verify --deep "$RUNNER_TEMP/verify-app/Home.app"
-          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$RUNNER_TEMP/verify-app/Home.app/Contents/Info.plist")" = 'work.lucascruz.home'
-          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$RUNNER_TEMP/verify-app/Home.app/Contents/Info.plist")" = "$HOME_RELEASE_VERSION"
-          shasum -a 256 builds/Home-macOS.zip > builds/Home-macOS.zip.sha256
+          bash tools/validate-godot.sh
+      - name: Validate updater property list with native macOS tools
+        shell: bash
+        run: bash assets/platform/check-updates.sh --validate-agent-plist
+      - name: Export and verify the signed universal Home package
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The full Godot gate has already succeeded in this exact checkout.
+          # The exporter still validates logs, ZIP contents, packaged startup,
+          # bundle identity/version, native code signature and architectures.
+          bash tools/export-home-macos.sh builds/Home-macOS.zip --validated
       - name: Publish GitHub release for updater
         env:
           GH_TOKEN: ${{ github.token }}
@@ -82,5 +104,5 @@ jobs:
           gh release create "v${HOME_RELEASE_VERSION}" \
             builds/Home-macOS.zip builds/Home-macOS.zip.sha256 \
             --target "$GITHUB_SHA" --title "Home v${HOME_RELEASE_VERSION}" \
-            --notes "Automatic macOS build from main. Universal Home.app, stable Dock identity, SHA-256 verified update." \
+            --notes "Home for Mac: fullscreen exploration, contextual furniture editing and refined living room materials and lighting. One universal Home.app with its existing Dock identity, installer and automatic updates. The package passes project tests, exported-runtime checks and native signature verification before publication." \
             --latest

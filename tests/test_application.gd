@@ -71,6 +71,7 @@ func _test_drag_input() -> void:
 	# the existing composition. It still uses real HomeObject and physics shapes.
 	_app._set_room("all")
 	_app._set_view("overview")
+	_app.set_edit_mode(true)
 	var fixture := HomeObjectScript.new()
 	_app.world.add_child(fixture)
 	var visual := Node3D.new()
@@ -136,6 +137,7 @@ func _test_drag_input() -> void:
 	_check(not _app.can_place(fixture, fixture.global_position + Vector3(1, 0, 0)), "Real architecture collision rejects placement inside an obstacle")
 	_app.select_object(null)
 	_app.world.get_objects().erase(fixture.object_id)
+	_app.set_edit_mode(false)
 	fixture.queue_free()
 	obstacle.queue_free()
 	_app._history.clear()

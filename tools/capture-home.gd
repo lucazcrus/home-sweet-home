@@ -1,0 +1,66 @@
+extends SceneTree
+## Captures the actual Godot application, not a reconstructed Blender scene.
+## Use a graphical display and -- --no-save --no-restore --preview-output=...
+
+var _app: Node3D
+
+
+func _initialize() -> void:
+	var arguments := OS.get_cmdline_user_args()
+	if not arguments.has("--no-save") or not arguments.has("--no-restore") or DisplayServer.get_name() == "headless":
+		printerr("Preview requires a graphical display and --no-save --no-restore.")
+		quit(2)
+		return
+	_run.call_deferred()
+
+
+func _argument(prefix: String, fallback: String) -> String:
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with(prefix + "="):
+			return argument.substr(prefix.length() + 1)
+	return fallback
+
+
+func _run() -> void:
+	_app = load("res://scenes/main.tscn").instantiate()
+	root.add_child(_app)
+	await process_frame
+	await physics_frame
+	if not _app._world_ready:
+		quit(1)
+		return
+	var mode := _argument("--preview-scene", "living")
+	var preset := _argument("--preview-preset", "day")
+	_app._set_room("all" if mode == "overview" else "living")
+	_app.set_lighting_preset(preset, false, true)
+	if mode != "overview":
+		_app._set_walls("full")
+		_app._set_roof(true)
+		_app.camera_rig.set_process(false)
+		_app.camera_rig.set_physics_process(false)
+		var camera: Camera3D = _app.camera_rig.get_camera()
+		camera.projection = Camera3D.PROJECTION_PERSPECTIVE
+		camera.fov = 63.0
+		camera.global_position = Vector3(6.92, 1.78, 15.45)
+		camera.look_at(Vector3(8.28, 1.08, 17.72))
+		if mode == "material":
+			camera.global_position = Vector3(7.75, 1.12, 16.65)
+			camera.look_at(Vector3(9.0, 0.70, 17.40))
+			camera.fov = 48.0
+		if mode == "edit":
+			_app.set_edit_mode(true)
+			_app.select_object(_app.world.get_objects()["living-sofa"])
+	if OS.get_cmdline_user_args().has("--preview-clean"):
+		_app.hud.toggle_chrome()
+	_app._lighting._refresh_reflection()
+	for frame in 18:
+		await process_frame
+		await RenderingServer.frame_post_draw
+	var output := _argument("--preview-output", "res://artifacts/home-preview.png")
+	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
+	var picture := root.get_texture().get_image()
+	var error := picture.save_png(output)
+	print(JSON.stringify({"renderer": RenderingServer.get_current_rendering_method(), "width": picture.get_width(), "height": picture.get_height(), "scene": mode, "lighting": preset, "path": output, "saved": error == OK, "draw_calls": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), "primitives": Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)}))
+	_app.queue_free()
+	await process_frame
+	quit(0 if error == OK else 1)

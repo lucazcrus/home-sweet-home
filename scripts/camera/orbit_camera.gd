@@ -1,7 +1,8 @@
 class_name HomeCameraRig
 extends Node3D
 ## Shared desktop navigation. All world coordinates are in metres, with Y up.
-## The HUD gets first refusal through _unhandled_input; furniture drag locks us.
+## Pointer gestures are accepted only after the HUD. Keyboard navigation tracks
+## accepted events instead of polling global key state after dialogs/focus changes.
 
 signal mode_changed(mode: String)
 signal walkthrough_unavailable(message: String)
@@ -44,6 +45,12 @@ var _drag_button := 0
 var _view_mode := "overview"
 var _room: Dictionary = {}
 var _last_bounds := AABB(Vector3(-0.15, 0, -0.15), Vector3(10.3, 4.6, 25.5))
+var _held_keys: Dictionary = {}
+var _window_focused := true
+var _modal_guard := Callable()
+var _pointer_guard := Callable()
+
+const NAVIGATION_KEYS := [KEY_W, KEY_A, KEY_S, KEY_D, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_Q, KEY_E, KEY_SHIFT, KEY_SPACE]
 
 
 func _ready() -> void:
@@ -95,9 +102,22 @@ func get_view_mode() -> String:
 	return _view_mode
 
 
+func set_modal_guard(guard: Callable) -> void:
+	# A dialog blocks the scene, but merely hovering a toolbar must not prevent
+	# walking. The application supplies the HUD's current popup/dialog state.
+	_modal_guard = guard
+
+
+func set_pointer_guard(guard: Callable) -> void:
+	# Some display servers propagate wheel/gesture events even through a STOP
+	# Control. The HUD can provide explicit visible-panel hit testing as well.
+	_pointer_guard = guard
+
+
 func set_interaction_locked(value: bool) -> void:
 	_locked = value
 	if value:
+		_held_keys.clear()
 		_clear_drag()
 		_goal_focus = _focus
 		_goal_yaw = _yaw
@@ -144,6 +164,8 @@ func focus_point(point: Vector3, distance: float = 5.0) -> void:
 
 func set_view(mode: String) -> void:
 	_ensure_nodes()
+	_held_keys.clear()
+	_clear_drag()
 	var next := mode.to_lower()
 	match next:
 		"3d", "overview": next = "overview"
@@ -168,6 +190,8 @@ func set_view(mode: String) -> void:
 
 
 func set_room_view(room: Dictionary) -> void:
+	_held_keys.clear()
+	_clear_drag()
 	_room = room.duplicate(true)
 	if _walkthrough:
 		if not _enter_walk_room():
@@ -186,6 +210,7 @@ func set_walkthrough(enabled: bool) -> void:
 	if _walkthrough == enabled:
 		return
 	_walkthrough = enabled
+	_held_keys.clear()
 	_clear_drag()
 	_walker.velocity = Vector3.ZERO
 	_walker_shape.set_deferred("disabled", not enabled)
@@ -355,16 +380,27 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not _walkthrough or not is_instance_valid(_walker):
+	var available := not _locked and _window_focused and not _keyboard_has_focus() and not _modal_is_open()
+	if not available:
+		_held_keys.clear()
+		_clear_drag()
+	var x := float(_held(KEY_D) or _held(KEY_RIGHT)) - float(_held(KEY_A) or _held(KEY_LEFT))
+	var z := float(_held(KEY_S) or _held(KEY_DOWN)) - float(_held(KEY_W) or _held(KEY_UP))
+	var movement := Vector3(x, 0, z).normalized() if available else Vector3.ZERO
+	var fast := 1.7 if _held(KEY_SHIFT) else 1.0
+	if not _walkthrough:
+		# The previous web app allowed WASD/arrows while exploring from above.
+		# Keep that useful behavior; walking is the collision-aware eye-level mode.
+		var speed := clampf(_goal_distance * 0.55, 2.0, 20.0) * fast
+		_goal_focus += Basis(Vector3.UP, _yaw) * movement * speed * minf(delta, 0.1)
+		if available and _view_mode != "floor_plan":
+			_goal_yaw += (float(_held(KEY_Q)) - float(_held(KEY_E))) * 0.95 * minf(delta, 0.1)
 		return
-	var direction := Vector3.ZERO
-	if not _locked and not _text_has_focus() and get_window().has_focus():
-		var x := float(_key(KEY_D) or _key(KEY_RIGHT)) - float(_key(KEY_A) or _key(KEY_LEFT))
-		var z := float(_key(KEY_S) or _key(KEY_DOWN)) - float(_key(KEY_W) or _key(KEY_UP))
-		direction = Basis(Vector3.UP, _walk_yaw) * Vector3(x, 0, z).normalized()
-	var speed := walking_speed * (1.7 if _key(KEY_SHIFT) else 1.0)
-	_walker.velocity.x = direction.x * speed
-	_walker.velocity.z = direction.z * speed
+	if not is_instance_valid(_walker):
+		return
+	var direction := Basis(Vector3.UP, _walk_yaw) * movement
+	_walker.velocity.x = direction.x * walking_speed * fast
+	_walker.velocity.z = direction.z * walking_speed * fast
 	if not _walker.is_on_floor():
 		_walker.velocity.y -= 18.0 * delta
 	else:
@@ -376,46 +412,112 @@ func _physics_process(delta: float) -> void:
 			_walkthrough_fallback()
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if _locked or _text_has_focus():
+func _input(event: InputEvent) -> void:
+	# Release events must be seen even when a popup or Control consumes them.
+	# Otherwise releasing the mouse above an inspector can leave an orbit stuck.
+	if event is InputEventMouseButton and not event.pressed and int(event.button_index) == _drag_button:
+		_clear_drag()
+	if not event is InputEventKey:
 		return
-	if event is InputEventMouseButton:
-		if event.button_index == MOUSE_BUTTON_WHEEL_UP or event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			if event.pressed and not _walkthrough:
-				_zoom(0.88 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 0.88)
-				get_viewport().set_input_as_handled()
+	var code: Key = event.physical_keycode if event.physical_keycode in NAVIGATION_KEYS else event.keycode
+	if code not in NAVIGATION_KEYS:
+		return
+	if not event.pressed:
+		_held_keys.erase(code)
+		return
+	if event.echo:
+		return
+	if _locked or not _window_focused or _keyboard_has_focus() or _modal_is_open():
+		_held_keys.erase(code)
+		return
+	# Command shortcuts and modified arrow actions belong to the application/UI.
+	if event.ctrl_pressed or event.meta_pressed or event.alt_pressed:
+		_held_keys.erase(code)
+		return
+	_held_keys[code] = true
+	if code not in [KEY_SHIFT, KEY_SPACE]:
+		get_viewport().set_input_as_handled()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _locked or not _window_focused or _modal_is_open():
+		return
+	if _pointer_guard.is_valid() and (event is InputEventMouse or event is InputEventGesture):
+		if bool(_pointer_guard.call(event.position)):
 			return
-		if event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]:
-			if not event.pressed and int(event.button_index) == _drag_button:
-				_clear_drag()
-			elif event.pressed:
-				_drag_button = int(event.button_index)
-				_drag_mode = "pan" if event.button_index == MOUSE_BUTTON_MIDDLE or (_key(KEY_SPACE) and not _walkthrough) else "orbit"
+	if event is InputEventMouseButton:
+		if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT]:
+			if not event.pressed:
+				return
+			_release_scene_focus()
+			var amount := clampf(event.factor, 0.01, 8.0)
+			if event.button_index in [MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT]:
+				var horizontal := -1.0 if event.button_index == MOUSE_BUTTON_WHEEL_LEFT else 1.0
+				if _walkthrough:
+					_look(Vector2(horizontal * amount * 18.0, 0))
+				else:
+					_pan(Vector2(horizontal * amount * 24.0, 0))
+			elif event.shift_pressed or _held(KEY_SPACE):
+				var vertical := -1.0 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0
+				if _walkthrough:
+					_look(Vector2(0, vertical * amount * 18.0))
+				else:
+					_pan(Vector2(0, vertical * amount * 24.0))
+			else:
+				zoom_by_steps(amount if event.button_index == MOUSE_BUTTON_WHEEL_UP else -amount)
+			get_viewport().set_input_as_handled()
+			return
+		if event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE] and event.pressed:
+			_release_scene_focus()
+			_drag_button = int(event.button_index)
+			_drag_mode = "pan" if event.button_index == MOUSE_BUTTON_MIDDLE or _held(KEY_SPACE) or event.shift_pressed else "orbit"
 			get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion and not _drag_mode.is_empty():
-		# A release over an overlay might not reach _unhandled_input.
-		if not Input.is_mouse_button_pressed(_drag_button):
+		# Use the event mask as well as Input: imported/remote event sources can
+		# deliver motion and release in the same frame, unlike a physical mouse.
+		var drag_mask := 1 << (_drag_button - 1)
+		if (int(event.button_mask) & drag_mask) == 0:
 			_clear_drag()
 			return
 		if _walkthrough:
 			_look(event.relative)
-		elif _drag_mode == "pan" or _key(KEY_SPACE):
-			_pan(event.relative)
-		elif _view_mode == "floor_plan":
+		elif _drag_mode == "pan" or _held(KEY_SPACE) or _view_mode == "floor_plan":
 			_pan(event.relative)
 		else:
-			_goal_yaw -= event.relative.x * orbit_sensitivity
-			_goal_pitch = clampf(_goal_pitch + event.relative.y * orbit_sensitivity, -0.15, 1.56)
+			_orbit(event.relative)
 		get_viewport().set_input_as_handled()
-	elif event is InputEventMagnifyGesture and not _walkthrough:
-		_zoom(1.0 / maxf(event.factor, 0.1))
+	elif event is InputEventMagnifyGesture:
+		_release_scene_focus()
+		if is_finite(event.factor) and event.factor > 0.0:
+			if _walkthrough:
+				_camera.fov = clampf(_camera.fov / event.factor, 40.0, 80.0)
+			else:
+				_zoom(1.0 / event.factor)
 		get_viewport().set_input_as_handled()
 	elif event is InputEventPanGesture:
-		if _walkthrough:
-			_look(event.delta * 14.0)
+		_release_scene_focus()
+		if not event.delta.is_finite():
+			return
+		if event.shift_pressed or _held(KEY_SPACE):
+			if _walkthrough:
+				_look(event.delta * 12.0)
+			else:
+				_pan(event.delta * 12.0)
+		elif event.alt_pressed:
+			if _walkthrough:
+				_look(event.delta * 12.0)
+			else:
+				_orbit(event.delta * 12.0)
 		else:
-			_pan(event.delta * 14.0)
+			# macOS high-resolution scrolling arrives as PanGesture, not always
+			# wheel buttons. Match scroll-to-zoom on both input paths.
+			zoom_by_steps(-clampf(event.delta.y, -12.0, 12.0) * 0.3)
 		get_viewport().set_input_as_handled()
+
+
+func _orbit(pixels: Vector2) -> void:
+	_goal_yaw -= pixels.x * orbit_sensitivity
+	_goal_pitch = clampf(_goal_pitch + pixels.y * orbit_sensitivity, 0.04, 1.56)
 
 
 func _pan(pixels: Vector2) -> void:
@@ -432,25 +534,45 @@ func _look(pixels: Vector2) -> void:
 
 
 func zoom_by_steps(steps: float) -> void:
-	# Explicit HUD/keyboard zoom provides a reliable macOS fallback when a
-	# trackpad emits pan rather than magnify gestures. Walk mode uses FOV.
+	if not is_finite(steps) or _locked or _modal_is_open():
+		return
+	_ensure_nodes()
 	if _walkthrough:
 		_camera.fov = clampf(_camera.fov - steps * 4.0, 40.0, 80.0)
 	else:
-		_zoom(pow(0.82, steps))
+		_zoom(pow(0.82, clampf(steps, -20.0, 20.0)))
 
 
 func _zoom(factor: float) -> void:
-	_goal_distance = clampf(_goal_distance * factor, MIN_DISTANCE, MAX_DISTANCE)
+	if is_finite(factor) and factor > 0.0:
+		_goal_distance = clampf(_goal_distance * factor, MIN_DISTANCE, MAX_DISTANCE)
 
 
-func _text_has_focus() -> bool:
+func _keyboard_has_focus() -> bool:
 	var focused := get_viewport().gui_get_focus_owner()
-	return focused is LineEdit or focused is TextEdit or focused is SpinBox
+	# Sliders and spin boxes need their arrow keys. Clicking the 3D view returns
+	# that focus explicitly, so a previously edited field cannot disable zoom.
+	return focused is LineEdit or focused is TextEdit or focused is SpinBox or focused is Range or focused is OptionButton
+
+
+func _release_scene_focus() -> void:
+	var focused := get_viewport().gui_get_focus_owner()
+	if focused != null:
+		focused.release_focus()
+
+
+func _modal_is_open() -> bool:
+	return _modal_guard.is_valid() and bool(_modal_guard.call())
+
+
+func _held(code: Key) -> bool:
+	return _held_keys.has(code)
 
 
 func _key(code: Key) -> bool:
-	return Input.is_physical_key_pressed(code)
+	# Kept for existing callers; logical keys are accepted on keyboard layouts
+	# and synthetic events that do not provide a physical_keycode.
+	return _held(code) or Input.is_physical_key_pressed(code) or Input.is_key_pressed(code)
 
 
 func _clear_drag() -> void:
@@ -458,9 +580,27 @@ func _clear_drag() -> void:
 	_drag_button = 0
 
 
+func reset_navigation_input() -> void:
+	_held_keys.clear()
+	_clear_drag()
+	_goal_focus = _focus
+	_goal_yaw = _yaw
+	_goal_pitch = _pitch
+	_goal_distance = _distance
+	_walk_goal_yaw = _walk_yaw
+	_walk_goal_pitch = _walk_pitch
+	if is_instance_valid(_walker):
+		_walker.velocity.x = 0.0
+		_walker.velocity.z = 0.0
+
+
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
-		_clear_drag()
+	if what in [NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_APPLICATION_FOCUS_OUT]:
+		_window_focused = false
+		_locked = false
+		reset_navigation_input()
+	elif what in [NOTIFICATION_WM_WINDOW_FOCUS_IN, NOTIFICATION_APPLICATION_FOCUS_IN]:
+		_window_focused = true
 
 
 func _vector(value: Variant, fallback: Vector3) -> Vector3:

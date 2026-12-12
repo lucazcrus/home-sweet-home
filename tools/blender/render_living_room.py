@@ -75,7 +75,7 @@ def base_material(name, hex_value):
     return material
 
 
-def imported_asset(path, name, position=(0, 0, 0), rotation=0, detailed=False):
+def imported_asset(path, name, position=(0, 0, 0), rotation=0, detailed=False, preserve_authored=False):
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=str(PROJECT / path.removeprefix("res://")))
     created = set(bpy.data.objects) - before
@@ -84,7 +84,7 @@ def imported_asset(path, name, position=(0, 0, 0), rotation=0, detailed=False):
     for obj in created:
         if obj.parent not in created:
             obj.parent = root
-        if detailed and obj.type == "MESH":
+        if detailed and not preserve_authored and obj.type == "MESH":
             for material in obj.data.materials:
                 key = material.name.lower().split(".")[0]
                 family = "rug" if name == "living-rug" else (
@@ -314,7 +314,8 @@ def main():
         path = asset.get("asset", data["furniture_assets"][entry["id"]])
         imported_asset(path, entry["id"],
                        (entry["x"], -entry["y"], entry["z"] - entry["sz"] / 2 + 0.055),
-                       -math.radians(entry.get("rotation", 0)), bool(asset))
+                       -math.radians(entry.get("rotation", 0)), bool(asset),
+                       asset.get("material_profile") == "living_reviewed")
 
     if arguments.upgraded:
         add_curtains()

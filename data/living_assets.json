@@ -261,31 +261,42 @@
           ]
         }
       ],
-      "triangles": 22148,
+      "triangles": 111224,
       "local_bounds": {
         "min": [
-          -1.3,
-          0.0,
-          -0.58
+          -1.29818,
+          0.00293,
+          -0.552282
         ],
         "max": [
-          1.3,
-          0.87,
-          0.535
+          1.299154,
+          0.856934,
+          0.533584
         ]
       },
       "materials": [
+        "base_metal",
+        "upholstery_welt",
+        "upholstery",
         "fabric",
         "sage",
-        "upholstery",
-        "wood"
+        "throw_fringe",
+        "upholstery_stitch",
+        "throw"
       ],
       "nominal_size": [
         2.6,
         0.88,
         1.18
       ],
-      "bytes": 592524
+      "bytes": 5424280,
+      "tint_materials": [
+        "upholstery"
+      ],
+      "material_profile": "living_reviewed",
+      "source_asset": "sofa",
+      "texture_count": 9,
+      "surface_count": 8
     },
     "living-chair": {
       "asset": "res://assets/living/living-chair.glb",
@@ -507,29 +518,41 @@
           ]
         }
       ],
-      "triangles": 5816,
+      "triangles": 40756,
       "local_bounds": {
         "min": [
-          -0.359944,
+          -0.345947,
           0.0,
-          -0.33
+          -0.332764
         ],
         "max": [
-          0.359944,
-          0.78,
-          0.365
+          0.34668,
+          0.763672,
+          0.351562
         ]
       },
       "materials": [
+        "base_metal",
+        "leather_welt",
+        "leather_stitch",
         "terracotta",
-        "wood"
+        "terracotta_soft",
+        "rubber"
       ],
       "nominal_size": [
         0.72,
         0.78,
         0.73
       ],
-      "bytes": 163144
+      "bytes": 2440016,
+      "tint_materials": [
+        "terracotta",
+        "terracotta_soft"
+      ],
+      "material_profile": "living_reviewed",
+      "source_asset": "armchair",
+      "texture_count": 5,
+      "surface_count": 6
     },
     "living-coffee": {
       "asset": "res://assets/living/living-coffee.glb",
@@ -625,23 +648,26 @@
           ]
         }
       ],
-      "triangles": 2744,
+      "triangles": 10688,
       "local_bounds": {
         "min": [
-          -0.55,
-          0.0,
-          -0.325
+          -0.549805,
+          0.00017,
+          -0.324951
         ],
         "max": [
-          0.55,
-          0.448,
-          0.325
+          0.549805,
+          0.447192,
+          0.324951
         ]
       },
       "materials": [
         "book_cover",
-        "ceramic",
+        "book_linen",
+        "oak_vertical",
         "oak",
+        "ceramic",
+        "ceramic_glazed",
         "paper"
       ],
       "nominal_size": [
@@ -649,7 +675,15 @@
         0.36,
         0.65
       ],
-      "bytes": 97832
+      "bytes": 1281664,
+      "tint_materials": [
+        "oak",
+        "oak_vertical"
+      ],
+      "material_profile": "living_reviewed",
+      "source_asset": "coffee-table",
+      "texture_count": 6,
+      "surface_count": 7
     },
     "living-side-table": {
       "asset": "res://assets/living/living-side-table.glb",
@@ -691,20 +725,21 @@
           ]
         }
       ],
-      "triangles": 2336,
+      "triangles": 4048,
       "local_bounds": {
         "min": [
-          -0.18,
+          -0.179932,
           0.0,
-          -0.18
+          -0.179932
         ],
         "max": [
-          0.18,
-          0.48,
-          0.18
+          0.180176,
+          0.47998,
+          0.180176
         ]
       },
       "materials": [
+        "oak_vertical",
         "oak"
       ],
       "nominal_size": [
@@ -712,7 +747,15 @@
         0.48,
         0.36
       ],
-      "bytes": 81812
+      "bytes": 879896,
+      "tint_materials": [
+        "oak",
+        "oak_vertical"
+      ],
+      "material_profile": "living_reviewed",
+      "source_asset": "side-table",
+      "texture_count": 6,
+      "surface_count": 2
     },
     "living-rug": {
       "asset": "res://assets/living/living-rug.glb",
@@ -736,29 +779,37 @@
           ]
         }
       ],
-      "triangles": 5116,
+      "triangles": 29692,
       "local_bounds": {
         "min": [
           -1.375,
           0.0,
-          -1.897176
+          -1.900391
         ],
         "max": [
           1.375,
-          0.0265,
-          1.897176
+          0.022461,
+          1.900391
         ]
       },
       "materials": [
-        "linen",
-        "rug_binding"
+        "rug_binding",
+        "rug_fiber",
+        "linen"
       ],
       "nominal_size": [
         2.75,
         0.025,
         3.8
       ],
-      "bytes": 249988
+      "bytes": 4940856,
+      "tint_materials": [
+        "linen"
+      ],
+      "material_profile": "living_reviewed",
+      "source_asset": "rug",
+      "texture_count": 2,
+      "surface_count": 3
     },
     "living-lamp": {
       "asset": "res://assets/living/living-lamp.glb",
@@ -818,30 +869,37 @@
           ]
         }
       ],
-      "triangles": 3424,
+      "triangles": 8676,
       "local_bounds": {
         "min": [
-          -0.14,
+          -0.139404,
           0.0,
-          -0.14
+          -0.139404
         ],
         "max": [
-          0.14,
-          0.33,
-          0.14
+          0.139648,
+          0.330078,
+          0.139404
         ]
       },
       "materials": [
-        "brass",
-        "lamp_diffuser",
-        "lampshade"
+        "lamp_felt",
+        "lampshade",
+        "brass"
       ],
       "nominal_size": [
         0.28,
         0.33,
         0.28
       ],
-      "bytes": 102776
+      "bytes": 238904,
+      "tint_materials": [
+        "lampshade"
+      ],
+      "material_profile": "living_reviewed",
+      "source_asset": "lamp",
+      "texture_count": 0,
+      "surface_count": 3
     },
     "living-chair-b": {
       "asset": "res://assets/living/living-chair.glb",
@@ -1063,38 +1121,59 @@
           ]
         }
       ],
-      "triangles": 5816,
+      "triangles": 40756,
       "local_bounds": {
         "min": [
-          -0.359944,
+          -0.345947,
           0.0,
-          -0.33
+          -0.332764
         ],
         "max": [
-          0.359944,
-          0.78,
-          0.365
+          0.34668,
+          0.763672,
+          0.351562
         ]
       },
       "materials": [
+        "base_metal",
+        "leather_welt",
+        "leather_stitch",
         "terracotta",
-        "wood"
+        "terracotta_soft",
+        "rubber"
       ],
       "nominal_size": [
         0.72,
         0.78,
         0.73
       ],
-      "bytes": 163144,
+      "bytes": 2440016,
+      "tint_materials": [
+        "terracotta",
+        "terracotta_soft"
+      ],
+      "material_profile": "living_reviewed",
+      "source_asset": "armchair",
+      "texture_count": 5,
+      "surface_count": 6,
       "shared_with": "living-chair"
     }
   },
-  "unique_asset_triangles": 41584,
-  "instanced_triangles": 47400,
+  "unique_asset_triangles": 205084,
+  "instanced_triangles": 245840,
   "notes": [
-    "Source object IDs, nominal dimensions, placement and floor pivots are preserved.",
-    "Visible upholstery seams, rounded cushions, oak profiles and rug fringe are actual geometry.",
-    "Fine fabric and wood detail is supplied by Godot materials, not individual strand geometry.",
-    "The coffee table includes the book and cup already present in its reference design."
-  ]
+    "Geometry, UVs, normals and baked PBR finishes come from the user's reviewed Blender living-room export.",
+    "Required meshopt transport compression is decoded offline; runtime assets are ordinary glTF 2.0.",
+    "The six templates replace the previous six files in place; both chairs reuse one asset.",
+    "Stable object IDs, saved layout coordinates, floor pivots and existing compound collision parts are preserved.",
+    "The sofa depth is fitted once to the existing console clearance; coffee-table feet receive a 3.1 mm floor correction.",
+    "Tintable base-color textures retain their variation with broad color moved into the material factor.",
+    "Linen, wool cushions and the throw retain fine weave and average dye color with subdued low-frequency mottling.",
+    "Godot imports generate distance LODs; close-up geometry remains the authored review, with no new hair simulation."
+  ],
+  "source": {
+    "asset": "assets/imported/living/furniture.glb",
+    "commit": "7f52da2f8058088a1c78a056a194e92634ce25ea",
+    "sha256": "180b1e4032fd5f9f4d49f2b8ea9a9db32a03db8cdc2cc96228f3884c3807b0d5"
+  }
 }

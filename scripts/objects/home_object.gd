@@ -111,9 +111,12 @@ func _prepare_materials(root: Node) -> void:
 					var material: StandardMaterial3D = existing.duplicate()
 					if source_data.get("material_profile", "") == "living":
 						LivingMaterials.apply(material, "rug" if object_id == "living-rug" else "")
+					elif source_data.get("material_profile", "") == "living_reviewed":
+						LivingMaterials.apply(material, "", false, true)
 					node.set_surface_override_material(surface, material)
 					all_materials.append(material)
-					if material.resource_name.to_lower() == material_key.to_lower():
+					var tint_keys: Array = source_data.get("tint_materials", [material_key.to_lower()])
+					if material.resource_name.to_lower() in tint_keys:
 						_tint_materials.append(material)
 		for child in node.get_children():
 			stack.append(child)
@@ -127,9 +130,10 @@ func _prepare_materials(root: Node) -> void:
 func _build_selection() -> void:
 	_selection = MeshInstance3D.new()
 	_selection.name = "SelectionOutline"
+	_selection.layers = 1 << 19
 	_selection_material = StandardMaterial3D.new()
 	_selection_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_selection_material.albedo_color = Color("dfc9a4")
+	_selection_material.albedo_color = Color("337ceb")
 	_selection_material.no_depth_test = true
 	_selection_material.render_priority = 1
 	var lines := ImmediateMesh.new()
@@ -156,7 +160,7 @@ func set_selected(selected: bool) -> void:
 
 func set_placement_valid(valid: bool) -> void:
 	if _selection_material != null:
-		_selection_material.albedo_color = Color("dfc9a4") if valid else Color("ed948b")
+		_selection_material.albedo_color = Color("337ceb") if valid else Color("da5b51")
 
 
 func set_tint(color: Color) -> void:
