@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "advanced_source_commit": "7f52da2f8058088a1c78a056a194e92634ce25ea",
+  "godot_source_commit": "3d79e0a7c6b198a3c4054b61a9e0017d2f314311",
+  "assets": [
+    {
+      "source": "public/garage/tiggo-front.glb",
+      "godot": "res://assets/imported/garage/tiggo-front.glb",
+      "size_bytes": 661292,
+      "sha256": "f026eee494a35208e12cf8a1d47c1b4f72babfac419d1b6c90503539d18b14c8"
+    },
+    {
+      "source": "public/garage/tiggo.glb",
+      "godot": "res://assets/imported/garage/tiggo.glb",
+      "size_bytes": 2458256,
+      "sha256": "16d693b88e70719d694c7bf1df5dd1d8b5b09dd44c041bb3d175d61f985960d3"
+    },
+    {
+      "source": "public/garage/volvo-front.glb",
+      "godot": "res://assets/imported/garage/volvo-front.glb",
+      "size_bytes": 455484,
+      "sha256": "7b7cb0a27a95b6d54ffd257039edc2eeebdcc9fa786c65631950015541ca149d"
+    },
+    {
+      "source": "public/garage/volvo.glb",
+      "godot": "res://assets/imported/garage/volvo.glb",
+      "size_bytes": 2089516,
+      "sha256": "39b63a1f29bd96513b72fd6e7bbafb853c878b04d3e0d959899aee0f707c3d4d"
+    },
+    {
+      "source": "public/guest-bedroom/furnishings.glb",
+      "godot": "res://assets/imported/guest-bedroom/furnishings.glb",
+      "size_bytes": 2862400,
+      "sha256": "bfc733a890bf65c5b97c7ab7b2e8344514accf96d647918fafb02c67e90f0f9d"
+    },
+    {
+      "source": "public/kitchen/fittings.glb",
+      "godot": "res://assets/imported/kitchen/fittings.glb",
+      "size_bytes": 3529020,
+      "sha256": "4958d1d3bf57976894cfc6932e268f9b1422ac60bd3e6a15c643e8f5ef4d94fe"
+    },
+    {
+      "source": "public/living/furniture.glb",
+      "godot": "res://assets/imported/living/furniture.glb",
+      "size_bytes": 13937916,
+      "sha256": "180b1e4032fd5f9f4d49f2b8ea9a9db32a03db8cdc2cc96228f3884c3807b0d5"
+    },
+    {
+      "source": "public/media/audio/kitchen.wav",
+      "godot": "res://assets/imported/media/audio/kitchen.wav",
+      "size_bytes": 99824,
+      "sha256": "72ea676ef95d3e772c10efc28afa4e40383c81b09f9a0d4c672628770b21f2d3"
+    },
+    {
+      "source": "public/media/audio/living.wav",
+      "godot": "res://assets/imported/media/audio/living.wav",
+      "size_bytes": 95366,
+      "sha256": "b2b2c2cca34188799433ce5588d2ed3923bdf78e2104aa8bb86b0f3622fea6fb"
+    },
+    {
+      "source": "public/media/audio/office.wav",
+      "godot": "res://assets/imported/media/audio/office.wav",
+      "size_bytes": 107048,
+      "sha256": "60d177ad063eecf2203df6e8f7fcc39e028dc6a5575f4103208703eaa22da84a"
+    },
+    {
+      "source": "public/media/audio/tv.wav",
+      "godot": "res://assets/imported/media/audio/tv.wav",
+      "size_bytes": 829484,
+      "sha256": "6487aff90d85c052b22b340f142cfabda2339a5863d46c5d1b688c19c846b58c"
+    },
+    {
+      "source": "public/media/devices.glb",
+      "godot": "res://assets/imported/media/devices.glb",
+      "size_bytes": 491620,
+      "sha256": "3a3757e71cce828f7e91f116ef6c4979021a8971b750049d78975e4164122ab6"
+    },
+    {
+      "source": "public/office/office.glb",
+      "godot": "res://assets/imported/office/office.glb",
+      "size_bytes": 8230020,
+      "sha256": "dcbb79c2b5f158dbb61162012abddf22b4f8c688d5efb142729711f9796be543"
+    },
+    {
+      "source": "public/pilot/living-coffee.glb",
+      "godot": "res://assets/imported/pilot/living-coffee.glb",
+      "size_bytes": 498512,
+      "sha256": "c5ffe24d6065062795d4167e37a43013aba7f54f81ecaecd492c83846dcf52b8"
+    },
+    {
+      "source": "public/primary-bedroom/furnishings.glb",
+      "godot": "res://assets/imported/primary-bedroom/furnishings.glb",
+      "size_bytes": 10501948,
+      "sha256": "4238a2e2e104c201b56e8a2cbf069b40463ae1b3ed9b42c3a5e50da7c435c6b3"
+    },
+    {
+      "source": "public/winter-garden/garden.glb",
+      "godot": "res://assets/imported/winter-garden/garden.glb",
+      "size_bytes": 7814084,
+      "sha256": "d470451c6b5e47f232871c45b4f81d875496149b8d0305bcb638a4a44bbd23b6"
+    }
+  ]
+}
