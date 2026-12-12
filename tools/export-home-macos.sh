@@ -68,7 +68,8 @@ grep -Fq 'Home exported runtime verified.' "$staging/packed-runtime.log" || {
 if [[ "$(uname -s)" == Darwin ]]; then
   unzip -q "$staging/Home-macOS.zip" 'Home.app/*' -d "$staging/native-verification"
   /usr/bin/codesign --verify --deep --strict "$staging/native-verification/Home.app"
-  /usr/bin/lipo -verify_arch arm64 x86_64 "$staging/native-verification/Home.app/Contents/MacOS/Home"
+  # Apple's -verify_arch consumes every following token as an architecture.
+  /usr/bin/lipo "$staging/native-verification/Home.app/Contents/MacOS/Home" -verify_arch arm64 x86_64
 else
   printf '%s\n' 'Native macOS signature verification will run in the macOS release workflow.'
 fi

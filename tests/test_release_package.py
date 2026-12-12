@@ -167,6 +167,50 @@ else:
         self.assertEqual(checksum, [hashlib.sha256(output.read_bytes()).hexdigest(), "Home-macOS.zip"])
         self.assertEqual(sorted(path.name for path in output.parent.iterdir()), ["Home-macOS.zip", "Home-macOS.zip.sha256"])
 
+    @unittest.skipIf(os.uname().sysname == "Darwin", "Native verification uses the real signed app in the macOS release job")
+    def test_native_verification_argument_order_and_failure_preserve_release(self) -> None:
+        # Exercise the exporter's Darwin branch with fixture-only shell tools.
+        # This checks command routing and failure preservation; the macOS CI
+        # still runs real codesign/lipo against the exported universal app.
+        # Apple's -verify_arch treats every following token as an architecture,
+        # so placing the executable last caused release run 48991619894 to fail.
+        environment = self.prepare_exporter()
+        output = self.directory / "published/Home-macOS.zip"
+        output.parent.mkdir()
+        arguments = self.directory / "native-lipo-arguments"
+        harness = r'''
+function uname() { printf '%s\n' Darwin; }
+function /usr/bin/codesign() {
+  [[ "$#" -eq 4 && "$1" == --verify && "$2" == --deep && "$3" == --strict && -d "$4" ]] || return 91
+  [[ "$NATIVE_SCENARIO" != signature-error ]]
+}
+function /usr/bin/lipo() {
+  [[ "$#" -eq 4 && -f "$1" && "$2" == -verify_arch && "$3" == arm64 && "$4" == x86_64 ]] || return 92
+  printf '%s\n' "$@" > "$NATIVE_ARGUMENTS"
+  [[ "$NATIVE_SCENARIO" != architecture-error ]]
+}
+source "$1" "$2" --validated
+'''
+        for scenario in ("success", "signature-error", "architecture-error"):
+            with self.subTest(scenario=scenario):
+                output.write_bytes(b"previous verified release")
+                output.with_suffix(".zip.sha256").write_bytes(b"previous checksum")
+                arguments.unlink(missing_ok=True)
+                result = subprocess.run(
+                    ["bash", "-c", harness, "native-export-fixture", str(self.repository / "tools/export-home-macos.sh"), str(output)],
+                    env={**environment, "NATIVE_SCENARIO": scenario, "NATIVE_ARGUMENTS": str(arguments)},
+                    capture_output=True, text=True, timeout=20,
+                )
+                if scenario == "success":
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    PACKAGE.verify_package(output, self.repository)
+                    self.assertEqual(arguments.read_text().splitlines()[1:], ["-verify_arch", "arm64", "x86_64"])
+                else:
+                    self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                    self.assertEqual(output.read_bytes(), b"previous verified release")
+                    self.assertEqual(output.with_suffix(".zip.sha256").read_bytes(), b"previous checksum")
+                    self.assertEqual(arguments.exists(), scenario == "architecture-error")
+
 
 if __name__ == "__main__":
     unittest.main()
