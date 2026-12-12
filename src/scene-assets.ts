@@ -1,32 +1,23 @@
 import * as THREE from 'three';
 import { createReferenceFurniture } from './reference-furniture';
+import { createCushionGeometry } from './object-geometry';
+import { createSurfaceLibrary } from './surface-materials';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 export type SceneObject = {name:string;x:number;y:number;z:number;sx:number;sy:number;sz:number;material:string;group:string;id?:string;furniture?:boolean;rotation?:number;keepFullHeight?:boolean};
 export const colors:Record<string,string>={ceilingPlaster:'#f3eee3',deckWood:'#8d5d40',oak:'#b58b5f',sage:'#747f6f',upholstery:'#e5dccb',terracotta:'#b26a46',cane:'#c2a47c',roundRug:'#e4d9c8',lampshade:'#efe1c5',brass:'#b59c6b',screen:'#24343c',candle:'#f3bf6c',facadeStone:'#e1d4b9',grass:'#4e6d3f',poolTile:'#75948b',floor:'#d7d0c2',tile:'#d8d2c5',woodFloor:'#967253',concrete:'#b9b7af',warmWhite:'#e4dfd4',white:'#f3eee3',glass:'#d7e7e6',black:'#252b2b',wood:'#886344',stone:'#797063',paver:'#c9c3b6',dark:'#30302d',cabinet:'#af8b65',cabinetLight:'#d9d2c4',counter:'#eeebe1',bath:'#d6d0c5',green:'#58704a',metal:'#777772',roof:'#e7e4db',light:'#ffe2a4',fabric:'#c4bba8',linen:'#ded7c6'};
 export function makeMaterials(){
   const materials:Record<string,THREE.MeshStandardMaterial>={};
+  const surfaces=createSurfaceLibrary();
   for(const [key,color] of Object.entries(colors)){
-    const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const ctx=canvas.getContext('2d')!;
-    ctx.fillStyle=color;ctx.fillRect(0,0,256,256);
-    let seed=1234;const random=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
-    for(let i=0;i<5000;i++){ctx.fillStyle=`rgba(${random()>.5?'255,255,255':'0,0,0'},${random()*.045})`;ctx.fillRect(random()*256,random()*256,1+random()*3,1+random()*3);}
-    if(['wood','woodFloor','cabinet','oak','deckWood'].includes(key)){
-      for(let i=0;i<180;i++){ctx.strokeStyle=`rgba(45,27,12,${random()*.12})`;ctx.lineWidth=.2+random();ctx.beginPath();const x=random()*256;ctx.moveTo(x,0);ctx.bezierCurveTo(x+random()*8,70,x-random()*8,180,x,256);ctx.stroke();}
-      if(key==='woodFloor'){ctx.strokeStyle='#65503b55';ctx.lineWidth=1;for(let x=0;x<256;x+=64){ctx.strokeRect(x,0,64,256);ctx.beginPath();ctx.moveTo(x,64+(x%128));ctx.lineTo(x+64,64+(x%128));ctx.stroke();}}
-    }
-    if(['tile','floor','paver','bath'].includes(key)){ctx.strokeStyle='#a39e9244';ctx.lineWidth=1.3;ctx.strokeRect(.5,.5,255,255);}
-    if(key==='poolTile'){
-      for(let row=0;row<10;row++)for(let col=0;col<10;col++){
-        ctx.fillStyle=`hsl(${153+random()*14},${11+random()*8}%,${42+random()*15}%)`;
-        ctx.fillRect(col*25.6,row*25.6,25.6,25.6);ctx.strokeStyle='#c2cec08a';ctx.lineWidth=.8;ctx.strokeRect(col*25.6,row*25.6,25.6,25.6);
-      }
-    }
-    if(key==='cane'){ctx.strokeStyle='#765d3d66';ctx.lineWidth=1;for(let n=-256;n<512;n+=9){ctx.beginPath();ctx.moveTo(n,0);ctx.lineTo(n+256,256);ctx.stroke();ctx.beginPath();ctx.moveTo(n,0);ctx.lineTo(n-256,256);ctx.stroke();}}
-    if(key==='roundRug'){ctx.strokeStyle='#b9a58d';ctx.lineWidth=3;for(let r=5;r<180;r+=6){ctx.beginPath();ctx.arc(128,128,r,0,Math.PI*2);ctx.stroke();}}
-    const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.anisotropy=8;
-    const material=new THREE.MeshStandardMaterial({map:texture,roughness:key==='metal'?.28:key==='counter'?.25:.78,metalness:key==='metal'?.75:0});
-    if(key==='deckWood'){texture.rotation=Math.PI/2;texture.center.set(.5,.5);}
+    const textile=['upholstery','fabric','linen','roundRug','terracotta'].includes(key);
+    const material=textile?new THREE.MeshPhysicalMaterial({color,roughness:.9,sheen:.44,sheenColor:color,sheenRoughness:.78})
+      :key==='counter'?new THREE.MeshPhysicalMaterial({color,clearcoat:.27,clearcoatRoughness:.31})
+      :new THREE.MeshStandardMaterial({color,roughness:.65,metalness:0});
+    surfaces.apply(key,material);
+    if(key==='metal'){material.metalness=.85;material.roughness=.3;}
+    if(key==='black'){material.metalness=.25;material.roughness=.42;}
+    if(key==='screen'){material.roughness=.18;material.metalness=.15;}
     if(key==='glass'){material.map=null;material.color.set(color);material.transparent=true;material.opacity=.18;material.roughness=.08;material.depthWrite=false;}
     if(key==='ceilingPlaster'){material.userData.indirectCeiling=true;material.emissive.set('#f3efe6');material.emissiveIntensity=.28;}
     if(key==='lampshade'||key==='candle'){material.emissive.set('#ffd090');material.emissiveIntensity=.2;}
@@ -41,7 +32,8 @@ export function createFurniture(o:SceneObject,m:Record<string,THREE.MeshStandard
   const reference=createReferenceFurniture(o,m);if(reference){reference.position.set(o.x,o.z-o.sz/2+.055,o.y);reference.rotation.y=-(o.rotation||0)*Math.PI/180;return reference;}
   const root=new THREE.Group();const w=o.sx,d=o.sy,h=o.sz;
   const part=(x:number,y:number,z:number,sx:number,sy:number,sz:number,mat:string,r=.025)=>{
-    const mesh=new THREE.Mesh(r?new RoundedBoxGeometry(sx,sy,sz,2,Math.min(r,sx/3,sy/3,sz/3)):new THREE.BoxGeometry(sx,sy,sz),m[mat]||m.wood);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;root.add(mesh);return mesh;
+    const soft=['fabric','linen','upholstery'].includes(mat);
+    const mesh=new THREE.Mesh(soft?createCushionGeometry(sx,sy,sz,r):r?new RoundedBoxGeometry(sx,sy,sz,3,Math.min(r,sx/3,sy/3,sz/3)):new THREE.BoxGeometry(sx,sy,sz),m[mat]||m.wood);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;root.add(mesh);return mesh;
   };
   const legs=(top:number,spanX=w*.8,spanZ=d*.75)=>{for(const x of [-spanX/2,spanX/2])for(const z of [-spanZ/2,spanZ/2])part(x,top/2,z,.045,top,.045,'wood',.01);};
   const name=o.name.toLowerCase();
@@ -57,7 +49,7 @@ export function createFurniture(o:SceneObject,m:Record<string,THREE.MeshStandard
     for(const x of [-w*.24,w*.24]){const pillow=part(x,.61,d*.29,w*.42,.16,d*.22,'linen',.07);pillow.rotation.x=.08;}
   }else if(name.includes('planta')){
     const pot=new THREE.Mesh(new THREE.CylinderGeometry(w*.32,w*.23,h*.35,24),m.counter);pot.position.y=h*.175;pot.castShadow=true;root.add(pot);
-    for(let i=0;i<15;i++){const angle=i*2.399;const leaf=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),m.green);leaf.scale.set(w*.14,h*(.2+(i%3)*.04),w*.045);leaf.position.set(Math.cos(angle)*w*.25,h*.55+(i%3)*h*.09,Math.sin(angle)*d*.25);leaf.rotation.set(Math.sin(angle)*.55,angle,Math.cos(angle)*.55);leaf.castShadow=true;root.add(leaf);}
+    for(let i=0;i<15;i++){const angle=i*2.399;const leaf=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),m.green);leaf.scale.set(w*.14,h*(.2+(i%3)*.04),w*.045);leaf.position.set(Math.cos(angle)*w*.25,h*.55+(i%3)*h*.09,Math.sin(angle)*d*.25);leaf.rotation.set(Math.sin(angle)*.55,angle,Math.cos(angle)*.55);leaf.castShadow=true;root.add(leaf);}
   }else if(name.includes('tapete')){part(0,.014,0,w,.028,d,'fabric',.015);}
   else if(name.includes('cadeira')){
     legs(h*.5,w*.72,d*.7);part(0,h*.51,0,w,.09,d,'linen',.045);part(0,h*.77,d*.39,w*.95,h*.46,.09,'fabric',.04);

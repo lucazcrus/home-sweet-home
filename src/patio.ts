@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { Water } from 'three/examples/jsm/objects/Water.js';
 import architecture from './architecture.json';
 import { cycleLight } from './day-night';
+import { fixtureLight, fixtureSurface } from './light-fixtures';
 
 const {courtyard:C,pool:P,lightwell:L}=architecture;
 type Materials=Record<string,THREE.MeshStandardMaterial>;
@@ -53,17 +54,30 @@ export function addPatioDetails(scene:THREE.Scene,m:Materials,options:{site:bool
   box('Ralo quadrado da ducha',.73,.058,7.98,.12,.008,.12,chrome);
   for(let i=0;i<5;i++)box('Ranhura do ralo',.69+i*.019,.063,7.98,.004,.002,.09,black);
   // Light sources are local and actually illuminate plaster, paving and plants.
-  const sconce=(x:number,z:number,orientation:'east'|'west'|'north'|'south')=>{
-    const side=orientation==='east'||orientation==='west';box('Arandela externa do pátio',x,1.84,z,side?.045:.09,.13,side?.09:.045,black);
+  const sconce=(id:string,x:number,z:number,orientation:'east'|'west'|'north'|'south')=>{
+    const side=orientation==='east'||orientation==='west';
+    fixtureSurface(box('Arandela externa do pátio',x,1.84,z,side?.045:.09,.13,side?.09:.045,black),id);
     const dx=orientation==='east'?.10:orientation==='west'?-.10:0,dz=orientation==='north'?-.10:orientation==='south'?.10:0;
-    const glow=cycleLight(new THREE.PointLight('#ffe0ab',0,2.6,2),0,.65);glow.position.set(x+dx,1.82,z+dz);root.add(glow);
-    for(const sign of [-1,1]){const light=cycleLight(new THREE.SpotLight('#ffdf9e',0,2.8,.48,.7,2),0,2.5);light.position.set(x+dx,1.84+sign*.07,z+dz);light.target.position.set(x+dx*.12,1.84+sign,z+dz*.12);root.add(light,light.target);}
+    const glow=fixtureLight(cycleLight(new THREE.PointLight('#ffe0ab',0,2.6,2),0,.65),id);
+    glow.position.set(x+dx,1.82,z+dz);
+    root.add(glow);
+    for(const sign of [-1,1]){
+      fixtureSurface(box('Lente da arandela do pátio',x,1.84+sign*.065,z,side?.032:.070,.006,side?.070:.032,m.light),id);
+      const light=fixtureLight(cycleLight(new THREE.SpotLight('#ffdf9e',0,2.8,.48,.7,2),0,2.5),id);
+      light.position.set(x+dx,1.84+sign*.07,z+dz);
+      light.target.position.set(x+dx*.12,1.84+sign,z+dz*.12);
+      root.add(light,light.target);
+    }
   };
-  for(const z of [4.4,5.8,7.15,8.8])sconce(.26,z,'east');sconce(1.15,C.z2-.10,'north');sconce(5.28,C.z1+.10,'south');
-  for(const z of [4.65,6.30,8.05])sconce(5.525,z,'west');
-  for(const z of [4.65,6.05]){
-    const lens=mesh('Refletor subaquático',new THREE.CylinderGeometry(.055,.055,.018,20),m.light);lens.rotation.z=Math.PI/2;lens.position.set(P.x2-.012,-.44,z);
-    const light=cycleLight(new THREE.SpotLight('#85dedc',0,4.0,Math.PI*.38,.85,2),0,7);light.position.set(P.x2-.12,-.42,z);light.target.position.set(1.3,-1.15,z-.10);root.add(light,light.target);
+  for(const [index,z] of [4.4,5.8,7.15,8.8].entries())sconce(`patio-west-wall-${index+1}`,.26,z,'east');
+  sconce('patio-south-wall',1.15,C.z2-.10,'north');sconce('patio-north-wall',5.28,C.z1+.10,'south');
+  for(const [index,z] of [4.65,6.30,8.05].entries())sconce(`patio-east-wall-${index+1}`,5.525,z,'west');
+  for(const [index,z] of [4.65,6.05].entries()){
+    const id=`pool-spot-${index+1}`;
+    const lens=fixtureSurface(mesh('Refletor subaquático',new THREE.CylinderGeometry(.055,.055,.018,20),m.light),id);
+    lens.rotation.z=Math.PI/2;lens.position.set(P.x2-.012,-.44,z);
+    const light=fixtureLight(cycleLight(new THREE.SpotLight('#85dedc',0,4.0,Math.PI*.38,.85,2),0,7),id);
+    light.position.set(P.x2-.12,-.42,z);light.target.position.set(1.3,-1.15,z-.10);root.add(light,light.target);
   }
   // Water uses a real planar reflection, with animated normal-map ripples.
   const size=256,data=new Uint8Array(size*size*4);
@@ -104,15 +118,22 @@ export function addPatioDetails(scene:THREE.Scene,m:Materials,options:{site:bool
       tube('Caule tropical', [base,base.clone().lerp(tip,.45),tip],.009,leafMats[0]);
       const start=base.clone().lerp(tip,.45),center=start.clone().lerp(tip,.52),width=.14;const vertices=[start,center.clone().addScaledVector(side,width),tip,center.clone().addScaledVector(side,-width),center.clone().addScaledVector(axis,.01).add(new THREE.Vector3(0,.035,0))].flatMap(v=>[v.x,v.y,v.z]);const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geo.setIndex([0,1,4,1,2,4,2,3,4,3,0,4]);geo.computeVertexNormals();mesh('Folha tropical com nervura',geo,leafMats[i%3]);
     }
-    const uplight=cycleLight(new THREE.SpotLight('#ffe1ad',0,3.2,.55,.8,2),0,3);uplight.position.set(.40,.14,3.92);uplight.target.position.set(.4,1,3.6);root.add(uplight,uplight.target);
+    const id='patio-garden-uplight';
+    const lens=fixtureSurface(mesh('Lente do balizador do pátio',new THREE.CylinderGeometry(.038,.038,.020,20),m.light),id);
+    lens.position.set(.40,.09,3.92);
+    const uplight=fixtureLight(cycleLight(new THREE.SpotLight('#ffe1ad',0,3.2,.55,.8,2),0,3),id);
+    uplight.position.set(.40,.14,3.92);uplight.target.position.set(.4,1,3.6);root.add(uplight,uplight.target);
   }
   for(const child of [...root.children])if(!beforeSite.has(child))site.add(child);
   const nightWaterColor=new THREE.Color('#124a58'),dayWaterColor=new THREE.Color('#286f6b');
-  return {root,roof,site,setReflectionActive(active:boolean){reflectionActive=active;},isVisible(frustum:THREE.Frustum){return frustum.intersectsObject(water);},invalidateReflection(){reflectionDirty=true;},update(time:number,nightAmount:number,sunDirection:THREE.Vector3,moving=false){
-    currentTime=time;reflectionInterval=moving?1/12:1/8;
+  return {root,roof,site,setReflectionActive(active:boolean){reflectionActive=active;},isVisible(frustum:THREE.Frustum){return frustum.intersectsObject(water);},invalidateReflection(){reflectionDirty=true;},update(time:number,nightAmount:number,sunDirection:THREE.Vector3,moving=false,cloud=0,distant=false){
+    const nextInterval=moving?(distant?1/4:1/12):1/8;
+    if(nextInterval<reflectionInterval)reflectionDirty=true;
+    reflectionInterval=nextInterval;
+    currentTime=time;
     water.material.uniforms.time.value=time*.35;water.material.uniforms.sunDirection.value.copy(sunDirection);
-    water.material.uniforms.sunColor.value.setRGB(1, .95,.82).multiplyScalar(1-nightAmount*.94);
+    water.material.uniforms.sunColor.value.setRGB(1, .95,.82).multiplyScalar((1-nightAmount*.94)*(1-.78*cloud));
     water.material.uniforms.waterColor.value.copy(dayWaterColor).lerp(nightWaterColor,nightAmount);
-    causticMaterial.uniforms.time.value=time;causticMaterial.uniforms.strength.value=THREE.MathUtils.lerp(.28,.12,nightAmount);
+    causticMaterial.uniforms.time.value=time;causticMaterial.uniforms.strength.value=THREE.MathUtils.lerp(.28,.12,nightAmount)*(1-.6*cloud);
   },dispose(){normals.dispose();water.material.uniforms.mirrorSampler.value.dispose();}};
 }

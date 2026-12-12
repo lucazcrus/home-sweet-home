@@ -1,11 +1,13 @@
 import * as THREE from 'three';
+import { applySurfaceUVs } from './surface-materials.ts';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 function textureKey(texture:THREE.Texture|null){
   return texture?[texture.source.uuid,texture.wrapS,texture.wrapT,...texture.repeat.toArray(),...texture.offset.toArray(),texture.colorSpace].join(':'):'';
 }
 function materialKey(m:THREE.MeshStandardMaterial){
-  return [m.type,m.roughness,m.metalness,m.side,m.flatShading,m.depthWrite,m.depthTest,m.alphaTest,m.emissive.getHex(),m.emissiveIntensity,m.userData.dayNightEmission,textureKey(m.map),textureKey(m.bumpMap),m.bumpScale,textureKey(m.normalMap),m.normalScale.toArray().join(),textureKey(m.roughnessMap),textureKey(m.metalnessMap),m.envMapIntensity].join('|');
+  const physical=m instanceof THREE.MeshPhysicalMaterial?[m.clearcoat,m.clearcoatRoughness,m.sheen,m.sheenColor.getHex(),m.sheenRoughness,m.ior,m.transmission,m.thickness,m.specularIntensity,m.specularColor.getHex()].join(':'):'';
+  return [m.type,physical,m.roughness,m.metalness,m.side,m.flatShading,m.depthWrite,m.depthTest,m.alphaTest,m.emissive.getHex(),m.emissiveIntensity,m.userData.dayNightEmission,m.userData.indirectCeiling,m.userData.physicalSurface,textureKey(m.map),textureKey(m.bumpMap),m.bumpScale,textureKey(m.normalMap),m.normalScale.toArray().join(),textureKey(m.roughnessMap),textureKey(m.metalnessMap),m.envMapIntensity].join('|');
 }
 
 /** Bake only static geometry transforms and colors. Preserve triangles, UVs and normals. */
@@ -16,6 +18,7 @@ export function batchStaticMeshes(root:THREE.Object3D){
   root.traverse(object=>{
     if(!(object instanceof THREE.Mesh)||object instanceof THREE.InstancedMesh||object instanceof THREE.SkinnedMesh||Array.isArray(object.material)||!(object.material instanceof THREE.MeshStandardMaterial)||object.material.transparent||object.userData.dynamic)return;
     let ancestor=object.parent;while(ancestor&&ancestor!==root){if(ancestor.userData.batchBoundary)return;ancestor=ancestor.parent;}
+    applySurfaceUVs(object);
     const material=object.material;
     const key=materialKey(material)+`|${object.castShadow}|${object.receiveShadow}|${object.renderOrder}`;
     const bucket=buckets.get(key)||{meshes:[],material};bucket.meshes.push(object);buckets.set(key,bucket);

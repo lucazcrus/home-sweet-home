@@ -60,7 +60,9 @@ test('marcenaria fixa, quadros e espelho ficam à frente das paredes',async t=>{
 test('cozinha separa geladeira, torre e retorno; três banquetas cabem no vão real',async t=>{
   const {model,refs}=await layoutFixture(t),kitchen=refs.groups.get('kitchen'),fridge=new THREE.Box3().setFromObject(kitchen.getObjectByName('Geladeira - gabinete'));
   for(const o of model.objects.filter(o=>['Torre de fornos','Bancada em L - retorno','Tampo do retorno em L'].includes(o.name)))assert.ok(!overlaps(fridge,sourceBox(o)),`geladeira atravessa ${o.name}`);
-  const stools=kitchen.children.filter(o=>o.name.startsWith('Banqueta de madeira'));assert.equal(stools.length,3);
+  const stools=[];
+  kitchen.traverse(o=>{if(o.name.startsWith('Banqueta de madeira'))stools.push(o);});
+  assert.equal(stools.length,3);
   assert.ok(!kitchen.getObjectByName('Revestimento de pedra em relevo da ilha'));
   const island=model.objects.filter(o=>o.name.includes('Ilha central')||o.name.startsWith('Tampo da ilha'));
   for(const stool of stools){

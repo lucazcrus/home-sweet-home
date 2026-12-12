@@ -1,26 +1,41 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { cycleLight } from './day-night';
+import { fixtureLight, fixtureSurface } from './light-fixtures';
 import { getRoom } from './rooms';
 import architecture from './architecture.json';
 import { createBarStool } from './bar-stool';
+import { kitchenDetailMeshName, kitchenOriginalDiffusersName, kitchenOriginalStoolsName } from './kitchen-assets';
 
 type Materials=Record<string,THREE.MeshStandardMaterial>;
 /** Joinery and appliances reconstructed from the supplied kitchen photographs. */
 export function addKitchenDetails(root:THREE.Group,ceiling:THREE.Group,m:Materials){
+  const fittings = new THREE.Group();
+  fittings.name = kitchenDetailMeshName;
+  fittings.userData.batchBoundary = true;
+  root.add(fittings);
+  const stools = new THREE.Group();
+  stools.name = kitchenOriginalStoolsName;
+  stools.userData.batchBoundary = true;
+  root.add(stools);
   const steel=new THREE.MeshStandardMaterial({color:'#b6c0ba',roughness:.26,metalness:.88});
   const brushed=new THREE.MeshStandardMaterial({color:'#7f8987',roughness:.42,metalness:.82});
   const mirror=new THREE.MeshStandardMaterial({color:'#c3cec6',roughness:.07,metalness:.97,envMapIntensity:.7});
   const ceramic=new THREE.MeshStandardMaterial({color:'#e0d4bd',roughness:.30});
   const gap=new THREE.MeshStandardMaterial({color:'#48413a',roughness:.75});
   const glass=new THREE.MeshStandardMaterial({color:'#b7c9c6',roughness:.10,metalness:.20,transparent:true,opacity:.28,depthWrite:false,side:THREE.DoubleSide});
-  const mesh=(name:string,geometry:THREE.BufferGeometry,material:THREE.Material,x:number,y:number,z:number,parent:THREE.Object3D=root)=>{
+  const mesh=(name:string,geometry:THREE.BufferGeometry,material:THREE.Material,x:number,y:number,z:number,parent:THREE.Object3D=fittings)=>{
     const item=new THREE.Mesh(geometry,material);item.name=name;item.position.set(x,y,z);item.castShadow=item.receiveShadow=true;parent.add(item);return item;
   };
-  const box=(name:string,x:number,y:number,z:number,w:number,h:number,d:number,material:THREE.Material,r=0,parent:THREE.Object3D=root)=>mesh(name,r?new RoundedBoxGeometry(w,h,d,2,Math.min(r,w/3,h/3,d/3)):new THREE.BoxGeometry(w,h,d),material,x,y,z,parent);
+  const box=(name:string,x:number,y:number,z:number,w:number,h:number,d:number,material:THREE.Material,r=0,parent:THREE.Object3D=fittings)=>mesh(name,r?new RoundedBoxGeometry(w,h,d,2,Math.min(r,w/3,h/3,d/3)):new THREE.BoxGeometry(w,h,d),material,x,y,z,parent);
   const cylinder=(name:string,x:number,y:number,z:number,r:number,h:number,material:THREE.Material)=>mesh(name,new THREE.CylinderGeometry(r,r,h,20),material,x,y,z);
   const tube=(name:string,points:THREE.Vector3[],r:number,material:THREE.Material)=>mesh(name,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),24,r,7,false),material,0,0,0);
-  const light=(x:number,y:number,z:number,power=2)=>{const fixture=cycleLight(new THREE.PointLight('#ffe0ae',0,2.8,2),.05,power);fixture.position.set(x,y,z);fixture.userData.bakeBounds={...getRoom('kitchen')!.bounds,y1:0,y2:2.85};root.add(fixture);};
+  const light=(id:string,x:number,y:number,z:number,power:number)=>{
+    const fixture=fixtureLight(cycleLight(new THREE.PointLight('#ffe0ae',0,2.8,2),.05,power),id);
+    fixture.position.set(x,y,z);
+    fixture.userData.bakeBounds={...getRoom('kitchen')!.bounds,y1:0,y2:2.85};
+    root.add(fixture);
+  };
   const handle=(x:number,y:number,z:number,length:number,alongZ=true)=>{
     box('Cava horizontal do puxador',x,y,z,alongZ?.014:length,.016,alongZ?length:.014,gap);
     box('Perfil metálico do puxador',x+.006,y-.012,z,alongZ?.012:length,.008,alongZ?length:.012,brushed);
@@ -68,8 +83,8 @@ export function addKitchenDetails(root:THREE.Group,ceiling:THREE.Group,m:Materia
     box('Divisória do nicho espelhado',2.12,1.755,z-.282,.28,.33,.015,m.oak);
   }
   for(const y of [1.59,1.93])box('Moldura de madeira do nicho superior',2.12,y,12.42,.30,.035,4.68,m.oak);
-  box('LED do nicho espelhado',2.245,1.61,12.42,.008,.009,4.58,m.light);
-  for(const z of [10.6,12.2,13.7])light(2.32,1.64,z,1.8);
+  fixtureSurface(box('LED do nicho espelhado',2.245,1.61,12.42,.008,.009,4.58,m.light),'kitchen-niche');
+  for(const z of [10.6,12.2,13.7])light('kitchen-niche',2.32,1.64,z,1.8);
   // Tower: microwave above oven, with glazing, racks, controls and brushed handles.
   const appliance=(name:string,y:number,height:number)=>{
     box(name+' - moldura inox',2.96,y,14.205,.57,height,.025,steel,.008);
@@ -99,6 +114,8 @@ export function addKitchenDetails(root:THREE.Group,ceiling:THREE.Group,m:Materia
   for(const x of [4.525,6.115])box('Lateral do nicho aberto em madeira',x,1.77,14.37,.03,.32,.36,m.oak,.006);
   for(const y of [1.625,1.915])box('Prateleira do nicho aberto em madeira',5.32,y,14.37,1.62,.03,.36,m.oak,.006);
   box('Fundo espelhado do retorno',5.32,1.77,14.54,1.55,.24,.008,mirror);
+  fixtureSurface(box('LED do nicho do retorno',5.32,1.895,14.25,1.54,.008,.013,m.light),'kitchen-return');
+  light('kitchen-return',5.32,1.84,14.22,1.35);
   // Island: shallow working cabinetry leaves a real 56cm knee recess under
   // the stone top. There is no opaque stone panel behind the stools.
   for(const z of [10.96,11.76,12.56])for(let row=0;row<3;row++){
@@ -107,7 +124,7 @@ export function addKitchenDetails(root:THREE.Group,ceiling:THREE.Group,m:Materia
   }
   for(const z of [10.63,13.07])box('Fechamento lateral da ilha em pedra branca',4.45,.50,z,1.40,.88,.06,m.counter);
   box('Fundo recuado do vão das banquetas',architecture.island.cabinetX2+.012,.49,11.85,.022,.78,2.30,m.oak);
-  architecture.island.stools.z.forEach((z,i)=>{const stool=createBarStool(m.oak);stool.name=`Banqueta de madeira ${i+1} · verde musgo`;stool.position.set(architecture.island.stools.x,.055,z);stool.rotation.y=Math.PI/2;root.add(stool);});
+  architecture.island.stools.z.forEach((z,i)=>{const stool=createBarStool(m.oak);stool.name=`Banqueta de madeira ${i+1} · verde musgo`;stool.position.set(architecture.island.stools.x,.055,z);stool.rotation.y=Math.PI/2;stools.add(stool);});
   // Five-burner gas hob, removable grates, caps and a bank of control knobs.
   box('Cooktop a gás - mesa preta',4.45,.996,11.85,.66,.025,.86,m.black,.014);
   for(const [dx,dz,r] of [[-.18,-.26,.066],[.18,-.26,.066],[-.18,.26,.066],[.18,.26,.066],[0,0,.082]]){
@@ -128,8 +145,11 @@ export function addKitchenDetails(root:THREE.Group,ceiling:THREE.Group,m:Materia
   box('Coifa - chaminé',4.45,2.49,11.85,.28,.65,.29,steel,.012);
   for(let i=0;i<8;i++)for(const dx of [-.08,.08])box('Coifa - grelha de ventilação',4.45+dx,2.60+i*.017,12.0,.105,.004,.005,m.black);
   for(let i=0;i<14;i++)box('Filtro perfurado da coifa',4.22+i*.034,2.094,11.85,.006,.003,.43,brushed);
-  for(const dz of [-.19,.19])cylinder('Lente do spot da coifa',4.45,2.087,11.85+dz,.025,.006,m.light);
-  light(4.45,2.03,11.85,2.4);
+  for(const [index,dz] of [-.19,.19].entries()){
+    const id=`kitchen-hood-${index+1}`;
+    fixtureSurface(cylinder('Lente do spot da coifa',4.45,2.087,11.85+dz,.025,.006,m.light),id);
+    light(id,4.45,2.03,11.85+dz,1.2);
+  }
   // Stainless barbecue at the end of the wall bench beside the patio glazing.
   box('Churrasqueira a gás - base inox',2.26,1.075,10.49,.56,.18,.66,steel,.025);
   box('Churrasqueira a gás - tampa arredondada',2.23,1.26,10.49,.53,.24,.65,brushed,.075);
@@ -137,11 +157,22 @@ export function addKitchenDetails(root:THREE.Group,ceiling:THREE.Group,m:Materia
   for(const z of [10.27,10.42,10.57,10.72]){const knob=cylinder('Controle da churrasqueira',2.552,1.06,z,.025,.025,m.black);knob.rotation.z=Math.PI/2;}
   box('Churrasqueira - termômetro',2.505,1.31,10.49,.008,.05,.07,m.black,.009);
   // Gypsum ceiling channels and an L-shaped warm light, independent of cutaway view.
-  for(const [x,z,w,d] of [[3.15,12.18,.018,4.65],[4.1,14.50,1.90,.018]]){
+  for(const [index,[x,z,w,d]] of [[3.15,12.18,.018,4.65],[4.1,14.50,1.90,.018]].entries()){
+    const id=`kitchen-ceiling-led-${index+1}`;
     box('Perfil embutido no forro da cozinha',x,2.792,z,w+.022,.016,d+.022,brushed,0,ceiling);
-    box('LED linear do teto da cozinha',x,2.781,z,w,.009,d,m.light,0,ceiling);
+    fixtureSurface(box('LED linear do teto da cozinha',x,2.781,z,w,.009,d,m.light,0,ceiling),id);
+    if(index===0){light(id,x,2.71,11.3,2.6);light(id,x,2.71,13.3,2.6);}
+    else light(id,x,2.71,z,1.8);
   }
-  for(const [x,z] of [[2.8,10.2],[5.8,10.2],[5.8,13.5]])box('Spot quadrado da cozinha',x,2.79,z,.08,.014,.08,m.light,.008,ceiling);
-  light(3.15,2.71,11.3,2.6);light(3.15,2.71,13.3,2.6);
+  for(const [index,[x,z]] of [[2.8,10.2],[5.8,10.2],[5.8,13.5]].entries()){
+    const id=`kitchen-square-spot-${index+1}`;
+    fixtureSurface(box('Spot quadrado da cozinha',x,2.79,z,.08,.014,.08,m.light,.008,ceiling),id);
+    light(id,x,2.73,z,1.3);
+  }
+  const diffusers = new THREE.Group();
+  diffusers.name = kitchenOriginalDiffusersName;
+  diffusers.userData.batchBoundary = true;
+  diffusers.add(...fittings.children.filter(object => object instanceof THREE.Mesh && object.userData.fixtureId));
+  root.add(diffusers);
   return root;
 }

@@ -18,16 +18,16 @@ const boundsFor=(light:THREE.PointLight|THREE.SpotLight):Bounds=>{
  * Axis-aligned architectural faces retain the analytic cosine falloff. Movable
  * furniture samples the field at its new position without rebaking the house.
  */
-export function createLocalLightVolume(lights:THREE.Light[]){
+export function createLocalLightVolume(lights:Iterable<THREE.Light>){
   const min=new THREE.Vector3(0,-1.3,0),size=new THREE.Vector3(10,6.6,25.5);
   const nx=57,ny=39,nz=143,count=nx*ny*nz;
   const positive=new Float32Array(count*4),negative=new Float32Array(count*4);
   const step=new THREE.Vector3(size.x/(nx-1),size.y/(ny-1),size.z/(nz-1));
   const baked=new Set<THREE.Light>(),warmColor=new THREE.Color('#ffdfac');
-  for(const candidate of lights){
-    if(!(candidate instanceof THREE.PointLight||candidate instanceof THREE.SpotLight)||candidate.castShadow||candidate.position.y<0)continue;
-    const light=candidate,intensity=light.userData.cycle?.night||0;if(!intensity)continue;
-    baked.add(light);
+  const fixtures=new Map<string,(THREE.PointLight|THREE.SpotLight)[]>();
+  const excluded=new Set<string>();
+  function accumulate(light:THREE.PointLight|THREE.SpotLight,gain:number,updateCell?:(offset:number)=>void){
+    const intensity=light.userData.cycle.night;
     const radius=light.distance||5,bounds=boundsFor(light),position=light.getWorldPosition(new THREE.Vector3());
     const direction=light instanceof THREE.SpotLight?light.target.getWorldPosition(new THREE.Vector3()).sub(position).normalize():null;
     const outer=light instanceof THREE.SpotLight?Math.cos(light.angle):0,inner=light instanceof THREE.SpotLight?Math.cos(light.angle*(1-light.penumbra)):1;
@@ -43,20 +43,48 @@ export function createLocalLightVolume(lights:THREE.Light[]){
       let cone=1;
       if(direction){const angle=-(dx*direction.x+dy*direction.y+dz*direction.z);const t=THREE.MathUtils.clamp((angle-outer)/Math.max(inner-outer,.00001),0,1);cone=t*t*(3-2*t);if(cone===0)continue;}
       const cutoff=Math.max(0,1-Math.pow(distance/radius,4));
-      const energy=Math.min(50,intensity*relativeColor*cone*cutoff*cutoff/Math.max(Math.pow(distance,light.decay),.01));
+      const energy=gain*Math.min(50,intensity*relativeColor*cone*cutoff*cutoff/Math.max(Math.pow(distance,light.decay),.01));
       const i=((z*ny+y)*nx+x)*4;
       positive[i]+=energy*Math.max(dx,0);positive[i+1]+=energy*Math.max(dy,0);positive[i+2]+=energy*Math.max(dz,0);
       negative[i]+=energy*Math.max(-dx,0);negative[i+1]+=energy*Math.max(-dy,0);negative[i+2]+=energy*Math.max(-dz,0);
+      updateCell?.(i);
     }
   }
+  for(const light of lights){
+    if(!(light instanceof THREE.PointLight||light instanceof THREE.SpotLight)||
+      light.castShadow||light.position.y<0||light.userData.movableFixture||!light.userData.cycle?.night)continue;
+    baked.add(light);
+    const id=light.userData.fixtureId;
+    if(typeof id==='string'){
+      const sources=fixtures.get(id)??[];
+      sources.push(light);
+      fixtures.set(id,sources);
+    }
+    accumulate(light,1);
+  }
+  // Float32 subtraction can leave a tiny residue at cells shared by two fixtures.
+  const encode=(value:number)=>value<1e-5?0:THREE.DataUtils.toHalfFloat(value);
   const texture=(values:Float32Array)=>{
-    const half=new Uint16Array(values.length);for(let i=0;i<values.length;i++)half[i]=THREE.DataUtils.toHalfFloat(values[i]);
-    const map=new THREE.Data3DTexture(half,nx,ny,nz);map.type=THREE.HalfFloatType;map.format=THREE.RGBAFormat;map.minFilter=map.magFilter=THREE.LinearFilter;map.unpackAlignment=1;map.needsUpdate=true;return map;
+    const half=new Uint16Array(values.length);for(let i=0;i<values.length;i++)half[i]=encode(values[i]);
+    const map=new THREE.Data3DTexture(half,nx,ny,nz);map.type=THREE.HalfFloatType;map.format=THREE.RGBAFormat;map.minFilter=map.magFilter=THREE.LinearFilter;map.unpackAlignment=1;map.needsUpdate=true;return {map,half};
   };
-  const positiveMap=texture(positive),negativeMap=texture(negative);
+  const {map:positiveMap,half:positivePixels}=texture(positive);
+  const {map:negativeMap,half:negativePixels}=texture(negative);
   const uniforms={houseLightPositive:{value:positiveMap},houseLightNegative:{value:negativeMap},houseLightMin:{value:min},houseLightScale:{value:new THREE.Vector3((nx-1)/nx/size.x,(ny-1)/ny/size.y,(nz-1)/nz/size.z)},houseLightOffset:{value:new THREE.Vector3(.5/nx,.5/ny,.5/nz)},houseLightColor:{value:warmColor},houseLightMix:{value:0}};
   const installed=new WeakSet<THREE.Material>();
-  return {baked,uniforms,install(root:THREE.Object3D){
+  return {baked,uniforms,excludeFixture(id:string,exclude:boolean){
+    const sources=fixtures.get(id);
+    if(!sources||excluded.has(id)===exclude)return;
+    if(exclude)excluded.add(id);else excluded.delete(id);
+    for(const light of sources)accumulate(light,exclude?-1:1,offset=>{
+      for(let channel=0;channel<3;channel++){
+        const i=offset+channel;
+        positivePixels[i]=encode(positive[i]);
+        negativePixels[i]=encode(negative[i]);
+      }
+    });
+    positiveMap.needsUpdate=negativeMap.needsUpdate=true;
+  },install(root:THREE.Object3D){
     root.traverse(object=>{
       if(!(object instanceof THREE.Mesh))return;
       for(const material of Array.isArray(object.material)?object.material:[object.material]){

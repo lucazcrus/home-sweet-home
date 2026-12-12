@@ -20,6 +20,18 @@ export const ROOMS:RoomDefinition[]=[
 ];
 export const getRoom=(id:RoomId)=>ROOMS.find(room=>room.id===id);
 export function containsPoint(room:RoomDefinition,x:number,z:number,margin=0){const b=room.bounds;return x>=b.x1-margin&&x<=b.x2+margin&&z>=b.z1-margin&&z<=b.z2+margin;}
+/** Pick a specific room before the facade, whose footprint also includes the living room and garage. */
+export function roomAtPlan(x:number,z:number,wallMargin=.13){
+  let room:RoomDefinition|undefined,depth=-Infinity;
+  for(const candidate of ROOMS){
+    if(candidate.id==='facade')continue;
+    const {x1,x2,z1,z2}=candidate.bounds;
+    const inset=Math.min(x-x1,x2-x,z-z1,z2-z);
+    if(inset>=-wallMargin&&inset>depth){room=candidate;depth=inset;}
+  }
+  const facade=getRoom('facade')!;
+  return room??(containsPoint(facade,x,z)?facade:undefined);
+}
 export function interiorAt(position:THREE.Vector3){
   const g=architecture.lightwell;
   if(position.x>g.x1&&position.x<g.x2&&position.z>g.z1&&position.z<g.z2)return undefined;

@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { batchStaticMeshes } from '../src/optimize-scene.ts';
 import { CachedSSAOPass } from '../src/cached-ao.ts';
 import { createDayNightController,cycleLight } from '../src/day-night.ts';
+import { weatherLook } from '../src/weather-look.ts';
 import { createLocalLightVolume } from '../src/light-volume.ts';
 import { fileURLToPath,pathToFileURL } from 'node:url';
 import { mkdtemp,writeFile,rm } from 'node:fs/promises';
@@ -59,7 +60,32 @@ test('oclusão ambiente usa o cache enquanto só a água ou as luzes mudam',()=>
   ao.render({}, {}, {});assert.equal(normals,1);assert.equal(passes,3);
   ao.render({}, {}, {});assert.equal(normals,1);assert.equal(passes,4);
   ao.invalidate();ao.render({}, {}, {});assert.equal(normals,2);assert.equal(passes,7);
-  ao.setSize(1600,1000);assert.equal(ao.width,800);assert.equal(ao.height,500);
+  ao.setSize(1600,1000);assert.equal(ao.width,1200);assert.equal(ao.height,750);
+  ao.dispose();
+});
+
+test('o passe de oclusão não cobre a cena com vidro ou superfícies transparentes',()=>{
+  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera();
+  const glass=new THREE.Mesh(new THREE.BoxGeometry(),new THREE.MeshStandardMaterial({transparent:true,opacity:.22}));
+  const water=new THREE.Mesh(new THREE.PlaneGeometry(),new THREE.ShaderMaterial({depthWrite:false}));
+  const wall=new THREE.Mesh(new THREE.BoxGeometry(),new THREE.MeshStandardMaterial());
+  const alreadyHidden=new THREE.Mesh();
+  alreadyHidden.visible=false;
+  scene.add(glass,water,wall,alreadyHidden);
+  const ao=new CachedSSAOPass(scene,camera);
+  const renderer={
+    getClearColor(color){return color.set(0);},getClearAlpha(){return 1;},
+    setRenderTarget(){},setClearColor(){},setClearAlpha(){},clear(){},
+    render(passScene,passCamera){
+      assert.equal(passScene.overrideMaterial,ao.normalMaterial);
+      assert.equal(passCamera,camera);
+      assert.equal(glass.visible,false);assert.equal(water.visible,false);
+      assert.equal(wall.visible,true);assert.equal(alreadyHidden.visible,false);
+    },
+  };
+  ao.renderOverride(renderer,ao.normalMaterial,ao.normalRenderTarget,0,1);
+  assert.equal(scene.overrideMaterial,null);
+  assert.equal(glass.visible,true);assert.equal(water.visible,true);assert.equal(alreadyHidden.visible,false);
   ao.dispose();
 });
 
@@ -67,13 +93,37 @@ test('Dia/Noite altera a luz sem substituir a cena nem a câmera e descarta apen
   const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera();camera.position.set(3,2,8);scene.add(camera);
   const fixture=cycleLight(new THREE.PointLight('#ffe0ab'),0,7);scene.add(fixture);
   const renderer={toneMappingExposure:1},day=new THREE.Texture(),night=new THREE.Texture();
-  const controller=createDayNightController(scene,renderer,day,night,false,true),count=scene.children.length;
+  const environments=[];
+  const controller=createDayNightController(scene,renderer,isNight=>{environments.push(isNight);return isNight?night:day;},false,true),count=scene.children.length;
+  assert.deepEqual(environments,[false]);
   controller.setNight(true);for(let i=0;i<180;i++)controller.update(1/60);
   assert.equal(scene.children.length,count);assert.equal(scene.environment,night);assert.ok(fixture.intensity>6.99);
   assert.deepEqual(camera.position.toArray(),[3,2,8]);assert.equal(controller.update(1/60),false);
   controller.setNight(false);for(let i=0;i<180;i++)controller.update(1/60);
   assert.equal(scene.environment,day);assert.ok(fixture.intensity<.01);
+  assert.deepEqual(environments,[false,true,false]);
   controller.dispose();assert.deepEqual(scene.children,[camera,fixture]);
+});
+
+test('pancadas e céu nublado suavizam a luz sem associar a chuva à temperatura',()=>{
+  const weather={temperature:32,code:81,cloudCover:100,precipitation:.66,rain:.66,windSpeed:18,windGusts:23,windDirection:0,isDay:true,observedAt:Date.now()};
+  const rain=weatherLook(weather);
+  assert.equal(rain.condition,'rain');assert.ok(rain.rain>.6);assert.ok(rain.windZ>0);
+  const cloudy=weatherLook({...weather,code:3,rain:0,precipitation:0});
+  assert.equal(cloudy.condition,'cloudy');assert.equal(cloudy.rain,0);
+  const clear=weatherLook({...weather,temperature:18,code:0,rain:0,precipitation:0,cloudCover:0});
+  assert.equal(clear.condition,'clear');assert.equal(clear.cloud,0);
+
+  const scene=new THREE.Scene(),renderer={toneMappingExposure:1};
+  const controller=createDayNightController(scene,renderer,()=>new THREE.Texture(),false,true);
+  const sun=scene.children.find(object=>object.isDirectionalLight&&object.castShadow);
+  const daylight=sun.intensity,background=scene.background.clone();
+  controller.setCloudCover(rain.cloud);for(let i=0;i<160;i++)controller.update(1/60);
+  assert.ok(sun.intensity<daylight*.4);assert.ok(!background.equals(scene.background));
+  controller.setCloudCover(clear.cloud);for(let i=0;i<160;i++)controller.update(1/60);
+  assert.equal(sun.intensity,daylight);assert.ok(background.equals(scene.background));
+  assert.equal(controller.update(1/60),false);
+  controller.dispose();
 });
 
 test('volume de luz mantém luzes com sombras e subaquáticas em tempo real',()=>{
@@ -109,7 +159,7 @@ test('mover um móvel conserva a geometria; redimensionar substitui apenas o mó
   originalSofa.traverse(o=>{if(o instanceof THREE.Mesh)geometries.push(o.geometry);});assert.equal(installed,2);
   viewer.syncModel({...model,objects:[{...sofa,x:8.25,rotation:45},table]});
   assert.equal(viewer.meshes.get(sofa.id),originalSofa);assert.equal(viewer.meshes.get(table.id),originalTable);assert.equal(viewer.renderer,renderer);assert.equal(installed,2);
-  assert.equal(originalSofa.position.x,8.25);assert.ok(Math.abs(originalSofa.rotation.y+Math.PI/4)<1e-8);
+  assert.equal(originalSofa.position.x,8.25);assert.equal(originalSofa.position.y,.055);assert.ok(Math.abs(originalSofa.rotation.y+Math.PI/4)<1e-8);
   const afterMove=[];originalSofa.traverse(o=>{if(o instanceof THREE.Mesh)afterMove.push(o.geometry);});assert.deepEqual(afterMove,geometries);
   viewer.setSelected(sofa.id);assert.equal(materials.fabric.emissive.getHex(),0);
   viewer.syncModel({...model,objects:[{...sofa,sx:2.5},table]});

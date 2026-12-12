@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { removeOriginalArchitectureOverlaps } from './src/architecture-overlaps.ts';
 
 // Reference-based architectural study. Dimensions marked in the floor plan are
 // used directly; unmarked heights, setbacks and facade details remain estimates.
@@ -182,23 +183,24 @@ box('Luz indireta do painel',6.58,17.4,.58,.03,2.12,.035,'light','Iluminação')
 for(const roof of [...objects].filter(o=>o.name.startsWith('Cobertura da')||o.name.startsWith('Cobertura ala'))){
   box('Forro de gesso - '+roof.name,roof.x,roof.y,roof.z-roof.sz/2-.07,roof.sx-.04,roof.sy-.04,.06,'white','Forros internos');
 }
-// Flatten model data for the interactive viewer and exchange formats.
-fs.writeFileSync(new URL('./casa-modelo.json', import.meta.url), JSON.stringify({units:'m', modelVersion:8, designVersion:3, layout, dimensions:{width:10,depth:20}, referenceNotes:'Revisão pelas anotações: escritório posterior, jardim de inverno ocupando toda a faixa intermediária, hóspedes no antigo quarto adicional e lavabo acessível exclusivamente por hóspedes. Janelas opostas centralizadas no jardim; cama de costas para o jardim. Ilha com vão para três banquetas. Pátio 5,40 x 5,72 m e piscina 2,80 x 3,00 m cotados. Jardim, alturas e marcenaria sem levantamento executivo permanecem estimados. Ver LEVANTAMENTO.md.', objects, materials:M}, null, 2));
+// Flatten the corrected geometry for the interactive viewer and exchange formats.
+const exportedObjects = removeOriginalArchitectureOverlaps(objects);
+fs.writeFileSync(new URL('./casa-modelo.json', import.meta.url), JSON.stringify({units:'m', modelVersion:8, designVersion:3, layout, dimensions:{width:10,depth:20}, referenceNotes:'Revisão pelas anotações: escritório posterior, jardim de inverno ocupando toda a faixa intermediária, hóspedes no antigo quarto adicional e lavabo acessível exclusivamente por hóspedes. Janelas opostas centralizadas no jardim; cama de costas para o jardim. Ilha com vão para três banquetas. Pátio 5,40 x 5,72 m e piscina 2,80 x 3,00 m cotados. Jardim, alturas e marcenaria sem levantamento executivo permanecem estimados. Ver LEVANTAMENTO.md.', objects:exportedObjects, materials:M}, null, 2));
 
 // Export a standard Collada file (meters, Z-up) for SketchUp Web subscribers and other 3D tools.
 const esc = s => s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
 const hex = color => color.match(/[0-9a-f]{2}/gi).map(v => (parseInt(v,16)/255).toFixed(4)).join(' ');
-const matIds = [...new Set(objects.map(o=>o.material))];
+const matIds = [...new Set(exportedObjects.map(o=>o.material))];
 const effects = matIds.map(id=>`<effect id="${id}-fx"><profile_COMMON><technique sid="common"><lambert><diffuse><color>${hex(M[id])}</color></diffuse></lambert></technique></profile_COMMON></effect>`).join('');
 const materials = matIds.map(id=>`<material id="${id}-mat" name="${id}"><instance_effect url="#${id}-fx"/></material>`).join('');
-const geoms = objects.map((o,i)=>{
+const geoms = exportedObjects.map((o,i)=>{
   const x=o.sx/2,y=o.sy/2,z=o.sz/2;
   const v=[[-x,-y,-z],[x,-y,-z],[x,y,-z],[-x,y,-z],[-x,-y,z],[x,-y,z],[x,y,z],[-x,y,z]].flat().map(n=>n.toFixed(4)).join(' ');
   const tris='0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7';
   return `<geometry id="g${i}" name="${esc(o.name)}"><mesh><source id="p${i}"><float_array id="pa${i}" count="24">${v}</float_array><technique_common><accessor source="#pa${i}" count="8" stride="3"><param name="X" type="float"/><param name="Y" type="float"/><param name="Z" type="float"/></accessor></technique_common></source><vertices id="v${i}"><input semantic="POSITION" source="#p${i}"/></vertices><triangles material="${o.material}-mat" count="12"><input semantic="VERTEX" source="#v${i}" offset="0"/><p>${tris}</p></triangles></mesh></geometry>`;
 }).join('');
-const nodes = objects.map((o,i)=>`<node id="n${i}" name="${esc(o.name)}"><translate>${o.x} ${o.y} ${o.z}</translate><instance_geometry url="#g${i}"><bind_material><technique_common><instance_material symbol="${o.material}-mat" target="#${o.material}-mat"/></technique_common></bind_material></instance_geometry></node>`).join('');
+const nodes = exportedObjects.map((o,i)=>`<node id="n${i}" name="${esc(o.name)}"><translate>${o.x} ${o.y} ${o.z}</translate><instance_geometry url="#g${i}"><bind_material><technique_common><instance_material symbol="${o.material}-mat" target="#${o.material}-mat"/></technique_common></bind_material></instance_geometry></node>`).join('');
 const dae=`<?xml version="1.0" encoding="utf-8"?><COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><contributor><authoring_tool>Home 3D blockout</authoring_tool></contributor><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${effects}</library_effects><library_materials>${materials}</library_materials><library_geometries>${geoms}</library_geometries><library_visual_scenes><visual_scene id="Scene" name="Casa"><node id="Casa" name="Casa">${nodes}</node></visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 fs.writeFileSync(new URL('./Casa-Indaiatuba.dae', import.meta.url), dae);
 fs.copyFileSync(new URL('./casa-modelo.json', import.meta.url), new URL('./public/casa-modelo.json', import.meta.url));
-console.log(`Modelo gerado: ${objects.length} objetos, ${matIds.length} materiais`);
+console.log(`Modelo gerado: ${exportedObjects.length} objetos, ${matIds.length} materiais`);

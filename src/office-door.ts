@@ -2,10 +2,11 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { batchStaticMeshes } from './optimize-scene.ts';
 import { cycleLight } from './day-night.ts';
+import { fixtureLight, fixtureSurface } from './light-fixtures.ts';
 import { getRoom } from './rooms.ts';
 
 type Materials=Record<string,THREE.MeshStandardMaterial>;
-export function createOfficeDoor(m:Materials){
+export function createOfficeDoor(m:Materials,batch=true){
   const root=new THREE.Group(),frame=new THREE.Group(),hinge=new THREE.Group(),leaf=new THREE.Group();
   root.name='Porta oculta da estante para o lavabo';root.userData.batchBoundary=true;hinge.userData.batchBoundary=true;root.add(frame,hinge);hinge.add(leaf);hinge.position.set(6.975,.065,1.99);
   const box=(parent:THREE.Group,name:string,x:number,y:number,z:number,w:number,h:number,d:number,material:THREE.Material)=>{const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);mesh.name=name;mesh.position.set(x,y,z);mesh.castShadow=mesh.receiveShadow=true;parent.add(mesh);return mesh;};
@@ -15,7 +16,7 @@ export function createOfficeDoor(m:Materials){
   for(const x of [6.95,7.755])box(frame,'Batente da porta oculta',x,1.37,1.735,.026,2.60,.51,m.sage);
   box(frame,'Verga da marcenaria verde',7.35,2.67,1.735,.83,.045,.51,m.sage);
   box(frame,'Soleira do lavabo',7.35,.065,1.735,.82,.020,.51,m.counter);
-  batchStaticMeshes(frame);batchStaticMeshes(leaf);
+  if (batch) {batchStaticMeshes(frame);batchStaticMeshes(leaf);}
   let open=false;
   return {root,hinge,leaf,frame,setOpen(value:boolean){open=value;hinge.rotation.y=value?Math.PI*.47:0;hinge.updateMatrixWorld(true);},get isOpen(){return open;}};
 }
@@ -36,9 +37,15 @@ export function addOfficeLavabo(root:THREE.Group,m:Materials,options:{room?:'off
   for(const x of [basinX-.235,basinX+.235])box('Lavabo - borda da cuba',x,.95,.45,.020,.10,.27);
   for(const z of [.325,.575])box('Lavabo - borda da cuba',basinX,.95,z,.45,.10,.020);
   const tap=new THREE.Mesh(new THREE.CylinderGeometry(.011,.011,.25,16),steel);tap.name='Lavabo - torneira';tap.position.set(basinX,1.02,.285);root.add(tap);box('Lavabo - bica',basinX,1.145,.37,.028,.022,.17,steel);
-  box('Lavabo - espelho',basinX,1.67,.253,.65,.82,.012,new THREE.MeshStandardMaterial({color:'#c9d3cc',metalness:.97,roughness:.07}));
-  box('Lavabo - perfil de luz',basinX,2.12,.28,.65,.018,.018,m.light);
-  const light=cycleLight(new THREE.PointLight('#ffe1b7',0,2.5,2),.05,3.5);light.position.set(basinX,2.17,.54);light.userData.bakeBounds={...getRoom(options.room||'officeBath')!.bounds,y1:0,y2:2.85};root.add(light);
+  const room=options.room??'officeBath';
+  const fixture=`${room}-mirror`;
+  const mirror=new THREE.MeshStandardMaterial({color:'#c9d3cc',metalness:.97,roughness:.07});
+  fixtureSurface(box('Lavabo - espelho',basinX,1.67,.253,.65,.82,.012,mirror),fixture);
+  fixtureSurface(box('Lavabo - perfil de luz',basinX,2.12,.28,.65,.018,.018,m.light),fixture);
+  const light=fixtureLight(cycleLight(new THREE.PointLight('#ffe1b7',0,2.5,2),.05,3.5),fixture);
+  light.position.set(basinX,2.17,.54);
+  light.userData.bakeBounds={...getRoom(room)!.bounds,y1:0,y2:2.85};
+  root.add(light);
   return root;
 }
 

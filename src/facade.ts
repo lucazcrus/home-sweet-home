@@ -1,5 +1,7 @@
 import * as THREE from 'three';
+import { lawnBlades } from './landscape';
 import { cycleLight } from './day-night';
+import { fixtureLight, fixtureSurface } from './light-fixtures';
 
 // Dimensions here are photographic estimates around the measured house envelope.
 // World coordinates: X width, Y height, Z depth (street/front is +Z).
@@ -9,11 +11,27 @@ export function createOutdoorEnvironment(renderer:THREE.WebGLRenderer,evening=fa
   let seed=119;const random=()=>{seed=seed*16807%2147483647;return seed/2147483647;};
   for(let i=0;i<85;i++){const x=random()*1024,y=60+random()*155;const cloud=c.createRadialGradient(x,y,0,x,y,20+random()*48);cloud.addColorStop(0,evening?'#ffffff12':'#ffffff65');cloud.addColorStop(1,'#ffffff00');c.fillStyle=cloud;c.fillRect(x-70,y-70,140,140);}
   for(let i=0;i<28;i++){c.fillStyle=evening?'#24362d':i%3?'#6b7d69':'#67766a';c.beginPath();c.ellipse(random()*1024,279+random()*28,14+random()*35,10+random()*32,0,0,Math.PI*2);c.fill();}
-  const source=new THREE.CanvasTexture(canvas);source.mapping=THREE.EquirectangularReflectionMapping;source.colorSpace=THREE.SRGBColorSpace;
+  // Store sky radiance in HDR so wood, stone and metals receive a broad natural
+  // highlight, rather than reflecting a uniformly dim LDR background.
+  const pixels=c.getImageData(0,0,1024,512).data,radiance=new Uint16Array(1024*512*4);
+  const sunTint=[1,.87,.69];
+  for(let y=0;y<512;y++)for(let x=0;x<1024;x++){
+    const i=(y*1024+x)*4,destination=((511-y)*1024+x)*4,skyWeight=y<270?1.3:.75;
+    const dx=Math.min(Math.abs(x/1024-.08),1-Math.abs(x/1024-.08)),dy=y/512-.18;
+    const sun=evening?0:5*Math.exp(-(dx*dx/.004+dy*dy/.009));
+    for(let channel=0;channel<3;channel++){
+      const value=pixels[i+channel]/255;
+      const decoded=value<=.04045?value/12.92:Math.pow((value+.055)/1.055,2.4);
+      radiance[destination+channel]=THREE.DataUtils.toHalfFloat(decoded*(evening?1:skyWeight)+sun*sunTint[channel]);
+    }
+    radiance[destination+3]=THREE.DataUtils.toHalfFloat(1);
+  }
+  const source=new THREE.DataTexture(radiance,1024,512,THREE.RGBAFormat,THREE.HalfFloatType);
+  source.mapping=THREE.EquirectangularReflectionMapping;source.minFilter=source.magFilter=THREE.LinearFilter;source.needsUpdate=true;
   const pmrem=new THREE.PMREMGenerator(renderer);const target=pmrem.fromEquirectangular(source);pmrem.dispose();return {source,target};
 }
 
-type Options={evening:boolean;roof:boolean;site:boolean;environment:THREE.Texture};
+type Options={evening:boolean;roof:boolean;site:boolean};
 export function addFacadeDetails(scene:THREE.Scene,m:Record<string,THREE.MeshStandardMaterial>,options:Options){
   const root=new THREE.Group();root.name='Detalhes da fachada por referência';scene.add(root);
   const roof=new THREE.Group();roof.name='Detalhes dependentes da cobertura';roof.userData.batchBoundary=true;root.add(roof);
@@ -39,9 +57,9 @@ export function addFacadeDetails(scene:THREE.Scene,m:Record<string,THREE.MeshSta
   // Irregular pale natural stone, as in the generated facade concept.
   const stoneColors=['#d4c5a5','#ddd0b3','#e5d9bf','#cdbf9f','#e2d1ad','#d9caac'];
   const stoneMaterials=stoneColors.map(color=>material(color,.93));
-  const grainCanvas=document.createElement('canvas');grainCanvas.width=grainCanvas.height=128;const grainContext=grainCanvas.getContext('2d')!;grainContext.fillStyle='#888';grainContext.fillRect(0,0,128,128);for(let i=0;i<12000;i++){grainContext.fillStyle=random()>.5?'#aaa':'#666';grainContext.fillRect(random()*128,random()*128,1,1);}const grain=new THREE.CanvasTexture(grainCanvas);grain.wrapS=grain.wrapT=THREE.RepeatWrapping;for(const stone of stoneMaterials){stone.bumpMap=grain;stone.bumpScale=.006;}
-  const stoneArea=(x:number,y:number,z:number,w:number,h:number)=>{
-    const cols=Math.max(2,Math.ceil(w/.19)),rows=Math.max(2,Math.ceil(h/.21)),points:THREE.Vector2[]=[];
+  for(const stone of stoneMaterials){stone.map=m.facadeStone.map;stone.bumpMap=m.facadeStone.bumpMap;stone.roughnessMap=m.facadeStone.roughnessMap;stone.roughness=1;stone.bumpScale=.003;}
+  const stoneArea=(x:number,y:number,z:number,w:number,h:number,columns=Math.ceil(w/.19))=>{
+    const cols=Math.max(2,columns),rows=Math.max(2,Math.ceil(h/.21)),points:THREE.Vector2[]=[];
     for(let row=0;row<rows;row++)for(let col=0;col<cols;col++)points.push(new THREE.Vector2(-w/2+(col+.5+(random()-.5)*.65)*w/cols,-h/2+(row+.5+(random()-.5)*.65)*h/rows));
     for(const center of points){
       let polygon=[new THREE.Vector2(-w/2,-h/2),new THREE.Vector2(w/2,-h/2),new THREE.Vector2(w/2,h/2),new THREE.Vector2(-w/2,h/2)];
@@ -60,7 +78,13 @@ export function addFacadeDetails(scene:THREE.Scene,m:Record<string,THREE.MeshSta
       const stone=mesh('Pedra clara irregular',geometry,stoneMaterials[Math.floor(random()*stoneMaterials.length)]);stone.position.set(x,y,z);
     }
   };
-  stoneArea(6.87,2.23,20.001,.25,3.9);stoneArea(9.43,2.23,20.001,.20,3.9);stoneArea(8.14,4.04,20.001,2.76,.28);stoneArea(8.14,.23,20.047,2.92,.36);
+  const stoneJambs=[{x:6.87,width:.25},{x:9.43,width:.20}];
+  for(const jamb of stoneJambs)stoneArea(jamb.x,2.23,20.001,jamb.width,3.9);
+  // Leave space for the relief bevels where the horizontal stone meets the jambs.
+  const stoneHeadLeft=stoneJambs[0].x+stoneJambs[0].width/2+.004;
+  const stoneHeadRight=stoneJambs[1].x-stoneJambs[1].width/2-.004;
+  stoneArea((stoneHeadLeft+stoneHeadRight)/2,4.04,20.001,stoneHeadRight-stoneHeadLeft,.28,15);
+  stoneArea(8.14,.23,20.047,2.92,.36);
   // Single transparent pane with only its perimeter frame.
   box('Peitoril de pedra',8.145,.435,19.98,2.46,.035,.28,material('#c9bda3',.75));
   const glass=scene.getObjectByName('Vidro alto frontal');
@@ -73,23 +97,38 @@ export function addFacadeDetails(scene:THREE.Scene,m:Record<string,THREE.MeshSta
   box('Junta horizontal do forro alto',8.0,4.478,19.81,3.35,.006,.01,material('#b5b5aa'));
   const beforeRoof=new Set(root.children);
   if(options.roof){
-    box('Rufo da marquise baixa',3.33,3.292,20.07,6.74,.016,.22,black);
-    box('Rufo lateral da marquise',6.58,3.292,17.57,.2,.016,5.1,black);
+    const frontFlashingDepth=.22,frontFlashingCenter=20.07;
+    const sideStart=15.02,sideEnd=frontFlashingCenter-frontFlashingDepth/2;
+    box('Rufo da marquise baixa',3.33,3.292,frontFlashingCenter,6.74,.016,frontFlashingDepth,black);
+    box('Rufo lateral da marquise',6.58,3.292,(sideStart+sideEnd)/2,.2,.016,sideEnd-sideStart,black);
     const seam=material('#a6a69a');
     for(const x of [2.42,5.25])box('Junta do alçapão',x,2.86,17.65,.008,.008,2.70,seam);
     for(const z of [16.30,19.0])box('Junta do alçapão',3.835,2.86,z,2.83,.008,.008,seam);
-    for(const [x,z] of [[2.1,16.2],[5.8,16.2],[2.1,19.1],[5.8,19.1]]){
-      const spot=mesh('Spot embutido',new THREE.CylinderGeometry(.045,.045,.015,16),m.light);spot.position.set(x,2.85,z);
-      const light=cycleLight(new THREE.PointLight('#ffe2ae',0,3,2),0,3);light.position.set(x,2.76,z);root.add(light);
+    for(const [index,[x,z]] of [[2.1,16.2],[5.8,16.2],[2.1,19.1],[5.8,19.1]].entries()){
+      const id=`garage-spot-${index+1}`;
+      const spot=fixtureSurface(mesh('Spot embutido',new THREE.CylinderGeometry(.045,.045,.015,16),m.light),id);
+      spot.position.set(x,2.85,z);
+      const light=fixtureLight(cycleLight(new THREE.PointLight('#ffe2ae',0,3,2),0,3),id);
+      light.position.set(x,2.76,z);
+      root.add(light);
     }
   }
   for(const child of [...root.children])if(!beforeRoof.has(child))roof.add(child);
-  const fixture=(x:number,y:number,z:number,side=false)=>{
-    box('Arandela preta',x,y,z,side?.055:.09,.13,side?.09:.055,black);
-    const glow=cycleLight(new THREE.PointLight('#ffdd9b',0,2.1,2),0,2.5);glow.position.set(x+(side?.08:0),y,z+(side?0:.08));root.add(glow);
-    for(const sign of [-1,1]){const spot=cycleLight(new THREE.SpotLight('#ffe3ad',0,2.5,.48,.65,1.8),0,4.5);spot.position.set(x+(side?.06:0),y+sign*.065,z+(side?0:.06));spot.target.position.set(x+(side?.03:0),y+sign*.9,z+(side?0:.015));root.add(spot,spot.target);}
+  const fixture=(id:string,x:number,y:number,z:number,side=false)=>{
+    fixtureSurface(box('Arandela preta',x,y,z,side?.055:.09,.13,side?.09:.055,black),id);
+    const glow=fixtureLight(cycleLight(new THREE.PointLight('#ffdd9b',0,2.1,2),0,2.5),id);
+    glow.position.set(x+(side?.08:0),y,z+(side?0:.08));
+    root.add(glow);
+    for(const sign of [-1,1]){
+      fixtureSurface(box('Lente da arandela',x,y+sign*.065,z,side?.036:.070,.006,side?.070:.036,m.light),id);
+      const spot=fixtureLight(cycleLight(new THREE.SpotLight('#ffe3ad',0,2.5,.48,.65,1.8),0,4.5),id);
+      spot.position.set(x+(side?.06:0),y+sign*.065,z+(side?0:.06));
+      spot.target.position.set(x+(side?.03:0),y+sign*.9,z+(side?0:.015));
+      root.add(spot,spot.target);
+    }
   };
-  fixture(1.2,1.85,15.31);fixture(5.02,1.85,15.31);fixture(.36,1.75,16.4,true);fixture(.36,1.75,18.1,true);
+  fixture('garage-wall-1',1.2,1.85,15.31);fixture('garage-wall-2',5.02,1.85,15.31);
+  fixture('garage-wall-3',.36,1.75,16.4,true);fixture('garage-wall-4',.36,1.75,18.1,true);
   // A reveal, handle and sill make the service door read as a separate leaf.
   for(const x of [3.245,4.115])box('Guarnição da porta de serviço',x,1.13,15.352,.025,2.21,.025,black);
   box('Guarnição superior',3.68,2.23,15.352,.9,.025,.025,black);box('Puxador da porta de serviço',3.99,1.10,15.372,.018,.14,.025,material('#939792',.3));
@@ -101,9 +140,12 @@ export function addFacadeDetails(scene:THREE.Scene,m:Record<string,THREE.MeshSta
     const z=20.87+row*1.38;
     box('Placa larga de concreto lavado',2.27,.015,z,4.22,.065,1.18,paving);
     box('Placa do caminho social',5.53,.015,z,1.95,.065,1.18,paving);
-    box('Balizador embutido no piso',6.28,.057,z+.34,.065,.018,.065,black);
-    box('Lente do balizador',6.28,.069,z+.34,.045,.004,.045,m.light);
-    {const light=cycleLight(new THREE.PointLight('#ffe1ab',0,.65,2),0,.65);light.position.set(6.28,.14,z+.34);root.add(light);}
+    const id=`facade-path-${row+1}`;
+    fixtureSurface(box('Balizador embutido no piso',6.28,.057,z+.34,.065,.018,.065,black),id);
+    fixtureSurface(box('Lente do balizador',6.28,.069,z+.34,.045,.004,.045,m.light),id);
+    const light=fixtureLight(cycleLight(new THREE.PointLight('#ffe1ab',0,.65,2),0,.65),id);
+    light.position.set(6.28,.14,z+.34);
+    root.add(light);
   }
   box('Passeio frontal',5,-.055,24.85,10,.1,.65,paving);
   const soil=material('#4e4236');box('Canteiro junto ao vidro',8.18,.005,20.24,3.05,.035,.34,soil);
@@ -144,9 +186,7 @@ export function addFacadeDetails(scene:THREE.Scene,m:Record<string,THREE.MeshSta
   };
   for(let i=0;i<6;i++)shrub(9.52,20.65+i*.42,.5+random()*.35);
   for(let i=0;i<5;i++)shrub(.12,20.75+i*.68,.25+random()*.12);
-  // Instanced grass adds silhouette and surface variation without thousands of draw calls.
-  const blade=new THREE.BufferGeometry();blade.setAttribute('position',new THREE.Float32BufferAttribute([-.004,0,0,.004,0,0,.002,.035,.008],3));blade.computeVertexNormals();const turfMat=material('#ffffff');turfMat.side=THREE.DoubleSide;const turf=new THREE.InstancedMesh(blade,turfMat,18000);const dummy=new THREE.Object3D();
-  for(let i=0;i<18000;i++){dummy.position.set(6.75+random()*3.15,0,20.45+random()*3.9);dummy.rotation.y=random()*Math.PI*2;dummy.scale.setScalar(.6+random()*.7);dummy.updateMatrix();turf.setMatrixAt(i,dummy.matrix);turf.setColorAt(i,new THREE.Color().setHSL(.28+random()*.07,.40+random()*.2,.19+random()*.11));}turf.receiveShadow=true;root.add(turf);
+  root.add(lawnBlades([[6.75,9.90,20.45,24.35]], 0, 1200, 8492));
   for(const child of [...root.children])if(!beforeSite.has(child))site.add(child);
   return root;
 }

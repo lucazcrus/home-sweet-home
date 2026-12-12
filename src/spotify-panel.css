@@ -1,0 +1,203 @@
+.spotify-panel {
+  --spotify-surface: #fdfdfd;
+  --spotify-text: #171717;
+  --spotify-muted: #68686f;
+  --spotify-group: #f0f0f5;
+  --spotify-fill: #eaeaec;
+  --spotify-field: #e7e7e9;
+  --spotify-line: #d1d1d6;
+  --spotify-link: #006bd6;
+  --spotify-primary: #006cdb;
+  --spotify-error: #b42324;
+  width: min(704px, calc(100% - 24px));
+  max-height: calc(100% - 32px);
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  border-radius: 38px;
+  background: var(--spotify-surface);
+  color: var(--spotify-text);
+  box-shadow: 0 15px 38px #0000002e;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color-scheme: light dark;
+  font: 400 17px/1.3 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+
+.spotify-panel[data-results="true"] { border-radius: 32px; }
+.spotify-panel::backdrop { background: #0b0c1159; }
+
+.spotify-header {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  justify-items: center;
+  padding: 10px;
+  background: var(--spotify-surface);
+}
+
+.spotify-header h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.spotify-panel button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 0;
+  border-radius: 100px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.spotify-panel button:disabled { cursor: default; opacity: .55; }
+.spotify-panel :is(button, input, select):focus-visible {
+  outline: 2px solid var(--spotify-link);
+  outline-offset: 2px;
+}
+
+.spotify-close, .spotify-account-toggle { width: 44px; height: 44px; }
+.spotify-close {
+  background: var(--spotify-fill);
+  color: var(--spotify-text);
+  box-shadow: 0 0 0 .5px var(--spotify-line), inset 0 1px 2px #ffffff60;
+}
+.spotify-account-toggle, .spotify-icon { background: transparent; color: var(--spotify-link); }
+.spotify-account-toggle { color: var(--spotify-muted); }
+.spotify-panel button:hover:not(:disabled) { filter: brightness(.92); }
+.spotify-panel .spotify-account-toggle:hover, .spotify-panel .spotify-icon:hover { background: var(--spotify-fill); }
+
+.spotify-content {
+  display: grid;
+  gap: 20px;
+  padding: 20px;
+}
+.spotify-panel[data-results="true"] .spotify-content {
+  gap: 24px;
+  padding: 0 10px 10px;
+}
+.spotify-content h3 {
+  margin: 0;
+  font-size: 28px;
+  line-height: 34px;
+}
+.spotify-content p, .spotify-content h4 { margin: 0; }
+.spotify-content label { display: grid; gap: 7px; font-weight: 600; }
+
+.spotify-search { display: grid; gap: 8px; }
+.spotify-search-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+.spotify-search-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  border-radius: 100px;
+  padding: 0 4px 0 12px;
+  background: var(--spotify-field);
+  color: var(--spotify-muted);
+}
+.spotify-search-field > svg { flex: none; }
+.spotify-search-field:focus-within { box-shadow: inset 0 0 0 1px var(--spotify-link); }
+.spotify-search-field input {
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--spotify-text);
+  font: inherit;
+}
+.spotify-search-field input:focus-visible { outline: none; }
+.spotify-search-field input::placeholder { color: var(--spotify-muted); opacity: 1; }
+.spotify-icon { flex: none; width: 34px; height: 34px; padding: 0; }
+.spotify-search-field .spotify-icon { color: inherit; }
+
+.spotify-panel .spotify-button {
+  min-height: 34px;
+  padding: 6px 15px;
+  background: var(--spotify-fill);
+  color: var(--spotify-link);
+  font-size: 15px;
+}
+.spotify-panel .spotify-primary { background: var(--spotify-primary); color: #fff; }
+.spotify-panel .spotify-submit { min-width: 94px; height: 50px; font-size: 17px; }
+.spotify-panel .spotify-destructive { color: var(--spotify-error); }
+
+.spotify-results ul {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--spotify-group);
+  list-style: none;
+}
+.spotify-results li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 68px;
+  padding: 10px 16px;
+}
+.spotify-results li + li { border-top: 1px solid var(--spotify-line); }
+.spotify-track { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.spotify-track strong { display: block; font-weight: 400; }
+.spotify-track small { display: block; color: var(--spotify-muted); font-size: 15px; }
+.spotify-panel .spotify-track-play { min-width: 85px; background: var(--spotify-field); }
+
+.spotify-setup, .spotify-speaker, .spotify-account { display: grid; gap: 12px; }
+.spotify-speaker p { color: var(--spotify-muted); }
+.spotify-speaker strong { color: var(--spotify-text); font-weight: 600; }
+.spotify-field, .spotify-redirect {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--spotify-line);
+  border-radius: 10px;
+  padding: 9px 12px;
+  background: var(--spotify-field);
+  color: inherit;
+  font: inherit;
+  font-weight: 400;
+}
+.spotify-redirect {
+  overflow-wrap: anywhere;
+  font-family: ui-monospace, monospace;
+  font-size: 14px;
+  user-select: all;
+}
+.spotify-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.spotify-account { background: var(--spotify-group); border-radius: 18px; padding: 16px; }
+.spotify-account p, .spotify-setup p, .spotify-content [role="status"], .spotify-error { font-size: 15px; }
+.spotify-error { color: var(--spotify-error); }
+
+@media (prefers-color-scheme: dark) {
+  .spotify-panel {
+    --spotify-surface: #252527;
+    --spotify-text: #f5f5f7;
+    --spotify-muted: #b2b2ba;
+    --spotify-group: #313135;
+    --spotify-fill: #3c3c40;
+    --spotify-field: #414145;
+    --spotify-line: #56565c;
+    --spotify-link: #75baff;
+    --spotify-error: #ffa19a;
+  }
+}
+
+@media (max-width: 420px) {
+  .spotify-content { padding: 12px; }
+  .spotify-search-row { gap: 7px; }
+  .spotify-panel .spotify-submit { min-width: 0; padding-inline: 12px; }
+  .spotify-results li { padding-inline: 9px; }
+}

@@ -9,10 +9,16 @@ for(const kind of ['tiggo','volvo'])test(`exterior ${kind} tem quatro rodas, mal
   const root=createCar(kind),d=CAR_DIMENSIONS[kind],bounds=new THREE.Box3().setFromObject(root),size=bounds.getSize(new THREE.Vector3());
   assert.equal(root.getObjectsByProperty('name','Pneu com flanco arredondado').length,4);
   assert.ok(Math.abs(size.z-d.length)<.24);assert.ok(size.x>d.width&&size.x<2.1);assert.ok(size.y<d.height+.10&&size.y>d.height-.12);
-  let triangles=0;root.traverse(o=>{if(o instanceof THREE.Mesh){const p=o.geometry.getAttribute('position');for(const value of p.array)assert.ok(Number.isFinite(value));triangles+=(o.geometry.index?.count||p.count)/3;}});
-  assert.ok(triangles<80000,`malha excessiva: ${triangles}`);
+  let triangles=0;root.traverse(o=>{if(o instanceof THREE.Mesh){const p=o.geometry.getAttribute('position');for(const value of p.array)assert.ok(Number.isFinite(value));triangles+=(o.geometry.index?.count||p.count)/3*(o instanceof THREE.InstancedMesh?o.count:1);}});
+  assert.ok(triangles<300000,`malha excessiva: ${triangles}`);
   assert.ok(root.getObjectByName('Carroceria com recortes dos paralamas'));assert.ok(root.getObjectByName('Para-brisa curvo'));
   if(kind==='tiggo')assert.ok(root.getObjectByName('Emblema Chery'));else assert.ok(root.getObjectByName('Iron mark Volvo'));
+  // Exterior winding must face outward: the normal/depth pass uses front faces.
+  // Inward winding produced blotches on the nose and windshield in cached occlusion.
+  const meanNormal=(name,axis)=>{const n=root.getObjectByName(name).geometry.attributes.normal;let sum=0;for(let i=0;i<n.count;i++)sum+=n.getComponent(i,axis);return sum/n.count;};
+  assert.ok(meanNormal('Para-choque dianteiro esculpido',2)>.7);
+  assert.ok(meanNormal('Para-brisa curvo',2)>.4);
+  if(kind==='volvo')assert.ok(meanNormal('Painel frontal fechado EX30',2)>.7);
   root.updateMatrixWorld(true);
   const sightline=new THREE.Raycaster(new THREE.Vector3(-.38,1.25,3),new THREE.Vector3(0,0,-1));
   const opaque=sightline.intersectObject(root,true).find(hit=>!hit.object.material.transparent);

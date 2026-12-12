@@ -1,13 +1,17 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { cycleLight } from './day-night';
+import { fixtureLight, fixtureSurface } from './light-fixtures';
+import { applySurfaceUVs } from './surface-materials';
 import { getRoom, type RoomId } from './rooms';
 import architecture from './architecture.json';
 import { addKitchenDetails } from './kitchen';
-import { createCar } from './cars';
+import { createCar, type CarKind } from './cars';
 import { createOfficeDoor,addOfficeLavabo,addGuestLavabo } from './office-door';
+import { batchStaticMeshes } from './optimize-scene';
 
 type Materials=Record<string,THREE.MeshStandardMaterial>;
+type LivingFixture = 'dining-buffet' | 'dining-pendant';
 /** Furniture, joinery and landscape reconstructed as geometry from Imagens Geradas. */
 export function addReferenceScenes(scene:THREE.Scene,m:Materials){
   const root=new THREE.Group();root.name='Projeto de decoração · imagens de referência';scene.add(root);
@@ -26,7 +30,20 @@ export function addReferenceScenes(scene:THREE.Scene,m:Materials){
   const box=(name:string,x:number,y:number,z:number,w:number,h:number,d:number,material:THREE.Material=m.oak,r=0)=>mesh(name,r?new RoundedBoxGeometry(w,h,d,2,Math.min(r,w/3,h/3,d/3)):new THREE.BoxGeometry(w,h,d),material,x,y,z);
   const cylinder=(name:string,x:number,y:number,z:number,rt:number,rb:number,h:number,material:THREE.Material)=>mesh(name,new THREE.CylinderGeometry(rt,rb,h,24),material,x,y,z);
   const tube=(name:string,points:THREE.Vector3[],radius:number,material:THREE.Material)=>mesh(name,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),18,radius,6,false),material,0,0,0);
-  const point=(id:RoomId,x:number,y:number,z:number,power=2.5)=>{const light=cycleLight(new THREE.PointLight('#ffdfac',0,2.8,2),.04,power);light.position.set(x,y,z);const room=getRoom(id)!;light.userData.bakeBounds={...room.bounds,y1:0,y2:room.height};parent.add(light);};
+  const point=(id:RoomId,fixture:string,x:number,y:number,z:number,power:number,container=parent)=>{
+    const light=fixtureLight(cycleLight(new THREE.PointLight('#ffdfac',0,2.8,2),.04,power),fixture);
+    light.position.set(x,y,z);
+    const room=getRoom(id)!;
+    light.userData.bakeBounds={...room.bounds,y1:0,y2:room.height};
+    container.add(light);
+  };
+  const replacementGroup=(name:string,room:RoomId)=>{
+    const group=new THREE.Group();
+    group.name=name;
+    group.userData.batchBoundary=true;
+    groups.get(room)!.add(group);
+    return group;
+  };
   const bookColors=['#e7dfce','#ae9b80','#685f51','#c0a56d','#48616a','#a35d48','#d4c4a5','#818a73'];
   const books=(x:number,y:number,z:number,count:number,axis:'x'|'z'='x')=>{
     let cursor=0;
@@ -77,66 +94,135 @@ export function addReferenceScenes(scene:THREE.Scene,m:Materials){
   box('Estante verde - armário inferior',7.24,.48,2.59,.42,.80,1.90,m.sage,.008);
   for(const z of [2.115,3.065]){box('Porta verde emoldurada',7.458,.49,z,.025,.70,.91,m.sage,.009);cylinder('Puxador dourado',7.48,.59,z,.015,.015,.02,m.brass).rotation.z=Math.PI/2;}
   for(const y of [.91,1.38,1.85,2.32,2.68])box('Prateleira verde',7.24,y,2.59,.43,.035,1.93,m.sage);
+  const sageFittings = new THREE.Group();
+  sageFittings.name = 'office-sage';
+  sageFittings.userData.batchBoundary = true;
+  sageFittings.add(...greenBookcase.children);
+  greenBookcase.add(sageFittings);
+  const sageDecor = new THREE.Group();
+  sageDecor.name = 'Decoração original da estante verde';
+  sageDecor.userData.batchBoundary = true;
+  greenBookcase.add(sageDecor);
+  parent=sageDecor;
   for(const y of [.9275,1.3975,1.8675,2.3375])books(7.25,y,1.78,18,'z');
   parent=groups.get('office')!;
-  const officeWood=new THREE.Group();officeWood.name='Estantes na parede do fundo do escritório';parent.add(officeWood);officeWood.position.z=-.17;parent=officeWood;
+  const officeWood=new THREE.Group();officeWood.name='Estantes na parede do fundo do escritório';parent.add(officeWood);officeWood.position.z=-.17;
+  const oakFittings = new THREE.Group();
+  oakFittings.name = 'office-shelves';
+  oakFittings.userData.batchBoundary = true;
+  const oakDecor = new THREE.Group();
+  oakDecor.name = 'Decoração e perfis originais das prateleiras';
+  oakDecor.userData.batchBoundary = true;
+  officeWood.add(oakFittings,oakDecor);
+  parent=oakFittings;
   box('Fundo em carvalho das estantes',8.55,1.86,1.78,2.12,1.47,.035,m.oak);
-  for(const y of [1.15,1.62,2.09,2.56]){
+  for(const [index,y] of [1.15,1.62,2.09,2.56].entries()){
+    const fixture=`office-shelf-${index+1}`;
+    parent=oakFittings;
     box('Prateleira flutuante em carvalho',8.55,y,1.90,2.18,.045,.25,m.oak,.008);
-    box('LED sob prateleira escritório',8.55,y-.027,1.982,2.05,.009,.008,m.light);
+    parent=oakDecor;
+    fixtureSurface(box('LED sob prateleira escritório',8.55,y-.027,1.982,2.05,.009,.008,m.light),fixture);
+    point('office',fixture,8.55,y-.065,2.065,1.1,officeWood);
     books(7.68,y+.025,1.91,9);books(8.80,y+.025,1.91,4);
   }
   vase(9.25,2.12,1.92,.075,.17);vase(9.03,2.59,1.90,.09,.19);
   trailingPlant(7.76,2.59,1.92,.63);trailingPlant(9.22,1.18,1.92,.5);
-  point('office',8.55,1.75,2.05,2.8);point('office',7.50,1.6,2.3,1.6);
-
-  parent=groups.get('office')!;
-
   // Master: wood headboard, upholstered bed (loose object), slats, vanity and lit oval mirror.
-  parent=groups.get('master')!;
+  const master=groups.get('master')!;
+  const masterHeadboard=replacementGroup('Cabeceira original do quarto principal','master');
+  parent=masterHeadboard;
   box('Cabeceira corrida em carvalho',5.12,.65,.30,3.14,1.15,.09,m.oak,.012);
-  box('Luz linear da cabeceira',5.12,1.235,.33,3.10,.015,.018,m.light);
+  fixtureSurface(box('Luz linear da cabeceira',5.12,1.235,.33,3.10,.015,.018,m.light),'master-headboard');
+  parent=master;
+  for(const x of [4.2,5.12,6.04])point('master','master-headboard',x,1.28,.37,.6);
   box('Penteadeira flutuante',6.49,.79,2.15,.40,.10,1.75,m.oak,.018);
   for(let i=0;i<39;i++)box('Ripa clara atrás da penteadeira',6.70,1.45,.52+i*.073,.025,2.70,.028,m.cabinetLight);
-    for(const y of [1.65,2.12]){box('Prateleira da penteadeira',6.54,y,2.98,.32,.035,.62,m.cabinetLight,.008);box('LED da penteadeira',6.43,y-.024,2.98,.015,.008,.55,m.light);}
+  for(const [index,y] of [1.65,2.12].entries()){
+    const fixture=`master-vanity-shelf-${index+1}`;
+    box('Prateleira da penteadeira',6.54,y,2.98,.32,.035,.62,m.cabinetLight,.008);
+    fixtureSurface(box('LED da penteadeira',6.43,y-.024,2.98,.015,.008,.55,m.light),fixture);
+    point('master',fixture,6.38,y-.055,2.98,.65);
+  }
   trailingPlant(6.53,2.14,2.95,.40);vase(6.49,.85,2.48,.05,.15);
   const ovalPoints:THREE.Vector3[]=[];for(let i=0;i<=72;i++){const t=i/72*Math.PI*2;ovalPoints.push(new THREE.Vector3(6.674,1.60+Math.cos(t)*.80,2.01+Math.sin(t)*.27));}
-  tube('Contorno luminoso do espelho oval',ovalPoints,.012,m.light);
+  fixtureSurface(tube('Contorno luminoso do espelho oval',ovalPoints,.012,m.light),'master-vanity-mirror');
   const mirror=mesh('Espelho oval da penteadeira',new THREE.CircleGeometry(1,48),new THREE.MeshStandardMaterial({color:'#b7c4ba',metalness:.98,roughness:.07}),6.685,1.60,2.01);mirror.rotation.y=-Math.PI/2;mirror.scale.set(.27,.80,1);
+  fixtureSurface(mirror,'master-vanity-mirror');
   box('Porta de correr branca do closet',3.55,1.19,3.04,.045,2.20,.78,m.white,.008);
   box('Trilho preto da porta de correr',3.60,2.40,2.55,.045,.045,1.85,m.black);
   box('Puxador preto do closet',3.60,1.15,2.83,.045,.45,.025,m.black);
-  point('master',4.0,.85,.73,2.2);point('master',6.19,.85,.73,2.2);point('master',6.52,1.75,2.1,1.6);
+  point('master','master-vanity-mirror',6.52,1.75,2.1,1.6);
 
   // Living/dining: staggered bookshelves, oak buffet, console, art and rattan pendant.
-  parent=groups.get('living')!;
+  const living=groups.get('living')!;
+  parent=living;
   box('Aparador atrás do sofá',9.56,.70,17.20,.16,.10,2.70,m.oak,.018);
   for(const z of [16.05,18.35])box('Apoio do aparador',9.56,.37,z,.06,.61,.06,m.oak);
   frame(9.64,2.05,16.82,.65,.92,true);frame(9.64,2.05,18.0,.65,.92,true);
   trailingPlant(9.56,.75,18.31,.5);vase(9.56,.75,16.1,.07,.22);
   const library=new THREE.Group();library.name='Estante e buffet na parede de fundo';parent.add(library);library.rotation.y=Math.PI/2;library.position.set(-5.57,0,22.58);parent=library;
+  const buffetFallback = new THREE.Group();
+  buffetFallback.userData.batchBoundary = true;
+  library.add(buffetFallback);
+  parent=buffetFallback;
   box('Buffet do jantar em carvalho',9.54,.49,13.96,.40,.82,2.36,m.oak,.015);
   for(const z of [13.15,13.96,14.77])box('Fresta entre portas do buffet',9.325,.49,z,.006,.72,.01,m.wood);
+  parent=library;
   for(const [y,z,length] of [[1.45,13.25,.96],[1.87,14.05,2.32],[2.29,13.90,2.24],[2.70,14.13,2.15]]){
     box('Estante suspensa do jantar',9.60,y,z,.27,.042,length,m.oak,.008);
     books(9.56,y+.025,z-length*.42,Math.floor(length*5),'z');
   }
   trailingPlant(9.58,2.723,14.88,.63);trailingPlant(9.58,1.893,13.65,.45);vase(9.58,.90,13.1,.08,.21);
-  parent=groups.get('living')!;
-  box('Fundo iluminado atrás da TV',6.59,1.55,17.40,.025,1.10,1.75,m.light,.012);
-  box('Face do televisor',6.63,1.55,17.40,.035,.99,1.65,m.black,.015);
-  box('Soundbar',6.91,.592,17.40,.14,.075,.90,m.black,.018);
+  parent=living;
+  fixtureSurface(box('Fundo iluminado atrás da TV',6.59,1.55,17.40,.025,1.10,1.75,m.light,.012),'living-tv-backlight');
+  const tv = box('Face do televisor',6.63,1.55,17.40,.035,.99,1.65,m.black,.015);
+  tv.userData.dynamic = true;
+  const pendantFallback = new THREE.Group();
+  pendantFallback.userData.batchBoundary = true;
+  living.add(pendantFallback);
+  parent=pendantFallback;
   const profile=[new THREE.Vector2(.42,0),new THREE.Vector2(.43,.10),new THREE.Vector2(.40,.23),new THREE.Vector2(.30,.37),new THREE.Vector2(.12,.45)];
-  mesh('Pendente de fibra natural',new THREE.LatheGeometry(profile,48),m.cane,8.05,2.25,14.60);
+  const shade = fixtureSurface(mesh('Pendente de fibra natural',new THREE.LatheGeometry(profile,48),m.cane,8.05,2.25,14.60),'living-pendant');
+  shade.updateWorldMatrix(true, false);
+  applySurfaceUVs(shade);
+  const pendant = fixtureLight(new THREE.SpotLight('#ffd198', 0, 3.2, Math.PI * .28, .85, 2),'living-pendant');
+  pendant.name = 'Luz do pendente do jantar';
+  pendant.position.set(8.05, 2.24, 14.60);
+  pendant.target.position.set(8.05, .75, 14.60);
+  pendant.visible = false;
+  living.add(pendant, pendant.target);
   for(let i=0;i<48;i++){
     const angle=i/48*Math.PI*2,points=profile.map(p=>new THREE.Vector3(8.05+Math.cos(angle)*p.x,2.25+p.y,14.60+Math.sin(angle)*p.x));tube('Trama vertical do pendente',points,.0035,m.oak);
   }
   for(const y of [2.29,2.37,2.45,2.53,2.61]){const r=y<2.45?.425:.34;const ring=mesh('Trama circular do pendente',new THREE.TorusGeometry(r,.003,4,40),m.oak,8.05,y,14.60);ring.rotation.x=Math.PI/2;}
   cylinder('Cabo do pendente',8.05,3.60,14.60,.005,.005,1.80,m.black);cylinder('Canopla',8.05,4.50,14.60,.06,.06,.025,m.black);
-  point('living',6.89,1.55,17.4,2.0);point('living',8.05,2.40,14.60,4.0);
+  parent=living;
+  point('living','living-tv-backlight',6.89,1.55,17.4,2.0);
+
+  const setLivingFurniture = (key:LivingFixture, model:THREE.Object3D) => {
+    const mount = new THREE.Group();
+    mount.name = key;
+    mount.userData.batchBoundary = true;
+    if (key === 'dining-buffet') {
+      mount.position.set(8.39,.08,13.04);
+      mount.rotation.y = -Math.PI;
+      buffetFallback.visible = false;
+    } else {
+      mount.position.copy(shade.position);
+      // The original shade still provides a stable target for the dining light controls.
+      pendantFallback.visible = false;
+      model.traverse(object=>{
+        if(object instanceof THREE.Mesh) fixtureSurface(object,'living-pendant');
+      });
+    }
+    mount.add(model);
+    living.add(mount);
+    mount.updateWorldMatrix(true, true);
+  };
 
   // Winter garden: full-height sliding glass, raised bed, stone wall, tree and planting.
-  parent=groups.get('winter')!;const g=architecture.lightwell,cx=(g.x1+g.x2)/2,cz=(g.z1+g.z2)/2;
+  const winterLandscaping=replacementGroup('Paisagismo original do jardim de inverno','winter');
+  parent=winterLandscaping;const g=architecture.lightwell,cx=(g.x1+g.x2)/2,cz=(g.z1+g.z2)/2;
   box('Canteiro elevado do jardim de inverno',cx,.13,cz,g.x2-g.x1-.20,.18,g.z2-g.z1-.20,mat('#846342'));
   box('Seixos vermelhos do jardim de inverno',cx,.23,cz,g.x2-g.x1-.24,.025,g.z2-g.z1-.24,mat('#915941'));
   for(const x of [g.x1+.11,g.x2-.11])box('Borda de madeira do canteiro',x,.245,cz,.035,.11,g.z2-g.z1-.20,m.oak);
@@ -164,21 +250,33 @@ export function addReferenceScenes(scene:THREE.Scene,m:Materials){
   }
   foliage('Folhagens tropicais do jardim ampliado',tropical);
   for(let i=0;i<5;i++){const stone=mesh('Passo de pedra do jardim de inverno',new THREE.CylinderGeometry(.20,.21,.035,10),mat('#c3bca8'),g.x1+.44,.278,g.z1+.38+i*.57);stone.scale.z=.80;}
+  parent=groups.get('winter')!;
   for(const y of [.07,2.40])box('Trilho da porta de vidro do jardim',g.x1,y,cz,.10,.035,g.z2-g.z1,m.black);
   for(const z of [g.z1+.07,g.z2-.07])box('Batente lateral da porta do jardim',g.x1,1.23,z,.08,2.35,.035,m.black);
   box('Montante central da porta de correr',g.x1-.025,1.23,cz,.045,2.33,.025,m.black);
   const handle=mesh('Puxador da porta do jardim',new THREE.TorusGeometry(.045,.007,6,20,Math.PI*1.6),m.black,g.x1-.072,1.10,cz+.16);handle.rotation.y=Math.PI/2;
-  point('winter',g.x1+.25,.38,g.z1+.20,1.8);point('winter',g.x2-.20,1.8,cz,1.3);
+  const gardenFloorSpot='winter-floor-spot';
+  fixtureSurface(cylinder('Corpo do balizador do jardim de inverno',g.x1+.25,.285,g.z1+.20,.053,.053,.045,m.black),gardenFloorSpot);
+  fixtureSurface(cylinder('Lente do balizador do jardim de inverno',g.x1+.25,.312,g.z1+.20,.038,.038,.015,m.light),gardenFloorSpot);
+  point('winter',gardenFloorSpot,g.x1+.25,.38,g.z1+.20,1.8);
+  const gardenWallSpot='winter-wall-spot';
+  fixtureSurface(box('Arandela do jardim de inverno',g.x2-.18,1.8,cz,.065,.10,.115,m.black,.006),gardenWallSpot);
+  fixtureSurface(box('Difusor da arandela do jardim de inverno',g.x2-.216,1.8,cz,.012,.045,.085,m.light,.003),gardenWallSpot);
+  point('winter',gardenWallSpot,g.x2-.24,1.8,cz,1.3);
 
   parent=groups.get('corridor')!;
-  box('Rodapé iluminado da circulação',5.735,.13,6.20,.012,.025,5.10,m.light);
-  point('corridor',5.86,.24,5.1,1.6);point('corridor',5.86,.24,7.8,1.6);
+  fixtureSurface(box('Rodapé iluminado da circulação',5.735,.13,6.20,.012,.025,5.10,m.light),'corridor-baseboard');
+  point('corridor','corridor-baseboard',5.86,.24,5.1,1.6);point('corridor','corridor-baseboard',5.86,.24,7.8,1.6);
   box('Sanca do corredor',5.96,2.75,6.30,.40,.06,5.35,m.white);
-  box('LED na sanca do corredor',6.15,2.71,6.30,.012,.012,5.28,m.light);
+  fixtureSurface(box('LED na sanca do corredor',6.15,2.71,6.30,.012,.012,5.28,m.light),'corridor-cove');
+  for(const z of [5.1,7.8])point('corridor','corridor-cove',6.10,2.65,z,.8);
 
   // Facade concept: two locally modelled SUVs, pale stone and vegetation over the canopy.
   parent=groups.get('garage')!;
-  for(const [kind,x] of [['tiggo',1.75],['volvo',4.38]] as const){const car=createCar(kind);car.position.set(x,.055,17.58);parent.add(car);}
+  const garageCars = new Map<CarKind, THREE.Group>();
+  for(const [kind,x] of [['tiggo',1.75],['volvo',4.38]] as const){
+    const car=createCar(kind);car.position.set(x,.055,17.58);parent.add(car);garageCars.set(kind, car);
+  }
   parent=groups.get('facade')!;
   const hangingLeaves:Array<{x:number;y:number;z:number;size:number}>=[];
   for(let branch=0;branch<61;branch++){
@@ -187,8 +285,17 @@ export function addReferenceScenes(scene:THREE.Scene,m:Materials){
     tube('Jiboia na marquise',points,.0025,mat('#5b713d'));
   }
   foliage('Vegetação pendente da fachada',hangingLeaves);
-  for(const x of [7.0,9.25])point('facade',x,.23,20.40,3.0);
-  for(const [x,z] of [[8.1,22.5],[9.07,22.18]]){point('facade',x-.18,.20,z+.16,4.0);cylinder('Uplight do jardim frontal',x-.18,.08,z+.16,.045,.045,.09,m.black);}
+  for(const [index,x] of [7.0,9.25].entries()){
+    const fixture=`facade-glass-uplight-${index+1}`;
+    fixtureSurface(cylinder('Lente do balizador da fachada',x,.045,20.40,.035,.035,.015,m.light),fixture);
+    point('facade',fixture,x,.23,20.40,3.0);
+  }
+  for(const [index,[x,z]] of [[8.1,22.5],[9.07,22.18]].entries()){
+    const fixture=`facade-garden-uplight-${index+1}`;
+    fixtureSurface(cylinder('Uplight do jardim frontal',x-.18,.08,z+.16,.045,.045,.09,m.black),fixture);
+    fixtureSurface(cylinder('Lente do uplight do jardim frontal',x-.18,.127,z+.16,.033,.033,.009,m.light),fixture);
+    point('facade',fixture,x-.18,.20,z+.16,4.0);
+  }
 
   for(const [x,z] of [[7.0,20.45],[9.25,20.9],[9.55,22.7],[.25,20.7]]){
     const leaves:Array<{x:number;y:number;z:number;size:number}>=[];for(let i=0;i<38;i++){const a=i*2.399;leaves.push({x:x+Math.cos(a)*.22,y:.18+random()*.55,z:z+Math.sin(a)*.24,size:.11+random()*.07});}foliage('Folhagem tropical da fachada',leaves);
@@ -198,7 +305,16 @@ export function addReferenceScenes(scene:THREE.Scene,m:Materials){
   parent=ceiling;
   for(const [id,coordinates] of [['living',[[7.1,16],[9.05,16],[7.1,18.3],[9.05,18.3]]],['office',[[7.8,2.2],[9.1,3.6]]],['master',[[4.2,1.2],[6.1,2.8]]]] as [RoomId,number[][]][]){
     const height=getRoom(id)!.height;
-    for(const [x,z] of coordinates){box('Spot quadrado embutido',x,height-.035,z,.09,.025,.09,m.light,.01);}
+    for(const [index,[x,z]] of coordinates.entries()){
+      const fixture=`${id}-square-spot-${index+1}`;
+      fixtureSurface(box('Spot quadrado embutido',x,height-.035,z,.09,.025,.09,m.light,.01),fixture);
+      point(id,fixture,x,height-.095,z,1.4,groups.get(id)!);
+    }
   }
-  return {root,groups,ceiling,officeDoor};
+  batchStaticMeshes(pendantFallback);
+  pendantFallback.traverse(object=>{
+    if(object instanceof THREE.Mesh&&!object.userData.fixtureId) fixtureSurface(object,'living-pendant');
+  });
+  return {root,groups,ceiling,officeDoor,officeFittings:{sageFittings,oakFittings,sageDecor,oakDecor},
+    reviewFittings:{masterHeadboard,winterLandscaping},garageCars,tv,diningPendant:{light:pendant,shade},setLivingFurniture};
 }
