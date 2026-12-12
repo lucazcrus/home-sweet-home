@@ -72,6 +72,10 @@ def sha256(path: Path) -> str:
 
 
 def safe_archive_extract(repo: Path, revision: str, prefixes: list[str], dest: Path) -> list[str]:
+    # Only use paths that exist in this revision (older branches vary).
+    prefixes = [prefix for prefix in prefixes if git(repo, 'ls-tree', '-r', '--name-only', revision, '--', prefix)]
+    if not prefixes:
+        return []
     # Streaming extraction avoids holding large .blend files in RAM.
     process = subprocess.Popen(
         ['git', '-C', str(repo), 'archive', '--format=tar', revision, *prefixes],
