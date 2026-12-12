@@ -14,3 +14,6 @@ dist/
 .vercel/
 __pycache__/
 *.pyc
+
+# Generated macOS builds
+/dist-mac/
