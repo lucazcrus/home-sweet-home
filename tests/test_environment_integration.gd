@@ -3,6 +3,10 @@ extends SceneTree
 
 const Store = preload("res://scripts/storage/layout_store.gd")
 const Fixtures = preload("res://scripts/interaction/home_fixtures.gd")
+const CABINET_DRAWERS := [
+	"kitchen-island-drawer-upper", "kitchen-island-drawer-middle", "kitchen-island-drawer-lower",
+	"closet-drawer-upper", "closet-drawer-middle", "closet-drawer-lower",
+]
 var _app: Node3D
 var _checks := 0
 var _failures := 0
@@ -31,6 +35,7 @@ func _run() -> void:
 	_test_weather_controls()
 	await _test_fixture_clicks()
 	_test_layouts()
+	_test_cabinet_layouts()
 	await _test_blocked_restore()
 	await _test_candidate_furniture()
 	_test_activity()
@@ -76,7 +81,14 @@ func _test_fixture_clicks() -> void:
 		["primary-shower-door", Vector3(.50, .05, .20)],
 		["primary-vanity-drawer", Vector3(.04, .04, -.45)],
 		["primary-basin-faucet", Vector3(.0, .18, -.34)],
+		["kitchen-island-drawer-upper", Vector3(-.38, .04, .0)],
+		["kitchen-island-drawer-middle", Vector3(-.38, .04, .0)],
+		["kitchen-island-drawer-lower", Vector3(-.38, .04, .0)],
+		["closet-drawer-upper", Vector3(.02, .04, .38)],
+		["closet-drawer-middle", Vector3(.02, .04, .38)],
+		["closet-drawer-lower", Vector3(.02, .04, .38)],
 	]:
+		_app._set_room("kitchen" if str(sample[0]).begins_with("kitchen-") else "bath")
 		_app._fixtures.apply_states({}, true)
 		await _settle()
 		var id := str(sample[0])
@@ -120,14 +132,14 @@ func _test_layouts() -> void:
 	_app._fixtures.apply_states({"primary-shower-door": false, "primary-vanity-drawer": true, "primary-basin-faucet": true}, true)
 	var saved: Dictionary = _app.get_layout().duplicate(true)
 	var checked := Store.validate(saved)
-	_check(checked.ok and checked.layout.environment.fixture_states == saved.environment.fixture_states and checked.layout.environment.weather == "rain", "The unchanged version-1 layout stores weather and all three fixture choices")
+	_check(checked.ok and checked.layout.environment.fixture_states == saved.environment.fixture_states and checked.layout.environment.weather == "rain", "The unchanged version-1 layout stores weather and the complete fixture choices")
 	_app.set_weather("clear", false, true)
 	_app._fixtures.apply_states({}, true)
 	_check(_app._apply_loaded_layout(saved, false) and _app.get_layout() == saved, "The production importer restores the complete new environment state")
 	var old := saved.duplicate(true)
 	old.environment.erase("weather")
 	old.environment.erase("fixture_states")
-	_check(_app._apply_loaded_layout(old, false) and _app._weather_mode == "clear" and _app._fixtures.get_states() == Fixtures.DEFAULT_STATES, "Older files restore clear sky, open shower, closed drawer and faucet off")
+	_check(_app._apply_loaded_layout(old, false) and _app._weather_mode == "clear" and _app._fixtures.get_states() == _app._fixtures.get_default_states(), "Older files restore clear sky, open shower, all drawers closed and faucet off")
 	var baseline: Dictionary = _app.get_layout().duplicate(true)
 	for invalid in [null, false, 42, "storm", [], {}]:
 		var bad := baseline.duplicate(true)
@@ -142,6 +154,32 @@ func _test_layouts() -> void:
 	unknown.objects[0].position[0] += .25
 	unknown.environment.fixture_states["missing-drawer"] = true
 	_check(not _app._apply_loaded_layout(unknown, true) and _app.get_layout() == baseline, "Unknown fixture identities reject the whole layout atomically")
+
+
+func _test_cabinet_layouts() -> void:
+	var baseline: Dictionary = _app.get_layout().duplicate(true)
+	var opened := baseline.duplicate(true)
+	for id: String in CABINET_DRAWERS:
+		opened.environment.fixture_states[id] = true
+	_check(_app._apply_loaded_layout(opened, false), "All six authored cabinetry drawers can be restored open together")
+	_check(_app.get_layout().environment.fixture_states == opened.environment.fixture_states, "The complete layout records each kitchen and closet drawer independently")
+	var persisted: Dictionary = _app.get_layout().duplicate(true)
+	_check(_app._apply_loaded_layout(baseline, false) and _app._apply_loaded_layout(persisted, false), "A saved cabinetry layout restores through the production importer")
+	var legacy := persisted.duplicate(true)
+	for id: String in CABINET_DRAWERS:
+		legacy.environment.fixture_states.erase(id)
+	legacy.environment.fixture_states["primary-basin-faucet"] = true
+	_check(_app._apply_loaded_layout(legacy, false), "A 0.11 layout without cabinetry fields remains accepted")
+	for id: String in CABINET_DRAWERS:
+		_check(not _app._fixtures.is_active(id), "Missing old-layout field returns this drawer to its authored closed pose: " + id)
+	_check(_app._fixtures.is_active("primary-basin-faucet"), "Legacy fixture choices survive introduction of new drawer defaults")
+	var current: Dictionary = _app.get_layout().duplicate(true)
+	var invalid := current.duplicate(true)
+	invalid.environment.fixture_states["closet-drawer-upper"] = 1
+	invalid.environment.fixture_states["kitchen-island-drawer-lower"] = true
+	invalid.objects[0].position[0] += .20
+	_check(not _app._apply_loaded_layout(invalid, true) and _app.get_layout() == current, "An invalid new drawer state preserves every other fixture and furniture pose")
+	_check(_app._apply_loaded_layout(baseline, false), "Cabinetry integration leaves the real home in its original state")
 
 
 func _test_blocked_restore() -> void:

@@ -228,7 +228,7 @@ geometry. Replacement provenance and hashes are stored beside each manifest.
 
 | Set | Triangles | Material surfaces | Scope |
 | --- | ---: | ---: | --- |
-| Kitchen | 113,116 | 42 | Complete reviewed assembly, including three shared stools |
+| Kitchen | 116,452 | 51 | Reviewed fixed assembly, three hollow moving island drawers and three shared stools |
 | Primary bedroom | 235,528 | 47 | Furniture, headboard and retained room context |
 | Guest bedroom | 61,472 | 12 | Bed and nightstand |
 | Office | 207,720 | 68 | Furniture, fixed fittings and reviewed animated door |

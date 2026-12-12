@@ -22,6 +22,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST))
 	_test_source_partition(manifest)
+	_test_joinery_partition(manifest)
 	_check(manifest.objects.is_empty() and manifest.replaced_architecture.is_empty(), "Closet authoring does not rename furniture or replace house walls")
 	_check(not manifest.design.original_wardrobe_exists, "The wardrobe is explicitly recorded as a new design, absent from the historical source")
 	_world = World.new()
@@ -58,9 +59,11 @@ func _run() -> void:
 		if str(entry.id) == "closet-north-joinery":
 			_test_materials(node)
 			_test_joinery_physics(node)
-		else:
+		elif str(entry.id) == "closet-door-context":
 			_check(_body_at(node, Vector3(3.55, 1.19, 3.04)), "The source sliding leaf retains its original physical pose")
 			_check(not _body_at(node, Vector3(3.46, 1.20, 2.35)), "The original central bedroom doorway stays clear")
+		else:
+			await _test_drawer_geometry(node, entry, manifest)
 	_check(total_triangles == int(manifest.budget.triangles) and total_surfaces == int(manifest.budget.surface_count), "The closet budget includes both the new wardrobe and reclassified doorway")
 	_check(total_triangles < 80000 and total_surfaces < 30, "The whole closet remains under 80,000 triangles and 30 surfaces")
 	_test_residual_and_lights(manifest)
@@ -107,6 +110,45 @@ func _test_source_partition(manifest: Dictionary) -> void:
 	_check(FileAccess.get_sha256(str(replacement.replacement)) == str(replacement.geometry.sha256), "The retained bedroom geometry is the manifested replacement")
 
 
+func _test_joinery_partition(manifest: Dictionary) -> void:
+	# Compare actual GLB attribute bytes, including the original three fronts
+	# and their pulls. Semantic material names survive the new per-file remap.
+	var records: Array[String] = []
+	var added := 0
+	for entry: Dictionary in manifest.assets:
+		if str(entry.id) == "closet-door-context":
+			continue
+		var glb := _read_glb(str(entry.asset))
+		for mesh: Dictionary in glb.document.meshes:
+			for primitive: Dictionary in mesh.primitives:
+				var material := str(glb.document.materials[int(primitive.material)].name)
+				var index_count := int(glb.document.accessors[int(primitive.indices)].count)
+				if material == "closet_drawer_interior":
+					added += index_count / 3
+					continue
+				for offset in range(0, index_count, 3):
+					var record := material.to_utf8_buffer()
+					record.append(0)
+					var indices: Array[int] = []
+					for corner in 3:
+						indices.append(_accessor_element(glb, int(primitive.indices), offset + corner).decode_u32(0))
+					for key: String in ["positions", "normals", "uvs"]:
+						record.append_array(key.to_utf8_buffer())
+						record.append(0)
+						var semantic := str({"positions": "POSITION", "normals": "NORMAL", "uvs": "TEXCOORD_0"}[key])
+						for index: int in indices:
+							record.append_array(_accessor_element(glb, int(primitive.attributes[semantic]), index))
+					var context := HashingContext.new()
+					context.start(HashingContext.HASH_SHA256)
+					context.update(record)
+					records.append(context.finish().hex_encode())
+	records.sort()
+	var digest := "".join(records).sha256_text()
+	_check(records.size() == 60716 and digest == "1e104ce631967cb182ac0337fa6bdfee28750a9e41e0942f06bc125bbd093474", "Every retained fixed board, garment, drawer front and pull preserves its original position, normal, UV and material exactly once")
+	_check(added == 3600 and 61616 - records.size() == 900, "Only three solid drawer placeholders are removed; twelve hollow-box panels are added")
+	_check(digest == str(manifest.joinery_partition.retained_triangle_multiset_sha256), "The recorded wardrobe partition matches independently measured GLB attributes")
+
+
 func _test_materials(node: Node3D) -> void:
 	var textured := 0
 	var proper_maps := true
@@ -138,7 +180,8 @@ func _test_materials(node: Node3D) -> void:
 
 func _test_joinery_physics(node: Node3D) -> void:
 	_check(_body_at(node, Vector3(1.08, 1.50, .53)), "The actual 24 mm cabinet divider is solid")
-	_check(_body_at(node, Vector3(1.42, .525, .794)), "Closed drawers keep a physical front")
+	_check(not _body_at(node, Vector3(1.42, .525, .794)), "The fixed wardrobe no longer duplicates a moving drawer front")
+	_check(not _body_at(node, Vector3(1.42, .525, .516)), "The former solid drawer placeholder is removed from fixed collision")
 	_check(_body_at(node, Vector3(2.12, 1.16, .53)), "Shelf collision follows the real horizontal board")
 	_check(not _body_at(node, Vector3(.675, 1.45, .535)), "Hanging shirts are visual details, without physical cloth shapes")
 	_check(not _body_at(node, Vector3(.675, 1.945, .535)), "The small hanging hardware does not add physics complexity")
@@ -147,6 +190,45 @@ func _test_joinery_physics(node: Node3D) -> void:
 	var measured := _imported_bounds(node)
 	_check(measured.position.x >= .299 and measured.end.x <= 3.321 and measured.end.z <= .835, "Drawer pulls and clothing remain inside the documented closet envelope")
 	_check(1.59 - measured.end.z >= .755, "The built wardrobe preserves the documented north aisle width")
+
+
+func _test_drawer_geometry(node: Node3D, entry: Dictionary, manifest: Dictionary) -> void:
+	var fixture: Dictionary
+	for definition: Dictionary in manifest.fixtures:
+		if str(definition.asset_id) == str(entry.id):
+			fixture = definition
+	_check(not fixture.is_empty() and fixture.id == entry.id and fixture.type == "slide" and not fixture.default_active, "Each existing drawer has its own initially closed slide definition: " + str(entry.id))
+	if fixture.is_empty():
+		return
+	var height := float(entry.local_bounds.min[1]) + .113
+	_check(_body_at(node, Vector3(1.42, height, .794)), "The moving drawer owns its original physical front: " + str(entry.id))
+	_check(_body_at(node, Vector3(1.42, height - .103, .53)) and _body_at(node, Vector3(1.123, height, .53)) and _body_at(node, Vector3(1.717, height, .53)) and _body_at(node, Vector3(1.42, height, .284)), "A physical bottom, back and two side panels form the real drawer box: " + str(entry.id))
+	_check(not _body_at(node, Vector3(1.42, height, .50)) and not _body_at(node, Vector3(1.42, height + .07, .70)), "The visible drawer interior is actually hollow: " + str(entry.id))
+	var touching_fixed := false
+	var fixed := _world.get_node("closet-north-joinery")
+	for shape: CollisionShape3D in node.find_children("*", "CollisionShape3D", true, false):
+		var inset := BoxShape3D.new()
+		inset.size = (shape.shape as BoxShape3D).size - Vector3.ONE * .002
+		var query := PhysicsShapeQueryParameters3D.new()
+		query.shape = inset
+		query.transform = shape.global_transform
+		query.collision_mask = 1
+		for hit: Dictionary in _world.get_world_3d().direct_space_state.intersect_shape(query, 64):
+			touching_fixed = touching_fixed or fixed.is_ancestor_of(hit.collider)
+	_check(not touching_fixed, "Closed moving panels have clearance from the retained wardrobe carcass: " + str(entry.id))
+	var measured := _imported_bounds(node)
+	_check(is_equal_approx(measured.position.x, 1.0995) and is_equal_approx(measured.end.x, 1.7405) and is_equal_approx(measured.end.z, .833), "The source front and handle keep their exact closed silhouette: " + str(entry.id))
+	var offset := Vector3(fixture.offset[0], fixture.offset[1], fixture.offset[2])
+	_check(offset.is_equal_approx(Vector3(0, 0, .28)) and 1.59 - measured.end.z - offset.z >= .4769, "Full opening retains the documented 0.477 m clearance to the north partition: " + str(entry.id))
+	var rest := node.transform
+	node.position += offset
+	await physics_frame
+	await physics_frame
+	_check(_body_at(node, Vector3(1.42, height, .794) + offset) and not _body_at(node, Vector3(1.42, height, .794)), "The actual collision follows the translated drawer, leaving the old front clear: " + str(entry.id))
+	_check(not _body_at(node, Vector3(1.42, height, .50) + offset), "The open drawer still exposes its unobstructed inner cavity: " + str(entry.id))
+	node.transform = rest
+	await physics_frame
+	await physics_frame
 
 
 func _test_residual_and_lights(manifest: Dictionary) -> void:

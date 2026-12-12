@@ -149,8 +149,17 @@ func _run() -> void:
         push_error("The exported runtime is missing weather, vegetation or interactive fittings.")
         quit(1)
         return
-    if current_scene._fixtures.get_states().size() != 3 or current_scene._weather.get_weather() != "clear":
+    if current_scene._fixtures.get_states().size() != 9 or current_scene._weather.get_weather() != "clear":
         push_error("The exported environment has unexpected fixture or weather defaults.")
+        quit(1)
+        return
+    var cabinetry := {{"kitchen-island-drawer-upper": true, "closet-drawer-upper": true}}
+    if not current_scene._fixtures.apply_states(cabinetry, true):
+        push_error("The exported cabinetry could not open using its authored clearances.")
+        quit(1)
+        return
+    if not current_scene.world.get_node("kitchen-island-drawer-upper").position.is_equal_approx(Vector3(-0.34, 0, 0)) or not current_scene.world.get_node("closet-drawer-upper").position.is_equal_approx(Vector3(0, 0, 0.28)):
+        push_error("The exported cabinetry did not reach its authored open poses.")
         quit(1)
         return
     current_scene.set_weather("rain", false, true)

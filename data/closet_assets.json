@@ -72,15 +72,25 @@
     "triangle_multiset_sha256": "60b13be3a6cda97a41233c6c275acffe2fe397b2838c8139c3d59f185818b98b",
     "all_source_attributes_retained_exactly": true
   },
+  "joinery_partition": {
+    "previous_asset_sha256": "717095cba4393fcb19537652c917a19d14b6b3c5a7039c98f7042affcf796a1d",
+    "previous_triangles": 61616,
+    "removed_solid_triangles": 900,
+    "retained_triangles": 60716,
+    "retained_components": 317,
+    "retained_triangle_multiset_sha256": "1e104ce631967cb182ac0337fa6bdfee28750a9e41e0942f06bc125bbd093474",
+    "added_hollow_panel_triangles": 3600,
+    "all_retained_attributes_unchanged": true
+  },
   "objects": {},
   "assets": [
     {
-      "triangles": 61616,
+      "triangles": 59432,
       "surface_count": 14,
-      "component_count": 320,
+      "component_count": 305,
       "texture_count": 6,
-      "bytes": 4477432,
-      "sha256": "717095cba4393fcb19537652c917a19d14b6b3c5a7039c98f7042affcf796a1d",
+      "bytes": 4402748,
+      "sha256": "27dac1042e0cd57614ce5678c7f72fa8d9ed88e0f0e1d3a9870638ad804316a4",
       "materials": [
         "closet_oak",
         "closet_sand_lacquer",
@@ -106,7 +116,7 @@
         "max": [
           3.319999933242798,
           2.4800000190734863,
-          0.8330000042915344
+          0.8180000185966492
         ]
       },
       "id": "closet-north-joinery",
@@ -647,114 +657,6 @@
             0.0,
             1.0
           ]
-        },
-        {
-          "center": [
-            1.42,
-            0.285,
-            0.516
-          ],
-          "size": [
-            0.61,
-            0.222,
-            0.48
-          ],
-          "rotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ]
-        },
-        {
-          "center": [
-            1.42,
-            0.285,
-            0.794
-          ],
-          "size": [
-            0.641,
-            0.226,
-            0.022
-          ],
-          "rotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ]
-        },
-        {
-          "center": [
-            1.42,
-            0.525,
-            0.516
-          ],
-          "size": [
-            0.61,
-            0.222,
-            0.48
-          ],
-          "rotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ]
-        },
-        {
-          "center": [
-            1.42,
-            0.525,
-            0.794
-          ],
-          "size": [
-            0.641,
-            0.226,
-            0.022
-          ],
-          "rotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ]
-        },
-        {
-          "center": [
-            1.42,
-            0.765,
-            0.516
-          ],
-          "size": [
-            0.61,
-            0.222,
-            0.48
-          ],
-          "rotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ]
-        },
-        {
-          "center": [
-            1.42,
-            0.765,
-            0.794
-          ],
-          "size": [
-            0.641,
-            0.226,
-            0.022
-          ],
-          "rotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ]
         }
       ],
       "cast_shadows": true,
@@ -863,6 +765,450 @@
           ]
         }
       ]
+    },
+    {
+      "triangles": 1628,
+      "surface_count": 3,
+      "component_count": 8,
+      "texture_count": 3,
+      "bytes": 376016,
+      "sha256": "3e474177a7ad1e6a770b3fba2f1e4cd850a6622428dcd91e8cb32977071f3afd",
+      "materials": [
+        "closet_oak",
+        "closet_graphite_hardware",
+        "closet_drawer_interior"
+      ],
+      "local_bounds": {
+        "min": [
+          1.0994999408721924,
+          0.1720000058412552,
+          0.2759999930858612
+        ],
+        "max": [
+          1.7404999732971191,
+          0.39800000190734863,
+          0.8330000042915344
+        ]
+      },
+      "id": "closet-drawer-lower",
+      "label": "Lower closet drawer",
+      "asset": "res://assets/bathrooms/closet-drawer-lower.glb",
+      "room": "bath",
+      "category": "decor",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation_degrees": [
+        0,
+        0,
+        0
+      ],
+      "material_profile": "authored",
+      "collision": true,
+      "collision_parts": [
+        {
+          "center": [
+            1.42,
+            0.285,
+            0.794
+          ],
+          "size": [
+            0.641,
+            0.226,
+            0.022
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            1.42,
+            0.182,
+            0.5295
+          ],
+          "size": [
+            0.61,
+            0.016,
+            0.507
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            1.123,
+            0.284,
+            0.5295
+          ],
+          "size": [
+            0.016,
+            0.188,
+            0.507
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            1.717,
+            0.284,
+            0.5295
+          ],
+          "size": [
+            0.016,
+            0.188,
+            0.507
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            1.42,
+            0.284,
+            0.284
+          ],
+          "size": [
+            0.578,
+            0.188,
+            0.016
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ],
+      "cast_shadows": true,
+      "design_addition": true,
+      "interior_bounds": {
+        "min": [
+          1.131,
+          0.19,
+          0.292
+        ],
+        "max": [
+          1.709,
+          0.378,
+          0.783
+        ]
+      }
+    },
+    {
+      "triangles": 1628,
+      "surface_count": 3,
+      "component_count": 8,
+      "texture_count": 3,
+      "bytes": 376024,
+      "sha256": "80f21153b2999a2b6caa2c5423b9a66de63c56ff4289a1744b64abd5849d3f6c",
+      "materials": [
+        "closet_oak",
+        "closet_graphite_hardware",
+        "closet_drawer_interior"
+      ],
+      "local_bounds": {
+        "min": [
+          1.0994999408721924,
+          0.41200000047683716,
+          0.2759999930858612
+        ],
+        "max": [
+          1.7404999732971191,
+          0.6380000114440918,
+          0.8330000042915344
+        ]
+      },
+      "id": "closet-drawer-middle",
+      "label": "Middle closet drawer",
+      "asset": "res://assets/bathrooms/closet-drawer-middle.glb",
+      "room": "bath",
+      "category": "decor",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation_degrees": [
+        0,
+        0,
+        0
+      ],
+      "material_profile": "authored",
+      "collision": true,
+      "collision_parts": [
+        {
+          "center": [
+            1.42,
+            0.525,
+            0.794
+          ],
+          "size": [
+            0.641,
+            0.226,
+            0.022
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            1.42,
+            0.422,
+            0.5295
+          ],
+          "size": [
+            0.61,
+            0.016,
+            0.507
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            1.123,
+            0.524,
+            0.5295
+          ],
+          "size": [
+            0.016,
+            0.188,
+            0.507
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            1.717,
+            0.524,
+            0.5295
+          ],
+          "size": [
+            0.016,
+            0.188,
+            0.507
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            1.42,
+            0.524,
+            0.284
+          ],
+          "size": [
+            0.578,
+            0.188,
+            0.016
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ],
+      "cast_shadows": true,
+      "design_addition": true,
+      "interior_bounds": {
+        "min": [
+          1.131,
+          0.43,
+          0.292
+        ],
+        "max": [
+          1.709,
+          0.618,
+          0.783
+        ]
+      }
+    },
+    {
+      "triangles": 1628,
+      "surface_count": 3,
+      "component_count": 8,
+      "texture_count": 3,
+      "bytes": 376012,
+      "sha256": "676ab1e6b8aab01f1cf42941104bf8e6206298e31932b4afd6468c2189a06d9b",
+      "materials": [
+        "closet_oak",
+        "closet_graphite_hardware",
+        "closet_drawer_interior"
+      ],
+      "local_bounds": {
+        "min": [
+          1.0994999408721924,
+          0.6520000100135803,
+          0.2759999930858612
+        ],
+        "max": [
+          1.7404999732971191,
+          0.878000020980835,
+          0.8330000042915344
+        ]
+      },
+      "id": "closet-drawer-upper",
+      "label": "Upper closet drawer",
+      "asset": "res://assets/bathrooms/closet-drawer-upper.glb",
+      "room": "bath",
+      "category": "decor",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation_degrees": [
+        0,
+        0,
+        0
+      ],
+      "material_profile": "authored",
+      "collision": true,
+      "collision_parts": [
+        {
+          "center": [
+            1.42,
+            0.765,
+            0.794
+          ],
+          "size": [
+            0.641,
+            0.226,
+            0.022
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            1.42,
+            0.662,
+            0.5295
+          ],
+          "size": [
+            0.61,
+            0.016,
+            0.507
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            1.123,
+            0.764,
+            0.5295
+          ],
+          "size": [
+            0.016,
+            0.188,
+            0.507
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            1.717,
+            0.764,
+            0.5295
+          ],
+          "size": [
+            0.016,
+            0.188,
+            0.507
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            1.42,
+            0.764,
+            0.284
+          ],
+          "size": [
+            0.578,
+            0.188,
+            0.016
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ],
+      "cast_shadows": true,
+      "design_addition": true,
+      "interior_bounds": {
+        "min": [
+          1.131,
+          0.67,
+          0.292
+        ],
+        "max": [
+          1.709,
+          0.858,
+          0.783
+        ]
+      }
     }
   ],
   "replaced_architecture": [],
@@ -1069,6 +1415,86 @@
       "unchanged_source_geometry": true
     }
   ],
+  "fixtures": [
+    {
+      "id": "closet-drawer-lower",
+      "label": "Lower closet drawer",
+      "type": "slide",
+      "asset_id": "closet-drawer-lower",
+      "default_active": false,
+      "offset": [
+        0,
+        0,
+        0.28
+      ],
+      "duration": 0.62,
+      "room": "bath",
+      "interaction_bounds": {
+        "min": [
+          1.0935,
+          0.166,
+          0.777
+        ],
+        "max": [
+          1.7465,
+          0.404,
+          0.839
+        ]
+      }
+    },
+    {
+      "id": "closet-drawer-middle",
+      "label": "Middle closet drawer",
+      "type": "slide",
+      "asset_id": "closet-drawer-middle",
+      "default_active": false,
+      "offset": [
+        0,
+        0,
+        0.28
+      ],
+      "duration": 0.62,
+      "room": "bath",
+      "interaction_bounds": {
+        "min": [
+          1.0935,
+          0.406,
+          0.777
+        ],
+        "max": [
+          1.7465,
+          0.644,
+          0.839
+        ]
+      }
+    },
+    {
+      "id": "closet-drawer-upper",
+      "label": "Upper closet drawer",
+      "type": "slide",
+      "asset_id": "closet-drawer-upper",
+      "default_active": false,
+      "offset": [
+        0,
+        0,
+        0.28
+      ],
+      "duration": 0.62,
+      "room": "bath",
+      "interaction_bounds": {
+        "min": [
+          1.0935,
+          0.646,
+          0.777
+        ],
+        "max": [
+          1.7465,
+          0.884,
+          0.839
+        ]
+      }
+    }
+  ],
   "design": {
     "original_wardrobe_exists": false,
     "new_joinery_envelope": {
@@ -1104,6 +1530,9 @@
         1.59
       ]
     },
+    "drawer_travel": 0.28,
+    "open_drawer_frontmost_z": 1.113,
+    "open_drawer_remaining_aisle": 0.4770000000000001,
     "reserved_east_leg": {
       "min": [
         2.31,
@@ -1118,8 +1547,8 @@
     }
   },
   "budget": {
-    "triangles": 61940,
-    "surface_count": 15,
+    "triangles": 64640,
+    "surface_count": 24,
     "max_triangles": 80000,
     "max_surfaces": 30,
     "residual_bedroom_triangles": 3296
@@ -1128,13 +1557,15 @@
     "Historical data has a sliding door only; the north wardrobe, clothing and shelves are a new design within the existing closet.",
     "A 324-triangle exact doorway partition is assigned to bath, while 3296 bedroom triangles keep all original attributes and materials.",
     "The immutable 3932-triangle source and existing 3620-triangle private-room context are never rewritten.",
-    "The new wardrobe is 3.02 m wide with a 0.56 m carcass; rounded pulls stop before z0.835 and preserve at least 0.755 m north aisle.",
+    "The wardrobe remains 3.02 m wide with a 0.56 m carcass; closed pulls stop at z0.833 and preserve at least 0.755 m north aisle.",
+    "Three original drawer fronts and pulls retain their closed attributes; only three solid placeholders are removed and replaced by hollow four-panel interiors.",
+    "Each drawer travels 0.28 m toward positive Z, leaving 0.477 m to the fixed north partition at full opening; live motion clearance is enforced by HomeFixtures.",
     "The full east circulation leg and original bedroom doorway stay free of new joinery. Bathroom access is managed by the bathroom manifest.",
     "Clothing, hangers, shoe laces and fabric storage are static visual details. Only joinery solids enter compound collision.",
     "Shared oak and linen PBR maps use metric UVs and mipmaps; material batching keeps separate visual details from multiplying draw surfaces.",
     "The near-white oak maps receive an explicit linear natural-oak tint (.42,.27,.14), five UV repeats per meter and subdued .14 normal strength.",
     "A single warm closet-north-strip fixture illuminates the windowless wardrobe at an automatic minimum level of .55; explicit user Off always wins.",
-    "The source sliding door keeps its existing partially open pose; this task does not add a door or drawer animation.",
+    "The source sliding door keeps its existing partially open pose. Three closet drawers expose authored slide fixtures; clothing remains static.",
     "Triangle and surface budgets are measured resources, not a native Mac frame-rate claim."
   ]
 }

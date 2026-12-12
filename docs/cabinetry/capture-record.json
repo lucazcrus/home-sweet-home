@@ -1,0 +1,175 @@
+{
+  "source_version": "0.12.0",
+  "engine": "Godot 4.7.2",
+  "host": "Linux software Vulkan/OpenGL; not a Mac benchmark",
+  "captures": [
+    {
+      "active_mirror": "",
+      "draw_calls": 137.0,
+      "fixture_states": {
+        "closet-drawer-lower": false,
+        "closet-drawer-middle": false,
+        "closet-drawer-upper": false,
+        "kitchen-island-drawer-lower": true,
+        "kitchen-island-drawer-middle": true,
+        "kitchen-island-drawer-upper": true,
+        "primary-basin-faucet": false,
+        "primary-shower-door": true,
+        "primary-vanity-drawer": false
+      },
+      "height": 900,
+      "lighting": "day",
+      "media_power": false,
+      "mirror_edge_limit": 640,
+      "mirror_refreshes": 0,
+      "path": "kitchen-open.png",
+      "primitives": 202740.0,
+      "quality": "detailed",
+      "render_scale": 1.0,
+      "renderer": "forward_plus",
+      "saved": true,
+      "scene": "kitchen-drawers",
+      "vegetation": {
+        "active_collections": [],
+        "bound_surfaces": 16,
+        "max_amplitude_m": 0.018,
+        "max_hz": 30.0,
+        "phase": 0.065,
+        "phase_updates": 1,
+        "quality": "detailed",
+        "strength": 0.45,
+        "weather": "clear"
+      },
+      "weather": {
+        "active": false,
+        "batches": 3,
+        "counts": {
+          "courtyard": 0,
+          "front": 0,
+          "winter": 0
+        },
+        "max_draws_per_view": 3,
+        "max_instances": 600,
+        "phase": 0.0,
+        "phase_updates": 0,
+        "quality": "detailed",
+        "strength": 0.0,
+        "visible_drops": 0,
+        "weather": "clear"
+      },
+      "width": 1440
+    },
+    {
+      "active_mirror": "",
+      "draw_calls": 281.0,
+      "fixture_states": {
+        "closet-drawer-lower": true,
+        "closet-drawer-middle": true,
+        "closet-drawer-upper": true,
+        "kitchen-island-drawer-lower": false,
+        "kitchen-island-drawer-middle": false,
+        "kitchen-island-drawer-upper": false,
+        "primary-basin-faucet": false,
+        "primary-shower-door": true,
+        "primary-vanity-drawer": false
+      },
+      "height": 900,
+      "lighting": "day",
+      "media_power": false,
+      "mirror_edge_limit": 640,
+      "mirror_refreshes": 0,
+      "path": "closet-open.png",
+      "primitives": 403686.0,
+      "quality": "detailed",
+      "render_scale": 1.0,
+      "renderer": "forward_plus",
+      "saved": true,
+      "scene": "closet-drawers",
+      "vegetation": {
+        "active_collections": [],
+        "bound_surfaces": 16,
+        "max_amplitude_m": 0.018,
+        "max_hz": 30.0,
+        "phase": 0.065,
+        "phase_updates": 1,
+        "quality": "detailed",
+        "strength": 0.45,
+        "weather": "clear"
+      },
+      "weather": {
+        "active": false,
+        "batches": 3,
+        "counts": {
+          "courtyard": 0,
+          "front": 0,
+          "winter": 0
+        },
+        "max_draws_per_view": 3,
+        "max_instances": 600,
+        "phase": 0.0,
+        "phase_updates": 0,
+        "quality": "detailed",
+        "strength": 0.0,
+        "visible_drops": 0,
+        "weather": "clear"
+      },
+      "width": 1440
+    },
+    {
+      "active_mirror": "",
+      "draw_calls": 137.0,
+      "fixture_states": {
+        "closet-drawer-lower": false,
+        "closet-drawer-middle": false,
+        "closet-drawer-upper": false,
+        "kitchen-island-drawer-lower": true,
+        "kitchen-island-drawer-middle": true,
+        "kitchen-island-drawer-upper": true,
+        "primary-basin-faucet": false,
+        "primary-shower-door": true,
+        "primary-vanity-drawer": false
+      },
+      "height": 900,
+      "lighting": "day",
+      "media_power": false,
+      "mirror_edge_limit": 320,
+      "mirror_refreshes": 0,
+      "path": "kitchen-compatibility.png",
+      "primitives": 192296.0,
+      "quality": "quiet",
+      "render_scale": 0.75,
+      "renderer": "gl_compatibility",
+      "saved": true,
+      "scene": "kitchen-drawers",
+      "vegetation": {
+        "active_collections": [],
+        "bound_surfaces": 16,
+        "max_amplitude_m": 0.018,
+        "max_hz": 30.0,
+        "phase": 0.0,
+        "phase_updates": 0,
+        "quality": "quiet",
+        "strength": 0.45,
+        "weather": "clear"
+      },
+      "weather": {
+        "active": false,
+        "batches": 3,
+        "counts": {
+          "courtyard": 0,
+          "front": 0,
+          "winter": 0
+        },
+        "max_draws_per_view": 3,
+        "max_instances": 600,
+        "phase": 0.0,
+        "phase_updates": 0,
+        "quality": "quiet",
+        "strength": 0.0,
+        "visible_drops": 0,
+        "weather": "clear"
+      },
+      "width": 1440
+    }
+  ]
+}

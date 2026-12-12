@@ -32,6 +32,14 @@ CONTEXT_SHA = '66e705b68b12bcdb36981f50acb22c728bedd5fe3a9dcfa4a58a6d35e44c50dd'
 DOOR_REGION = {'min': [3.5274, .0899, 1.6249], 'max': [3.6226, 2.4226, 3.4751]}
 BAY_EDGES = [.30, 1.08, 1.76, 2.48, 3.32]
 WARDROBE_ENVELOPE = {'min': [.30, .055, .25], 'max': [3.32, 2.48, .835]}
+DRAWERS = [('closet-drawer-lower', 'Lower closet drawer', .285),
+           ('closet-drawer-middle', 'Middle closet drawer', .525),
+           ('closet-drawer-upper', 'Upper closet drawer', .765)]
+DRAWER_TRAVEL = .28
+# Measured from the previous authored wardrobe before splitting the fronts.
+# The three 300-triangle solid drawer placeholders are the only removals.
+RETAINED_JOINERY_SHA = '1e104ce631967cb182ac0337fa6bdfee28750a9e41e0942f06bc125bbd093474'
+PREVIOUS_JOINERY_SHA = '717095cba4393fcb19537652c917a19d14b6b3c5a7039c98f7042affcf796a1d'
 
 
 def digest(path):
@@ -288,6 +296,7 @@ def build_wardrobe():
     leather = scene.material('closet_soft_leather', color=srgb('927a60'), roughness=.62)
     rubber = scene.material('closet_rubber', color=srgb('55544f'), roughness=.86)
     light = scene.material('light', color=srgb('f4efe5'), roughness=.32, emissive=(0, 0, 0))
+    drawer_inside = scene.material('closet_drawer_interior', color=srgb('d7d0c2'), roughness=.64)
     parts = []
     def solid(name, center, size, material=wood, bevel=.004):
         scene.box(name, center, size, material, bevel=bevel, segments=2)
@@ -323,15 +332,25 @@ def build_wardrobe():
                                        [x + .003, level - .016, z], .003, metal, sides=8)
     for level in (.39, .72):
         solid('low shoe shelf', [.69, level, .537], [.752, .022, .545])
-    # Three flush fronts have gaps, radiused edges and separate pull hardware.
-    for index, level in enumerate((.285, .525, .765)):
-        solid('drawer solid %d' % index, [1.42, level, .516], [.61, .222, .48], dark)
-        solid('drawer oak front %d' % index, [1.42, level, .794], [.641, .226, .022])
+    # Keep all original front/pull vertex attributes, but give each drawer its
+    # own true open box. The old solid placeholder no longer fills its cavity.
+    moving_parts = {}
+    for index, (drawer_id, label, level) in enumerate(DRAWERS):
+        drawer_parts = []
+        def moving_solid(name, center, size, material=drawer_inside, bevel=.002):
+            scene.box(drawer_id + ' ' + name, center, size, material, bevel=bevel, segments=2)
+            drawer_parts.append(collision_box(center, size))
+        moving_solid('oak front', [1.42, level, .794], [.641, .226, .022], wood, .004)
+        moving_solid('bottom', [1.42, level - .103, .5295], [.61, .016, .507])
+        for x in (1.123, 1.717):
+            moving_solid('side', [x, level - .001, .5295], [.016, .188, .507])
+        moving_solid('back', [1.42, level - .001, .284], [.578, .188, .016])
         for x in (1.335, 1.505):
-            scene.cylinder('drawer pull mount', [x, level + .045, .805],
+            scene.cylinder(drawer_id + ' pull mount', [x, level + .045, .805],
                            [x, level + .045, .829], .0035, pull, sides=10)
-        scene.cylinder('drawer pull', [1.325, level + .045, .829],
+        scene.cylinder(drawer_id + ' pull', [1.325, level + .045, .829],
                        [1.515, level + .045, .829], .004, pull, sides=12)
+        moving_parts[drawer_id] = drawer_parts
     # Stable deterministic variations; no simulation is spent on clothing.
     for index, x in enumerate((.405, .54, .675, .81, .945)):
         hanger(scene, x, .535, 1.945, wood, metal, 'shirt hanger %d' % index)
@@ -376,6 +395,49 @@ def build_wardrobe():
     # This avoids the broad painted-looking veins seen in the initial capture.
     for part in scene.parts[wood]:
         part['uvs'] *= 5.0
+    # Validate the union before exporting/rebatching it. Every original front,
+    # pull, shirt, peg and fixed board retains its position, normal, UV and
+    # semantic material assignment. Only the old filled drawer boxes disappear.
+    records = []
+    retained_components = 0
+    for material, components in scene.parts.items():
+        if material == drawer_inside:
+            continue
+        for component in components:
+            retained_components += 1
+            for triangle in component['triangles']:
+                record = scene.materials[material]['name'].encode() + b'\0'
+                for attribute in ('positions', 'normals', 'uvs'):
+                    record += attribute.encode() + b'\0' + component[attribute][triangle].tobytes()
+                records.append(hashlib.sha256(record).hexdigest())
+    retained_hash = hashlib.sha256(''.join(sorted(records)).encode()).hexdigest()
+    assert len(records) == 60716 and retained_components == 317
+    assert retained_hash == RETAINED_JOINERY_SHA, 'Retained closet geometry or material assignment changed'
+    drawers = []
+    for drawer_id, label, level in DRAWERS:
+        moving = Scene(drawer_id)
+        moving.materials, moving.images, moving.image_keys = scene.materials, scene.images, scene.image_keys
+        for material, components in list(scene.parts.items()):
+            chosen = [part for part in components if part['name'].startswith(drawer_id + ' ')]
+            remaining = [part for part in components if not part['name'].startswith(drawer_id + ' ')]
+            if chosen:
+                moving.parts[material] = chosen
+            if remaining:
+                scene.parts[material] = remaining
+            else:
+                del scene.parts[material]
+        assert moving.parts
+        drawer_path = DESTINATION / (drawer_id + '.glb')
+        info = moving.write(drawer_path)
+        info.update({'id': drawer_id, 'label': label,
+                     'asset': 'res://' + str(drawer_path.relative_to(ROOT)),
+                     'room': 'bath', 'category': 'decor', 'position': [0, 0, 0],
+                     'rotation_degrees': [0, 0, 0], 'material_profile': 'authored',
+                     'collision': True, 'collision_parts': moving_parts[drawer_id],
+                     'cast_shadows': True, 'design_addition': True,
+                     'interior_bounds': {'min': [1.131, round(level - .095, 6), .292],
+                                         'max': [1.709, round(level + .093, 6), .783]}})
+        drawers.append(info)
     path = DESTINATION / 'closet-fittings.glb'
     info = scene.write(path)
     low, high = np.asarray(info['local_bounds']['min']), np.asarray(info['local_bounds']['max'])
@@ -388,22 +450,30 @@ def build_wardrobe():
                  'collision': True, 'collision_parts': parts, 'cast_shadows': True,
                  'design_addition': True, 'clothing_is_visual_only': True,
                  'clearance': {'north_aisle_min': .755, 'east_entry_min': 1.09}})
-    return info
+    proof = {'previous_asset_sha256': PREVIOUS_JOINERY_SHA, 'previous_triangles': 61616,
+             'removed_solid_triangles': 900, 'retained_triangles': len(records),
+             'retained_components': retained_components,
+             'retained_triangle_multiset_sha256': retained_hash,
+             'added_hollow_panel_triangles': 3600,
+             'all_retained_attributes_unchanged': True}
+    return info, drawers, proof
 
 
 def main():
     DESTINATION.mkdir(parents=True, exist_ok=True)
     bedroom, doorway, proof = partition_context()
-    wardrobe = build_wardrobe()
-    total = wardrobe['triangles'] + doorway['triangles']
-    surfaces = wardrobe['surface_count'] + doorway['surface_count']
+    wardrobe, drawers, joinery_proof = build_wardrobe()
+    assets = [wardrobe, doorway, *drawers]
+    total = sum(asset['triangles'] for asset in assets)
+    surfaces = sum(asset['surface_count'] for asset in assets)
     assert total < 80000 and surfaces < 30
     manifest = {
         'schema_version': 1, 'generator': 'tools/blender/build_closet.py',
         'sources': [{'asset': str(ORIGINAL.relative_to(ROOT)), 'sha256': ORIGINAL_SHA,
                      'commit': SOURCE_COMMIT},
                     {'asset': str(CONTEXT.relative_to(ROOT)), 'sha256': CONTEXT_SHA}],
-        'source_partition': proof, 'objects': {}, 'assets': [wardrobe, doorway],
+        'source_partition': proof, 'joinery_partition': joinery_proof,
+        'objects': {}, 'assets': assets,
         'replaced_architecture': [], 'replaced_static': [{
             'source': 'res://assets/bedrooms/master-context.glb',
             'replacement': bedroom['asset'], 'material_profile': 'legacy',
@@ -427,10 +497,19 @@ def main():
                      'material': 'LegacyPBR', 'center': [6.685, 1.60, 2.01],
                      'normal': [-1, 0, 0], 'up': [0, 1, 0], 'size': [.54, 1.60],
                      'shape': 'ellipse', 'unchanged_source_geometry': True}],
+        'fixtures': [{'id': drawer_id, 'label': label, 'type': 'slide',
+                      'asset_id': drawer_id, 'default_active': False,
+                      'offset': [0, 0, DRAWER_TRAVEL], 'duration': .62, 'room': 'bath',
+                      'interaction_bounds': {'min': [1.0935, round(level - .119, 6), .777],
+                                             'max': [1.7465, round(level + .119, 6), .839]}}
+                     for drawer_id, label, level in DRAWERS],
         'design': {'original_wardrobe_exists': False, 'new_joinery_envelope': WARDROBE_ENVELOPE,
                    'bay_edges_x': BAY_EDGES, 'door_pose_preserved': True,
                    'source_reference': '7f52da2:src/reference-scenes.ts:151-153',
                    'reserved_aisle': {'min': [.30, .055, .835], 'max': [3.40, 2.48, 1.59]},
+                   'drawer_travel': DRAWER_TRAVEL,
+                   'open_drawer_frontmost_z': .833 + DRAWER_TRAVEL,
+                   'open_drawer_remaining_aisle': 1.59 - .833 - DRAWER_TRAVEL,
                    'reserved_east_leg': {'min': [2.31, .055, 1.65], 'max': [3.40, 2.48, 3.47]}},
         'budget': {'triangles': total, 'surface_count': surfaces,
                    'max_triangles': 80000, 'max_surfaces': 30,
@@ -439,13 +518,15 @@ def main():
             'Historical data has a sliding door only; the north wardrobe, clothing and shelves are a new design within the existing closet.',
             'A 324-triangle exact doorway partition is assigned to bath, while 3296 bedroom triangles keep all original attributes and materials.',
             'The immutable 3932-triangle source and existing 3620-triangle private-room context are never rewritten.',
-            'The new wardrobe is 3.02 m wide with a 0.56 m carcass; rounded pulls stop before z0.835 and preserve at least 0.755 m north aisle.',
+            'The wardrobe remains 3.02 m wide with a 0.56 m carcass; closed pulls stop at z0.833 and preserve at least 0.755 m north aisle.',
+            'Three original drawer fronts and pulls retain their closed attributes; only three solid placeholders are removed and replaced by hollow four-panel interiors.',
+            'Each drawer travels 0.28 m toward positive Z, leaving 0.477 m to the fixed north partition at full opening; live motion clearance is enforced by HomeFixtures.',
             'The full east circulation leg and original bedroom doorway stay free of new joinery. Bathroom access is managed by the bathroom manifest.',
             'Clothing, hangers, shoe laces and fabric storage are static visual details. Only joinery solids enter compound collision.',
             'Shared oak and linen PBR maps use metric UVs and mipmaps; material batching keeps separate visual details from multiplying draw surfaces.',
             'The near-white oak maps receive an explicit linear natural-oak tint (.42,.27,.14), five UV repeats per meter and subdued .14 normal strength.',
             'A single warm closet-north-strip fixture illuminates the windowless wardrobe at an automatic minimum level of .55; explicit user Off always wins.',
-            'The source sliding door keeps its existing partially open pose; this task does not add a door or drawer animation.',
+            'The source sliding door keeps its existing partially open pose. Three closet drawers expose authored slide fixtures; clothing remains static.',
             'Triangle and surface budgets are measured resources, not a native Mac frame-rate claim.'
         ]}
     (ROOT / 'data/closet_assets.json').write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + '\n')

@@ -46,6 +46,7 @@ check atmosphere --script res://tests/test_atmosphere.gd -- --no-save --no-resto
 check weather --script res://tests/test_weather.gd -- --no-save --no-restore
 check vegetation --script res://tests/test_vegetation.gd -- --no-save --no-restore
 check fixtures --script res://tests/test_fixtures.gd -- --no-save --no-restore
+check cabinetry --script res://tests/test_cabinet_interactions.gd -- --no-save --no-restore
 check environment_integration --script res://tests/test_environment_integration.gd -- --no-save --no-restore
 check living_quality --script res://tests/test_living_quality.gd -- --no-save --no-restore
 check kitchen --script res://tests/test_kitchen_assets.gd -- --no-save --no-restore

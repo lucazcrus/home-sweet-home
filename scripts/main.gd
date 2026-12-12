@@ -683,7 +683,7 @@ func _process(delta: float) -> void:
 
 func _fixture_hint(id: String, label: String, completed: bool = false) -> String:
 	var active := _fixtures.is_active(id)
-	if id == "primary-basin-faucet":
+	if _fixtures.get_fixture_type(id) == "water":
 		return (label + (" on" if active else " off")) if completed else (("Turn off " if active else "Turn on ") + label.to_lower())
 	return (label + (" opening" if active else " closing")) if completed else (("Close " if active else "Open ") + label.to_lower())
 

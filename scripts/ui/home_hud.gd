@@ -1257,7 +1257,7 @@ func _build_help() -> void:
 	_help_line(column, "Pan", "Space + drag, middle mouse or sideways scroll")
 	_help_line(column, "Zoom", "Scroll, pinch, or + / −")
 	_help_line(column, "Move", "W A S D or arrow keys")
-	_help_line(column, "Use objects", "Click lights, TV, curtains or bath fittings")
+	_help_line(column, "Use objects", "Click lights, TV, curtains, drawers or taps")
 	column.add_child(_rule())
 	column.add_child(_label("Walk inside", 13, INK))
 	_help_line(column, "Enter / leave", "2 to walk · 1 for 3D")

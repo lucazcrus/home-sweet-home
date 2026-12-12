@@ -5,6 +5,7 @@ extends SceneTree
 var _app: Node3D
 const ROOM_VIEWS := {
 	"kitchen": [Vector3(6.18, 1.74, 13.75), Vector3(3.55, 1.20, 11.85), 66.0],
+	"kitchen-drawers": [Vector3(3.03, 1.36, 10.96), Vector3(3.66, 0.63, 11.76), 63.0],
 	"master": [Vector3(3.95, 1.72, 3.14), Vector3(5.55, 1.05, 1.35), 69.0],
 	"guest": [Vector3(7.04, 1.68, 10.48), Vector3(8.62, 0.99, 8.67), 68.0],
 	"office": [Vector3(7.02, 1.74, 4.20), Vector3(8.73, 1.12, 2.55), 68.0],
@@ -18,6 +19,7 @@ const ROOM_VIEWS := {
 	"shower-detail": [Vector3(1.75, 1.72, 2.98), Vector3(0.68, 1.22, 2.05), 65.0],
 	"closet": [Vector3(2.92, 1.60, 1.40), Vector3(1.15, 1.35, 0.52), 72.0],
 	"closet-wide": [Vector3(1.81, 1.80, 2.48), Vector3(1.81, 1.30, 0.50), 68.0],
+	"closet-drawers": [Vector3(2.04, 1.48, 1.40), Vector3(1.42, 0.64, 0.86), 60.0],
 	"corridor": [Vector3(6.25, 1.66, 10.4), Vector3(6.25, 1.37, 4.5), 65.0],
 	"pool": [Vector3(5.20, 2.66, 8.89), Vector3(2.43, 0.75, 5.80), 65.0],
 }
@@ -55,11 +57,24 @@ func _run() -> void:
 	_app._graphics.set_profile(_argument("--preview-quality", "detailed"))
 	# Dining opens onto the kitchen/hall. Keep the actual adjacent house in
 	# that review instead of photographing the isolation cut through the passage.
-	_app._set_room("bath" if mode in ["closet", "closet-wide", "bath-detail", "shower-detail", "vanity-open"] else mode if ROOM_VIEWS.has(mode) else "all" if mode in ["overview", "dining"] else "living")
+	var room := "bath" if mode in ["closet", "closet-wide", "closet-drawers", "bath-detail", "shower-detail", "vanity-open"] else "kitchen" if mode == "kitchen-drawers" else mode if ROOM_VIEWS.has(mode) else "all" if mode in ["overview", "dining"] else "living"
+	_app._set_room(room)
 	_app.set_lighting_preset(preset, false, true)
 	_app.set_weather(_argument("--preview-weather", "clear"), false, true)
+	var fixture_states: Dictionary = {}
 	if OS.get_cmdline_user_args().has("--preview-bath-interactions"):
-		if not _app._fixtures.apply_states({"primary-shower-door": false, "primary-vanity-drawer": true, "primary-basin-faucet": true}, true):
+		fixture_states = {"primary-shower-door": false, "primary-vanity-drawer": true, "primary-basin-faucet": true}
+	for argument in OS.get_cmdline_user_args():
+		if not argument.begins_with("--preview-fixture="):
+			continue
+		var parts := argument.trim_prefix("--preview-fixture=").split("=")
+		if parts.size() != 2 or parts[1] not in ["on", "off"] or not _app._fixtures.has_fixture(parts[0]):
+			printerr("The preview fixture request is invalid: " + argument)
+			quit(2)
+			return
+		fixture_states[parts[0]] = parts[1] == "on"
+	if not fixture_states.is_empty():
+		if not _app._fixtures.apply_states(fixture_states, true):
 			printerr("A preview fixture was obstructed.")
 			quit(1)
 			return

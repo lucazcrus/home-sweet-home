@@ -29,6 +29,7 @@ def main() -> int:
     parser.add_argument("--preset", default="day", choices=["day", "evening", "night"])
     parser.add_argument("--weather", default="clear", choices=["clear", "overcast", "rain"])
     parser.add_argument("--bath-interactions", action="store_true", help="Show the real shower closed, vanity drawer open and faucet running.")
+    parser.add_argument("--fixture-state", action="append", default=[], metavar="ID=on|off", help="Set an authored fixture state through the production controller; repeat for multiple fixtures.")
     parser.add_argument("--room-settings", action="store_true")
     parser.add_argument("--renderer", default="forward_plus", choices=["forward_plus", "gl_compatibility"])
     parser.add_argument("--frames", default=10, type=int)
@@ -89,6 +90,11 @@ def main() -> int:
                            f"--preview-quality={args.quality}", f"--preview-weather={args.weather}"]
                 if args.bath_interactions:
                     command.append("--preview-bath-interactions")
+                for state in args.fixture_state:
+                    identity, separator, active = state.partition("=")
+                    if not separator or not identity or active not in ("on", "off"):
+                        raise ValueError("--fixture-state requires an existing fixture ID followed by =on or =off")
+                    command.append(f"--preview-fixture={identity}={active}")
                 if args.room_settings:
                     command.append("--preview-room-settings")
                 if args.performance_panel:

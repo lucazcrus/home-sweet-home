@@ -27,14 +27,16 @@ func _run() -> void:
 	_check(_world.build_world(), "Production world loads the separated authored fixture assets")
 	_fixtures = Fixtures.new()
 	root.add_child(_fixtures)
-	_check(_fixtures.configure(_world), "All three primary-bath fixture definitions bind to the real world")
+	_check(_fixtures.configure(_world), "Bathroom, kitchen and closet fixture definitions bind to the real world")
 	_fixtures.blocked.connect(func(_message: String): _blocked += 1)
 	await _settle()
-	_check(_fixtures.get_states() == Fixtures.DEFAULT_STATES, "Defaults preserve the open shower, closed drawer and stopped faucet")
+	_check(_fixtures.get_states() == _fixtures.get_default_states() and _fixtures.get_states().size() == 9, "Defaults preserve the open shower, stopped faucet and seven closed drawers")
 	_check(not _fixtures.is_physics_processing(), "Idle fixtures have no physics-frame animation work")
-	_check(_fixtures.get_interaction_targets().size() == 3, "Each new fixture exposes an anchored interaction target")
+	_check(_fixtures.get_interaction_targets().size() == 9, "All nine fixtures expose distinct anchored interaction targets")
 	_check(_fixtures.get_interaction_targets()[2].anchor != _world.get_node("primary-vanity"), "The faucet uses its own anchor rather than making the entire vanity clickable as a tap")
 	_check(not _fixtures.has_fixture("unknown") and not _fixtures.toggle("unknown"), "Unknown fixture identities are rejected")
+	_check(_fixtures.get_fixture_label("unknown").is_empty() and _fixtures.get_fixture_type("unknown").is_empty(), "Unknown fixtures do not invent a UI label or action")
+	_check(_fixtures.get_fixture_label(DOOR) == "Shower door" and _fixtures.get_fixture_type(DOOR) == "hinge" and _fixtures.get_fixture_type(WATER) == "water", "The generic UI API reports authored labels and action types")
 	var before := _fixtures.get_states()
 	_check(not _fixtures.apply_states({WATER: true, "unknown": false}) and _fixtures.get_states() == before, "An invalid fixture-state set is rejected atomically")
 	_check(not _fixtures.apply_states({DOOR: 1}) and _fixtures.get_states() == before, "Persistence rejects non-boolean states without changing fixtures")
@@ -180,7 +182,7 @@ func _test_water() -> void:
 	_check(not _fixtures._water.visible and not _fixtures.is_physics_processing(), "Switching off removes water visuals and all idle animation work")
 	_check(_fixtures.get_dynamic_bounds().is_empty(), "Idle fixtures do not request continuous reflection updates")
 	_check(_fixtures.apply_states({DOOR: false, DRAWER: true, WATER: true}, true), "Explicit full fixture states restore together when clear")
-	_check(_fixtures.apply_states({}, true) and _fixtures.get_states() == Fixtures.DEFAULT_STATES and not _fixtures._water.visible, "Omitted legacy fixture state restores defaults rather than retaining a previously open drawer or running tap")
+	_check(_fixtures.apply_states({}, true) and _fixtures.get_states() == _fixtures.get_default_states() and not _fixtures._water.visible, "Omitted legacy fixture state restores defaults rather than retaining a previously open drawer or running tap")
 
 
 func _obstacle(position: Vector3, size: Vector3, layer: int) -> StaticBody3D:

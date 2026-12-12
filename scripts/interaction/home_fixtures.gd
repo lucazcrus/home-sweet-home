@@ -7,8 +7,14 @@ signal state_changed(id: String, active: bool)
 signal motion_changed
 signal blocked(message: String)
 
-const MANIFEST := "res://data/primary_bath_assets.json"
+const MANIFESTS := [
+	"res://data/primary_bath_assets.json",
+	"res://data/kitchen_assets.json",
+	"res://data/closet_assets.json",
+]
 const WATER_SHADER := preload("res://scripts/interaction/basin_water.gdshader")
+# These are the legacy 0.11 states. The complete current defaults are resolved
+# from the same authored definitions as the moving models, not a second list.
 const DEFAULT_STATES := {
 	"primary-shower-door": true,
 	"primary-vanity-drawer": false,
@@ -20,6 +26,7 @@ const WATER_ID := "primary-basin-faucet"
 
 var _world: HomeWorld
 var _fixtures: Dictionary = {}
+var _defaults: Dictionary = DEFAULT_STATES.duplicate()
 var _states: Dictionary = DEFAULT_STATES.duplicate()
 var _animations: Dictionary = {}
 var _targets: Array[Dictionary] = []
@@ -43,41 +50,66 @@ func configure(world: HomeWorld) -> bool:
 		return world == _world
 	if world == null:
 		return false
-	var manifest: Variant = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST))
-	if not manifest is Dictionary or not manifest.get("fixtures") is Array:
-		push_error("The authored bathroom fixture definitions are missing.")
-		return false
-	var definitions: Array = manifest.fixtures
-	if definitions.size() != DEFAULT_STATES.size():
-		return false
-	# Resolve the entire required set before attaching any runtime nodes.
+	# Validate all three manifests and resolve every asset/collider before
+	# attaching nodes, changing poses or publishing any interaction targets.
 	var resolved: Dictionary = {}
-	for definition: Dictionary in definitions:
-		var id := str(definition.get("id", ""))
-		var asset := world.get_node_or_null(str(definition.get("asset_id", ""))) as Node3D
-		if not DEFAULT_STATES.has(id) or resolved.has(id) or asset == null:
-			push_error("An authored fixture asset could not be bound: " + id)
+	var defaults: Dictionary = {}
+	var bound_assets: Dictionary = {}
+	for path: String in MANIFESTS:
+		var manifest: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if not manifest is Dictionary or not manifest.get("fixtures") is Array or manifest.fixtures.is_empty() or not manifest.get("assets") is Array:
+			push_error("The authored fixture definitions are missing: " + path)
 			return false
-		resolved[id] = {"definition": definition, "asset": asset}
+		var authored_assets: Dictionary = {}
+		for authored: Variant in manifest.assets:
+			if not authored is Dictionary or not authored.get("id") is String or authored_assets.has(authored.id):
+				return false
+			authored_assets[authored.id] = authored
+		for definition: Variant in manifest.fixtures:
+			if not _valid_definition(definition) or resolved.has(definition.id) or not authored_assets.has(definition.asset_id) or bound_assets.has(definition.asset_id):
+				return false
+			var id: String = definition.id
+			var asset := world.get_node_or_null(str(definition.asset_id)) as Node3D
+			var authored: Dictionary = authored_assets[definition.asset_id]
+			if asset == null or not _valid_bounds(authored.get("local_bounds")) or authored.get("room") != definition.room:
+				push_error("An authored fixture asset could not be bound: " + id)
+				return false
+			var shapes: Array[Dictionary] = []
+			var body := asset.get_node_or_null("FixedCollision") as StaticBody3D
+			if definition.type != "water":
+				if body == null or body.get_child_count() == 0:
+					return false
+				for value: Node in body.get_children():
+					var shape := value as CollisionShape3D
+					if shape == null or shape.disabled or not shape.shape is BoxShape3D:
+						return false
+					var size: Vector3 = (shape.shape as BoxShape3D).size
+					if not size.is_finite() or size.x <= 0.0 or size.y <= 0.0 or size.z <= 0.0:
+						return false
+					var expanded := BoxShape3D.new()
+					expanded.size = size + Vector3.ONE * SWEEP_PADDING * 2.0
+					shapes.append({"shape": shape.shape, "expanded": expanded, "local": body.transform * shape.transform})
+			var minimum := _vector(authored.local_bounds.min)
+			var solid_bounds := AABB(minimum, _vector(authored.local_bounds.max) - minimum)
+			for part: Dictionary in shapes:
+				var size: Vector3 = (part.shape as BoxShape3D).size
+				solid_bounds = solid_bounds.merge((part.local as Transform3D) * AABB(-size * 0.5, size))
+			resolved[id] = {"definition": definition.duplicate(true), "asset": asset,
+				"rest": asset.transform, "amount": 1.0 if definition.default_active else 0.0,
+				"visual_bounds": AABB(minimum, _vector(authored.local_bounds.max) - minimum),
+				"solid_bounds": solid_bounds, "shapes": shapes}
+			defaults[id] = definition.default_active
+			bound_assets[definition.asset_id] = true
+	for id: String in DEFAULT_STATES:
+		if not defaults.has(id) or defaults[id] != DEFAULT_STATES[id]:
+			return false
 	_world = world
+	_defaults = defaults
+	_states = defaults.duplicate()
 	for id: String in resolved:
 		var item: Dictionary = resolved[id]
 		var definition: Dictionary = item.definition
 		var asset: Node3D = item.asset
-		item["rest"] = asset.transform
-		item["amount"] = 1.0 if DEFAULT_STATES[id] else 0.0
-		for authored: Dictionary in manifest.assets:
-			if str(authored.id) == str(definition.asset_id):
-				var minimum := _vector(authored.local_bounds.min)
-				item["visual_bounds"] = AABB(minimum, _vector(authored.local_bounds.max) - minimum)
-				break
-		item["shapes"] = []
-		var body := asset.get_node_or_null("FixedCollision") as StaticBody3D
-		if body != null and definition.type != "water":
-			for shape: CollisionShape3D in body.get_children():
-				var expanded := BoxShape3D.new()
-				expanded.size = (shape.shape as BoxShape3D).size + Vector3.ONE * SWEEP_PADDING * 2.0
-				item.shapes.append({"shape": shape.shape, "expanded": expanded, "local": body.transform * shape.transform})
 		var anchor := asset
 		if definition.type == "water":
 			# Binding to the entire vanity would turn every cabinet click into a
@@ -95,6 +127,41 @@ func configure(world: HomeWorld) -> bool:
 	_built = true
 	_sync_activity()
 	return true
+
+
+static func _valid_vector(value: Variant) -> bool:
+	if not value is Array or value.size() != 3:
+		return false
+	for coordinate: Variant in value:
+		if not _finite_number(coordinate):
+			return false
+	return true
+
+
+static func _valid_bounds(value: Variant) -> bool:
+	if not value is Dictionary or not _valid_vector(value.get("min")) or not _valid_vector(value.get("max")):
+		return false
+	var size := _vector(value.max) - _vector(value.min)
+	return size.x > 0.0 and size.y > 0.0 and size.z > 0.0
+
+
+static func _valid_definition(value: Variant) -> bool:
+	if not value is Dictionary:
+		return false
+	for key: String in ["id", "asset_id", "label", "room", "type"]:
+		if not value.get(key) is String or value[key].is_empty() or value[key].length() > 160:
+			return false
+	if not value.get("default_active") is bool or not _valid_bounds(value.get("interaction_bounds")):
+		return false
+	if value.type == "water":
+		return value.id == WATER_ID and _valid_vector(value.get("stream_top")) and _valid_vector(value.get("stream_bottom")) and float(value.stream_top[1]) > float(value.stream_bottom[1])
+	if not _finite_number(value.get("duration")) or float(value.duration) <= 0.0 or float(value.duration) > 10.0:
+		return false
+	if value.type == "slide":
+		return _valid_vector(value.get("offset")) and _vector(value.offset).length() > 0.0 and _vector(value.offset).length() <= 2.0
+	if value.type == "hinge":
+		return _valid_vector(value.get("pivot")) and _finite_number(value.get("closed_yaw_degrees")) and _finite_number(value.get("open_yaw_degrees", 0.0)) and absf(float(value.closed_yaw_degrees) - float(value.get("open_yaw_degrees", 0.0))) <= 180.0
+	return false
 
 
 static func _vector(value: Array) -> Vector3:
@@ -115,6 +182,18 @@ func is_active(id: String) -> bool:
 
 func get_states() -> Dictionary:
 	return _states.duplicate()
+
+
+func get_default_states() -> Dictionary:
+	return _defaults.duplicate()
+
+
+func get_fixture_label(id: String) -> String:
+	return str(_fixtures[id].definition.label) if has_fixture(id) else ""
+
+
+func get_fixture_type(id: String) -> String:
+	return str(_fixtures[id].definition.type) if has_fixture(id) else ""
 
 
 func get_dynamic_bounds() -> Array[AABB]:
@@ -158,7 +237,7 @@ func apply_states(states: Dictionary, immediate: bool = true, candidate_objects:
 	# old physics bodies; the actual walker and other blockers remain queried.
 	for id: String in desired:
 		var item: Dictionary = _fixtures[id]
-		if item.definition.type != "water" and not _path_clear(item, float(item.amount), 1.0 if desired[id] else 0.0, request.candidates):
+		if item.definition.type != "water" and not _path_clear(item, float(item.amount), 1.0 if desired[id] else 0.0, request.candidates, desired):
 			if candidate_objects != null:
 				blocked.emit("Fixture/furniture clearance: this layout would obstruct the " + str(item.definition.label).to_lower() + ".")
 			else:
@@ -175,7 +254,7 @@ func can_apply_layout_states(states: Dictionary, object_states: Array) -> bool:
 		return false
 	for id: String in request.desired:
 		var item: Dictionary = _fixtures[id]
-		if item.definition.type != "water" and not _path_clear(item, float(item.amount), 1.0 if request.desired[id] else 0.0, request.candidates):
+		if item.definition.type != "water" and not _path_clear(item, float(item.amount), 1.0 if request.desired[id] else 0.0, request.candidates, request.desired):
 			return false
 	return true
 
@@ -184,9 +263,9 @@ func _restore_request(states: Dictionary, candidate_objects: Variant) -> Diction
 	if not _built:
 		return {}
 	for id: Variant in states:
-		if not id is String or not DEFAULT_STATES.has(id) or not states[id] is bool:
+		if not id is String or not _defaults.has(id) or not states[id] is bool:
 			return {}
-	var desired := DEFAULT_STATES.duplicate()
+	var desired := _defaults.duplicate()
 	desired.merge(states, true)
 	var candidates: Dictionary = {}
 	if candidate_objects != null:
@@ -356,44 +435,130 @@ func _pose(item: Dictionary, amount: float) -> Transform3D:
 	var definition: Dictionary = item.definition
 	if definition.type == "hinge":
 		var pivot := _vector(definition.pivot)
-		var rotation := Basis(Vector3.UP, deg_to_rad(float(definition.closed_yaw_degrees)) * (1.0 - amount))
+		var rotation := Basis(Vector3.UP, deg_to_rad(lerpf(float(definition.closed_yaw_degrees), float(definition.get("open_yaw_degrees", 0.0)), amount)))
 		return Transform3D(rotation, pivot - rotation * pivot) * rest
 	if definition.type == "slide":
 		rest.origin += _vector(definition.offset) * amount
 	return rest
 
 
-func _path_clear(item: Dictionary, from: float, to: float, candidates: Dictionary = {}) -> bool:
-	if is_equal_approx(from, to) and candidates.is_empty():
+func _path_clear(item: Dictionary, from: float, to: float, candidates: Dictionary = {}, desired: Dictionary = {}) -> bool:
+	if is_equal_approx(from, to) and candidates.is_empty() and desired.is_empty():
 		return true
-	# A 2-degree hinge step moves the far edge by less than 21 mm; a 12 mm
-	# expanded box covers both halves between samples. Slide steps are <=15 mm.
-	var span := absf(to - from)
-	var steps := maxi(1, ceili(span * (45.0 if item.definition.type == "hinge" else 20.0)))
 	var parent := (item.asset as Node3D).get_parent() as Node3D
 	var parent_transform := parent.global_transform if parent != null else Transform3D.IDENTITY
+	var envelope := _motion_envelope(item, from, to, parent_transform)
+	var padded_envelope := envelope.grow(SWEEP_PADDING)
+	var fixture_boxes := _other_fixture_boxes(str(item.definition.id), desired, envelope)
+	var candidate_boxes: Array[Dictionary] = []
+	if not candidates.is_empty():
+		for candidate: Dictionary in candidates.boxes:
+			if padded_envelope.intersects(candidate.bounds):
+				candidate_boxes.append(candidate)
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.collision_mask = MOTION_MASK
 	query.collide_with_areas = false
 	if not candidates.is_empty():
 		query.exclude = candidates.exclude
 	var space := _world.get_world_3d().direct_space_state
+	# One broad query avoids panel-by-panel sweeps for an empty aisle. The
+	# conservative envelope includes both visual geometry and every collider.
+	var broad_shape := BoxShape3D.new()
+	broad_shape.size = padded_envelope.size
+	query.shape = broad_shape
+	query.transform = Transform3D(Basis.IDENTITY, padded_envelope.get_center())
+	var nearby_physics := not space.intersect_shape(query, 1).is_empty()
+	if not nearby_physics and fixture_boxes.is_empty() and candidate_boxes.is_empty():
+		return true
+	# Tight samples cover thin neighboring moving panels. Furniture/walker
+	# queries already have 12 mm clearance, so they can use fewer samples.
+	var span := absf(to - from)
+	var steps := maxi(1, ceili(span * _motion_steps(item, 0.004 if not fixture_boxes.is_empty() else 0.012)))
 	# Candidate layouts include both endpoints. Even an unchanged open drawer
 	# must reject incoming furniture that would occupy its current/target pose.
-	for step in range(0 if not candidates.is_empty() else 1, steps + 1):
+	for step in range(0 if not candidates.is_empty() or not desired.is_empty() else 1, steps + 1):
 		var pose := parent_transform * _pose(item, lerpf(from, to, float(step) / steps))
 		for part: Dictionary in item.shapes:
 			query.shape = part.expanded
 			query.transform = pose * (part.local as Transform3D)
-			if not space.intersect_shape(query, 1).is_empty():
+			if nearby_physics and not space.intersect_shape(query, 1).is_empty():
 				return false
-			if not candidates.is_empty():
+			if not candidate_boxes.is_empty():
 				var size: Vector3 = (part.expanded as BoxShape3D).size
 				var bounds: AABB = query.transform * AABB(-size * 0.5, size)
-				for candidate: Dictionary in candidates.boxes:
+				for candidate: Dictionary in candidate_boxes:
 					if bounds.grow(0.00001).intersects(candidate.bounds) and _boxes_overlap(query.transform, size, candidate.transform, candidate.size):
 						return false
+			# Adjacent cabinetry has intentional narrow seams. Check its actual
+			# authored solid panels, not the 12 mm furniture/walker margin, which
+			# would incorrectly join drawers across those seams.
+			var exact_size: Vector3 = (part.shape as BoxShape3D).size
+			var exact_bounds: AABB = query.transform * AABB(-exact_size * 0.5, exact_size)
+			for other: Dictionary in fixture_boxes:
+				if exact_bounds.intersects(other.bounds) and _boxes_overlap(query.transform, exact_size, other.transform, other.size):
+					return false
 	return true
+
+
+func _motion_steps(item: Dictionary, step_length: float) -> float:
+	# Use the travel of the most distant solid vertex, including a nonidentity
+	# asset rest pose, rather than a fixed sample count for every mechanism.
+	if item.definition.type == "slide":
+		return maxf(1.0, _vector(item.definition.offset).length() / step_length)
+	var pivot := _vector(item.definition.pivot)
+	var bounds: AABB = item.solid_bounds
+	var radius := 0.0
+	for corner in 8:
+		var point: Vector3 = (item.rest as Transform3D) * bounds.get_endpoint(corner) - pivot
+		radius = maxf(radius, Vector2(point.x, point.z).length())
+	var radians := deg_to_rad(absf(float(item.definition.closed_yaw_degrees) - float(item.definition.get("open_yaw_degrees", 0.0))))
+	return maxf(1.0, radians * radius / step_length)
+
+
+func _motion_envelope(item: Dictionary, from: float, to: float, parent_transform: Transform3D) -> AABB:
+	var bounds: AABB = item.solid_bounds
+	if item.definition.type == "slide":
+		return (parent_transform * _pose(item, from) * bounds).merge(parent_transform * _pose(item, to) * bounds)
+	# A complete hinge circle is deliberately conservative. Unlike the union
+	# of the two endpoints, it cannot omit the outer corner at mid-swing.
+	var rest_bounds: AABB = (item.rest as Transform3D) * bounds
+	var pivot := _vector(item.definition.pivot)
+	var radius := 0.0
+	for corner in 8:
+		var point := rest_bounds.get_endpoint(corner) - pivot
+		radius = maxf(radius, Vector2(point.x, point.z).length())
+	return parent_transform * AABB(Vector3(pivot.x - radius, rest_bounds.position.y, pivot.z - radius), Vector3(radius * 2.0, rest_bounds.size.y, radius * 2.0))
+
+
+func _other_fixture_boxes(exclude_id: String, desired: Dictionary, envelope: AABB) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for id: String in _fixtures:
+		var item: Dictionary = _fixtures[id]
+		if id == exclude_id or item.definition.type == "water":
+			continue
+		var parent := (item.asset as Node3D).get_parent() as Node3D
+		var parent_transform := parent.global_transform if parent != null else Transform3D.IDENTITY
+		var amounts: Array[float] = [float(item.amount)]
+		# A bulk restore checks destinations before changing anything. A new
+		# toggle also respects the destination of an already moving neighbor.
+		var destination := float(item.amount)
+		if desired.has(id):
+			destination = 1.0 if desired[id] else 0.0
+		elif _animations.has(id):
+			destination = float(_animations[id].to)
+		if not is_equal_approx(destination, float(item.amount)):
+			amounts.append(destination)
+		for amount in amounts:
+			var pose := parent_transform * _pose(item, amount)
+			if not envelope.intersects(pose * (item.solid_bounds as AABB)):
+				continue
+			for part: Dictionary in item.shapes:
+				var size: Vector3 = (part.shape as BoxShape3D).size
+				var transform := pose * (part.local as Transform3D)
+				var bounds: AABB = transform * AABB(-size * 0.5, size)
+				if envelope.intersects(bounds):
+					result.append({"transform": transform, "size": size, "bounds": bounds})
+	return result
 
 
 static func _boxes_overlap(a: Transform3D, a_size: Vector3, b: Transform3D, b_size: Vector3) -> bool:

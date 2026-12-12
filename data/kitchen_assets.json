@@ -11,7 +11,7 @@
   "assets": [
     {
       "id": "kitchen-fittings",
-      "label": "Reviewed kitchen cabinetry, appliances and stools",
+      "label": "Reviewed kitchen",
       "asset": "res://assets/kitchen/kitchen-fittings.glb",
       "room": "kitchen",
       "category": "fixed",
@@ -200,24 +200,6 @@
             0.025,
             0.58,
             4.6
-          ],
-          "rotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ]
-        },
-        {
-          "center": [
-            4.2,
-            0.48,
-            11.85
-          ],
-          "size": [
-            0.78,
-            0.88,
-            2.36
           ],
           "rotation": [
             0.0,
@@ -1197,6 +1179,168 @@
             0.0,
             0.707106781187
           ]
+        },
+        {
+          "center": [
+            4.19985,
+            0.1154,
+            11.8502
+          ],
+          "size": [
+            0.7813,
+            0.1512,
+            2.3604
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            4.19985,
+            0.9096,
+            11.8502
+          ],
+          "size": [
+            0.7813,
+            0.022,
+            2.3604
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            4.5795,
+            0.545,
+            11.8502
+          ],
+          "size": [
+            0.022,
+            0.708,
+            2.3604
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            4.18885,
+            0.545,
+            10.681
+          ],
+          "size": [
+            0.7593,
+            0.708,
+            0.022
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            4.18885,
+            0.545,
+            13.0194
+          ],
+          "size": [
+            0.7593,
+            0.708,
+            0.022
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            4.18885,
+            0.545,
+            11.36
+          ],
+          "size": [
+            0.7593,
+            0.708,
+            0.022
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            4.18885,
+            0.545,
+            12.16
+          ],
+          "size": [
+            0.7593,
+            0.708,
+            0.022
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            4.2,
+            0.545,
+            11.0095
+          ],
+          "size": [
+            0.78,
+            0.708,
+            0.679
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            4.2,
+            0.545,
+            12.6007
+          ],
+          "size": [
+            0.78,
+            0.708,
+            0.8594
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
         }
       ],
       "local_bounds": {
@@ -1211,13 +1355,13 @@
           14.898438
         ]
       },
-      "triangles": 113116,
-      "unique_triangles": 88244,
+      "triangles": 113536,
+      "unique_triangles": 88664,
       "surface_count": 42,
       "unique_surfaces": 32,
       "texture_count": 19,
-      "bytes": 6419812,
-      "sha256": "72d40bde6a3f0f4e10e70b66178537ed4f75c2a660ae877a6ae184a5a70fce92",
+      "bytes": 6370824,
+      "sha256": "b616870ed4caa25b8b5da2e732b3073d03d3c34b434d4048a3229360c6c593b7",
       "materials": [
         "Banquetas · carvalho mel de poro aberto",
         "Banquetas · latão fosco escurecido",
@@ -1252,8 +1396,573 @@
         "Vitrocerâmica preta · superfície do cooktop",
         "Warm ivory lacquer"
       ]
+    },
+    {
+      "id": "kitchen-island-drawer-lower",
+      "label": "Kitchen island drawer lower",
+      "asset": "res://assets/kitchen/kitchen-island-drawer-lower.glb",
+      "room": "kitchen",
+      "category": "fixed",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation_degrees": [
+        0,
+        0,
+        0
+      ],
+      "material_profile": "authored",
+      "collision": true,
+      "collision_parts": [
+        {
+          "center": [
+            3.7945,
+            0.3196,
+            11.76
+          ],
+          "size": [
+            0.0257,
+            0.2084,
+            0.776
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            3.779,
+            0.4058,
+            11.76
+          ],
+          "size": [
+            0.02,
+            0.032,
+            0.624
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            4.115,
+            0.2454,
+            11.76
+          ],
+          "size": [
+            0.62,
+            0.012,
+            0.714
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            4.115,
+            0.3236,
+            11.41
+          ],
+          "size": [
+            0.62,
+            0.1444,
+            0.014
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            4.115,
+            0.3236,
+            12.11
+          ],
+          "size": [
+            0.62,
+            0.1444,
+            0.014
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            4.432,
+            0.3236,
+            11.76
+          ],
+          "size": [
+            0.014,
+            0.1444,
+            0.714
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ],
+      "local_bounds": {
+        "min": [
+          3.770289,
+          0.215547,
+          11.372149
+        ],
+        "max": [
+          4.439,
+          0.423555,
+          12.147539
+        ]
+      },
+      "triangles": 972,
+      "unique_triangles": 972,
+      "surface_count": 3,
+      "unique_surfaces": 3,
+      "texture_count": 3,
+      "bytes": 277924,
+      "sha256": "98452dbf91a05acf95a073c2a44dcf77e9dda0c5b9483d2f9eaaa5bf7cea45ff",
+      "materials": [
+        "Cavas · perfil em bronze acetinado",
+        "Cavas · sombra marrom profunda",
+        "Quarter-sawn kitchen oak"
+      ]
+    },
+    {
+      "id": "kitchen-island-drawer-middle",
+      "label": "Kitchen island drawer middle",
+      "asset": "res://assets/kitchen/kitchen-island-drawer-middle.glb",
+      "room": "kitchen",
+      "category": "fixed",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation_degrees": [
+        0,
+        0,
+        0
+      ],
+      "material_profile": "authored",
+      "collision": true,
+      "collision_parts": [
+        {
+          "center": [
+            3.7945,
+            0.55,
+            11.76
+          ],
+          "size": [
+            0.0257,
+            0.2084,
+            0.776
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            3.779,
+            0.6362,
+            11.76
+          ],
+          "size": [
+            0.02,
+            0.032,
+            0.624
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            4.115,
+            0.4758,
+            11.76
+          ],
+          "size": [
+            0.62,
+            0.012,
+            0.714
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            4.115,
+            0.554,
+            11.41
+          ],
+          "size": [
+            0.62,
+            0.1444,
+            0.014
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            4.115,
+            0.554,
+            12.11
+          ],
+          "size": [
+            0.62,
+            0.1444,
+            0.014
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            4.432,
+            0.554,
+            11.76
+          ],
+          "size": [
+            0.014,
+            0.1444,
+            0.714
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ],
+      "local_bounds": {
+        "min": [
+          3.770289,
+          0.446016,
+          11.372149
+        ],
+        "max": [
+          4.439,
+          0.654023,
+          12.147539
+        ]
+      },
+      "triangles": 972,
+      "unique_triangles": 972,
+      "surface_count": 3,
+      "unique_surfaces": 3,
+      "texture_count": 3,
+      "bytes": 277924,
+      "sha256": "135bf0b831f4cb703111eed8e26e462d85334ef08b90ecd9dc812f9bcb0f82dc",
+      "materials": [
+        "Cavas · perfil em bronze acetinado",
+        "Cavas · sombra marrom profunda",
+        "Quarter-sawn kitchen oak"
+      ]
+    },
+    {
+      "id": "kitchen-island-drawer-upper",
+      "label": "Kitchen island drawer upper",
+      "asset": "res://assets/kitchen/kitchen-island-drawer-upper.glb",
+      "room": "kitchen",
+      "category": "fixed",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation_degrees": [
+        0,
+        0,
+        0
+      ],
+      "material_profile": "authored",
+      "collision": true,
+      "collision_parts": [
+        {
+          "center": [
+            3.7945,
+            0.78,
+            11.76
+          ],
+          "size": [
+            0.0257,
+            0.2074,
+            0.776
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            3.779,
+            0.8657,
+            11.76
+          ],
+          "size": [
+            0.02,
+            0.032,
+            0.624
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            4.115,
+            0.7063,
+            11.76
+          ],
+          "size": [
+            0.62,
+            0.012,
+            0.714
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            4.115,
+            0.784,
+            11.41
+          ],
+          "size": [
+            0.62,
+            0.1434,
+            0.014
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            4.115,
+            0.784,
+            12.11
+          ],
+          "size": [
+            0.62,
+            0.1434,
+            0.014
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            4.432,
+            0.784,
+            11.76
+          ],
+          "size": [
+            0.014,
+            0.1434,
+            0.714
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ],
+      "local_bounds": {
+        "min": [
+          3.770289,
+          0.676484,
+          11.372149
+        ],
+        "max": [
+          4.439,
+          0.883516,
+          12.147539
+        ]
+      },
+      "triangles": 972,
+      "unique_triangles": 972,
+      "surface_count": 3,
+      "unique_surfaces": 3,
+      "texture_count": 3,
+      "bytes": 277916,
+      "sha256": "4dfc11d908ad1a4bb9d18902531e7198ec04f8b6b0f1dcd9b99c9de0b39748ca",
+      "materials": [
+        "Cavas · perfil em bronze acetinado",
+        "Cavas · sombra marrom profunda",
+        "Quarter-sawn kitchen oak"
+      ]
     }
   ],
+  "fixtures": [
+    {
+      "id": "kitchen-island-drawer-lower",
+      "asset_id": "kitchen-island-drawer-lower",
+      "label": "Island lower drawer",
+      "type": "slide",
+      "default_active": false,
+      "offset": [
+        -0.34,
+        0,
+        0
+      ],
+      "duration": 0.62,
+      "room": "kitchen",
+      "interaction_bounds": {
+        "min": [
+          3.76,
+          0.2124,
+          11.369
+        ],
+        "max": [
+          3.815,
+          0.4268,
+          12.151
+        ]
+      }
+    },
+    {
+      "id": "kitchen-island-drawer-middle",
+      "asset_id": "kitchen-island-drawer-middle",
+      "label": "Island middle drawer",
+      "type": "slide",
+      "default_active": false,
+      "offset": [
+        -0.34,
+        0,
+        0
+      ],
+      "duration": 0.62,
+      "room": "kitchen",
+      "interaction_bounds": {
+        "min": [
+          3.76,
+          0.44279999999999997,
+          11.369
+        ],
+        "max": [
+          3.815,
+          0.6572,
+          12.151
+        ]
+      }
+    },
+    {
+      "id": "kitchen-island-drawer-upper",
+      "asset_id": "kitchen-island-drawer-upper",
+      "label": "Island upper drawer",
+      "type": "slide",
+      "default_active": false,
+      "offset": [
+        -0.34,
+        0,
+        0
+      ],
+      "duration": 0.62,
+      "room": "kitchen",
+      "interaction_bounds": {
+        "min": [
+          3.76,
+          0.6733,
+          11.369
+        ],
+        "max": [
+          3.815,
+          0.8867,
+          12.151
+        ]
+      }
+    }
+  ],
+  "source_partition": {
+    "source_triangles": 113116,
+    "retired_solid_triangles": 12,
+    "moved_front_triangles": 972,
+    "retained_source_triangles": 112132,
+    "added_interior_triangles": 3348,
+    "source_attributes_retained_exactly": true,
+    "attribute_verification": [
+      "POSITION",
+      "NORMAL",
+      "TEXCOORD_0"
+    ],
+    "retired_solid_bounds": {
+      "min": [
+        3.809,
+        0.0396,
+        10.6698
+      ],
+      "max": [
+        4.5907,
+        0.9208,
+        13.0306
+      ]
+    },
+    "reason": "Only the hidden solid island carcass is replaced by panel construction; three central fronts, pulls and recesses are partitioned verbatim."
+  },
   "replaced_architecture": [
     {
       "name": "Bancada cozinha - fundo da caixa em madeira",
@@ -1587,21 +2296,41 @@
     }
   ],
   "budget": {
-    "max_triangles": 115000,
-    "max_surfaces": 42,
-    "triangles": 113116,
-    "unique_triangles": 88244,
-    "surfaces": 42,
-    "box_colliders": 65,
+    "max_triangles": 117000,
+    "max_surfaces": 51,
+    "triangles": 116452,
+    "unique_triangles": 91580,
+    "surfaces": 51,
+    "box_colliders": 91,
+    "fixed_box_colliders": 73,
     "removed_static_triangles": 65912,
     "removed_architecture_triangles": 180
   },
+  "review_cameras": [
+    {
+      "name": "kitchen-island-drawers",
+      "position": [
+        2.93,
+        1.22,
+        12.63
+      ],
+      "target": [
+        3.8,
+        0.53,
+        11.77
+      ],
+      "fov": 58
+    }
+  ],
   "notes": [
-    "One reviewed kitchen assembly replaces the complete old fitting batch and fifteen exact architecture boxes.",
+    "One reviewed kitchen with three moving drawer wrappers replaces the complete old fitting batch and fifteen exact architecture boxes.",
     "Three stools retain their shared meshes and authored placements; no new editable furniture IDs are introduced.",
-    "Source geometry, UVs, normals, nineteen embedded texture maps and material colors are preserved.",
+    "Source fronts, UVs, normals, nineteen embedded texture maps and material colors are preserved; only the hidden twelve-triangle solid island is replaced by a hollow carcass.",
     "Required meshopt transport compression is decoded offline; the app loads ordinary glTF 2.0.",
     "Compound collision preserves the real sink opening, island knee recess and gaps between stool legs.",
-    "Four existing light identities bind to their reviewed diffuser locations; the return-strip source is now present."
+    "Four existing light identities bind to their reviewed diffuser locations; the return-strip source is now present.",
+    "Three central island drawers open 34cm into the existing aisle; all other kitchen fronts and appliances retain their authored closed state.",
+    "Moving drawers have an actual bottom, two sides and back behind the original front; the middle cabinet bay is not a solid collision block.",
+    "The drawer fronts and physical boxes move together; an open front leaves approximately 83cm to the opposite countertop."
   ]
 }

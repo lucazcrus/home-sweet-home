@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Prepare the existing reviewed kitchen as one Godot assembly.
+"""Prepare the reviewed kitchen and three interactive island drawers.
 
 The kitchen review includes its cabinetry, appliances, sink and three shared
 stools. It replaces the complete legacy kitchen detail batch and the fifteen
 exact built-in boxes recorded in its authoring layout key. Nothing is overlaid
 on old fittings; architecture, ceilings and room coordinates remain unchanged.
+The central island fronts are partitioned verbatim, while the hidden solid
+carcass becomes a panel shell and each moving drawer receives a hollow box.
 
 Development dependencies: numpy, Pillow, meshoptimizer==0.2.30a0.
 """
@@ -20,6 +22,7 @@ import numpy as np
 
 import build_living_room as common
 from build_living_fixed import array, write_import
+from kitchen_motion import build_island_motion
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "assets/imported/kitchen/fittings.glb"
@@ -162,8 +165,6 @@ def main():
             # original material name in extras and all its color/PBR fields.
             material["name"] = "light"
     DESTINATION.parent.mkdir(parents=True, exist_ok=True)
-    common.write_glb(DESTINATION, document, views)
-    write_import(DESTINATION)
     surfaces = sum(len(document["meshes"][node["mesh"]]["primitives"])
                    for node in document["nodes"] if "mesh" in node)
     unique_triangles = sum(document["accessors"][part["indices"]]["count"] // 3
@@ -171,6 +172,10 @@ def main():
     assert triangles == 113116 and unique_triangles == 88244 and surfaces == 42
     assert len(document["images"]) == 19
     collision = collision_parts(builtins)
+    entries, fixtures, partition = build_island_motion(document, views, collision)
+    triangles = sum(item["triangles"] for item in entries)
+    unique_triangles = sum(item["unique_triangles"] for item in entries)
+    surfaces = sum(item["surface_count"] for item in entries)
     old, old_binary = common.read_glb(OLD_STATIC)
     _, old_triangles = common.geometry_bounds(old, common.decode_views(old, old_binary))
     assert old_triangles == 65912
@@ -181,34 +186,36 @@ def main():
                    "original_static_asset": str(OLD_STATIC.relative_to(ROOT)),
                    "original_static_sha256": hashlib.sha256(OLD_STATIC.read_bytes()).hexdigest()},
         "objects": {},
-        "assets": [{"id": "kitchen-fittings", "label": "Reviewed kitchen cabinetry, appliances and stools",
-                    "asset": "res://assets/kitchen/kitchen-fittings.glb", "room": "kitchen", "category": "fixed",
-                    "position": [0, 0, 0], "rotation_degrees": [0, 0, 0],
-                    "material_profile": "authored", "collision": True, "collision_parts": collision,
-                    "local_bounds": bounds, "triangles": triangles, "unique_triangles": unique_triangles,
-                    "surface_count": surfaces, "unique_surfaces": len(document["meshes"]),
-                    "texture_count": len(document["images"]), "bytes": DESTINATION.stat().st_size,
-                    "sha256": hashlib.sha256(DESTINATION.read_bytes()).hexdigest(),
-                    "materials": [material["name"] for material in document["materials"]]}],
+        "assets": entries,
+        "fixtures": fixtures,
+        "source_partition": partition,
         "replaced_architecture": builtins,
         "replaced_static": [{"source": "res://assets/legacy/fixed-kitchen.glb", "replacement": "",
                              "triangles": old_triangles, "reason": "The reviewed assembly replaces all old kitchen fittings and stools."}],
         "light_fixtures": patches,
-        "budget": {"max_triangles": 115000, "max_surfaces": 42, "triangles": triangles,
-                   "unique_triangles": unique_triangles, "surfaces": surfaces, "box_colliders": len(collision),
+        "budget": {"max_triangles": 117000, "max_surfaces": 51, "triangles": triangles,
+                   "unique_triangles": unique_triangles, "surfaces": surfaces,
+                   "box_colliders": sum(len(item["collision_parts"]) for item in entries),
+                   "fixed_box_colliders": len(entries[0]["collision_parts"]),
                    "removed_static_triangles": old_triangles, "removed_architecture_triangles": len(builtins) * 12},
+        "review_cameras": [{"name": "kitchen-island-drawers", "position": [2.93, 1.22, 12.63],
+                             "target": [3.80, .53, 11.77], "fov": 58}],
         "notes": [
-            "One reviewed kitchen assembly replaces the complete old fitting batch and fifteen exact architecture boxes.",
+            "One reviewed kitchen with three moving drawer wrappers replaces the complete old fitting batch and fifteen exact architecture boxes.",
             "Three stools retain their shared meshes and authored placements; no new editable furniture IDs are introduced.",
-            "Source geometry, UVs, normals, nineteen embedded texture maps and material colors are preserved.",
+            "Source fronts, UVs, normals, nineteen embedded texture maps and material colors are preserved; only the hidden twelve-triangle solid island is replaced by a hollow carcass.",
             "Required meshopt transport compression is decoded offline; the app loads ordinary glTF 2.0.",
             "Compound collision preserves the real sink opening, island knee recess and gaps between stool legs.",
             "Four existing light identities bind to their reviewed diffuser locations; the return-strip source is now present.",
+            "Three central island drawers open 34cm into the existing aisle; all other kitchen fronts and appliances retain their authored closed state.",
+            "Moving drawers have an actual bottom, two sides and back behind the original front; the middle cabinet bay is not a solid collision block.",
+            "The drawer fronts and physical boxes move together; an open front leaves approximately 83cm to the opposite countertop.",
         ],
     }
     MANIFEST.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
     print(json.dumps({"asset": str(DESTINATION.relative_to(ROOT)), "triangles": triangles,
-                      "surfaces": surfaces, "box_colliders": len(collision), "bytes": DESTINATION.stat().st_size}))
+                      "surfaces": surfaces, "box_colliders": manifest["budget"]["box_colliders"],
+                      "bytes": sum(item["bytes"] for item in entries)}))
 
 
 if __name__ == "__main__":
