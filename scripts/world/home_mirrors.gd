@@ -28,6 +28,7 @@ var _dirty := true
 var _render_requests := 0
 var _max_edge := MAX_EDGE
 var _update_interval := UPDATE_INTERVAL
+var _dynamic_bounds_provider: Callable
 
 
 func configure(world: Node3D, viewer: Camera3D, environment: Environment) -> void:
@@ -137,6 +138,34 @@ func get_active_id() -> String:
 	return str(_mirrors[_active].id) if _active >= 0 else ""
 
 
+func set_dynamic_bounds_provider(provider: Callable) -> void:
+	_dynamic_bounds_provider = provider
+
+
+func _has_reflected_motion() -> bool:
+	# Called only for an active mirror at its profile's refresh rate. Effects
+	# outside the reflected frustum must not keep a settled reflection rendering.
+	if not _dynamic_bounds_provider.is_valid() or _camera == null:
+		return false
+	var planes := _camera.get_frustum()
+	var bounds: Array[AABB] = _dynamic_bounds_provider.call()
+	for box: AABB in bounds:
+		var intersects := true
+		for plane: Plane in planes:
+			# Normals face out of Godot's frustum. The nearest support vertex being
+			# outside proves the entire AABB is outside this plane.
+			var nearest := box.position
+			for axis in 3:
+				if plane.normal[axis] < 0.0:
+					nearest[axis] += box.size[axis]
+			if plane.is_point_over(nearest):
+				intersects = false
+				break
+		if intersects:
+			return true
+	return false
+
+
 func set_quality_budget(edge: int, refresh_hz: float) -> void:
 	# Every profile retains the same single buffer and event-driven scheduling.
 	# An invalid preference must never request an unbounded texture or update rate.
@@ -170,7 +199,7 @@ func _process(delta: float) -> void:
 		return
 	var projection := _viewer.get_camera_projection()
 	var moved := not _last_transform.is_equal_approx(_viewer.global_transform) or not (_last_projection.x.is_equal_approx(projection.x) and _last_projection.y.is_equal_approx(projection.y) and _last_projection.z.is_equal_approx(projection.z) and _last_projection.w.is_equal_approx(projection.w))
-	if not changed and not moved and not _dirty and _refresh_remaining <= 0.0:
+	if not changed and not moved and not _dirty and _refresh_remaining <= 0.0 and not _has_reflected_motion():
 		return
 	var item: Dictionary = _mirrors[_active]
 	_update_camera(item)

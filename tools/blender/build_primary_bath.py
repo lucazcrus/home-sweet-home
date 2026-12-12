@@ -82,6 +82,27 @@ def entry(scene, name, collision_parts, category='decor', **extra):
             'collision_parts': collision_parts, 'cast_shadows': True, **stats, **extra}
 
 
+def separate_motion_parts(scene, name, predicate):
+    """Partition source component arrays before material batching, without a
+    geometric round trip. Positions, UVs and normals of retained parts stay exact.
+    """
+    moving = Scene(name)
+    moving.materials = scene.materials
+    moving.images = scene.images
+    moving.image_keys = scene.image_keys
+    for material, parts in list(scene.parts.items()):
+        selected = [part for part in parts if predicate(part)]
+        retained = [part for part in parts if not predicate(part)]
+        if selected:
+            moving.parts[material] = selected
+        if retained:
+            scene.parts[material] = retained
+        else:
+            del scene.parts[material]
+    assert moving.parts, name
+    return moving
+
+
 def build_vanity():
     scene = Scene('Primary vanity — measured .80 × .48 footprint')
     m = palette(scene)
@@ -144,10 +165,24 @@ def build_vanity():
         scene.tube('Towel stitched hem', [(1.939 + .12 * i / 16, .974, 3.047 + shift + .002 * math.sin(i / 3))
                                          for i in range(17)], .0008, m['linen'], 6)
 
+    drawer_components = {'Rounded oak drawer front', 'Drawer interior lip',
+                         'Brushed pull rail', 'Pull stand-off'}
+    drawer = separate_motion_parts(scene, 'Primary vanity lower drawer',
+                                   lambda part: part['name'] in drawer_components
+                                   and part['positions'][:, 1].max() < .60)
+    # The formerly sealed drawer now has a shallow box, so opening it reveals
+    # actual sides and a base rather than a floating front or a solid block.
+    drawer.box('Lower drawer oak base', (1.7, .243, 3.136), (.69, .018, .352),
+               m['oak'], .004, uv_scale=5.)
+    for x in (1.363, 2.037):
+        drawer.box('Lower drawer oak side', (x, .354, 3.136), (.016, .204, .352),
+                   m['oak'], .004, uv_scale=5.)
+    drawer.box('Lower drawer oak back', (1.7, .354, 3.304), (.66, .204, .016),
+               m['oak'], .004, uv_scale=5.)
     parts = [collision_box((1.7, .115, 3.18), (.66, .12, .34)),
              collision_box((1.7, .19, 3.155), (.78, .028, .45)),
              collision_box((1.7, .537, 3.375), (.76, .67, .022)),
-             collision_box((1.7, .54, 2.932), (.75, .70, .032))]
+             collision_box((1.7, .704, 2.932), (.75, .32, .032))]
     parts += [collision_box((x, .54, 3.15), (.034, .72, .47)) for x in (1.317, 2.083)]
     # Four narrow top strips leave the .510 × .304 opening genuinely empty.
     parts += [collision_box((1.3725, .915, 3.15), (.145, .03, .48)),
@@ -159,11 +194,18 @@ def build_vanity():
               collision_box((1.924, .85, 3.125), (.028, .13, .21)),
               collision_box((1.7, .85, 3.004), (.41, .13, .028)),
               collision_box((1.7, .85, 3.246), (.41, .13, .028))]
-    return entry(scene, 'primary-vanity', parts,
+    fixed = entry(scene, 'primary-vanity', parts,
                  measured_footprint={'center': [1.7, .48, 3.15], 'size': [.8, .9, .48]},
                  design_notes='Source footprint preserved; recessed basin, joinery, faucet and accessories are authored details.',
                  apertures=[{'name': 'washbasin', 'ray_from': [1.7, 1.3, 3.125],
                              'ray_to': [1.7, .70, 3.125], 'first_hit_y_range': [.77, .80]}])
+    moving = entry(drawer, 'primary-vanity-drawer', [
+        collision_box((1.7, .366, 2.932), (.75, .30, .032)),
+        collision_box((1.7, .243, 3.136), (.69, .018, .352)),
+        *[collision_box((x, .354, 3.136), (.016, .204, .352)) for x in (1.363, 2.037)],
+        collision_box((1.7, .354, 3.304), (.66, .204, .016))],
+        design_notes='Original lower front, pulls and lip partitioned without changing attributes; four oak box panels added. Moves 0.30m toward the room.')
+    return [fixed, moving]
 
 
 def build_shower():
@@ -180,8 +222,8 @@ def build_shower():
 
     scene.box('Fixed east glass, 6 mm', (1.119, .995, 2.15), (.006, 1.79, .79), glass, .001, 1)
     scene.box('Front fixed glass, 6 mm', (.405, .995, 2.547), (.25, 1.79, .006), glass, .001, 1)
-    # Hinged leaf is parked inside the enclosure at 90°. It leaves a real .562m
-    # entrance instead of retaining the old full-volume obstacle.
+    # The authored rest pose is open at 90°. The runtime rotates this separate
+    # leaf and its collider about the original glass-to-glass hinge.
     scene.box('Open hinged glass leaf, 6 mm', (.539, .995, 2.245), (.006, 1.77, .57), glass, .001, 1)
     for x, z, h in ((1.119, 1.755, 1.79), (.284, 2.547, 1.79)):
         scene.box('Slim vertical bronze glazing channel', (x, .995, z), (.014, h, .014), m['bronze'], .003)
@@ -231,17 +273,24 @@ def build_shower():
     scene.cylinder('Hand-shower oval head', (.43, 1.51, 1.78), (.43, 1.51, 1.80), .035, m['bronze'], 32)
     scene.cylinder('Hand-shower perforated face', (.43, 1.51, 1.800), (.43, 1.51, 1.803), .030, m['shadow'], 28)
 
+    door_components = {'Open hinged glass leaf, 6 mm', 'Door transparent lower seal',
+                       'Door handle stand-off', 'Door handle vertical bar'}
+    door = separate_motion_parts(scene, 'Primary shower hinged leaf',
+                                 lambda part: part['name'] in door_components)
     parts = [{**collision_box((.7, .071, 2.15), (.85, .032, .80)), 'optical_transparent': False},
              {**collision_box((1.119, .995, 2.15), (.014, 1.79, .79)), 'optical_transparent': True},
-             {**collision_box((.405, .995, 2.547), (.25, 1.79, .014)), 'optical_transparent': True},
-             {**collision_box((.539, .995, 2.245), (.014, 1.77, .57)), 'optical_transparent': True}]
-    return entry(scene, 'primary-shower', parts,
+             {**collision_box((.405, .995, 2.547), (.25, 1.79, .014)), 'optical_transparent': True}]
+    fixed = entry(scene, 'primary-shower', parts,
                  measured_footprint={'center': [.7, .95, 2.15], 'size': [.85, 1.9, .8]},
-                 design_notes='Six-millimetre glass, shallow fixture tray and hardware are proposals. Door is modeled parked open at 90 degrees; no shower-door animation is claimed.',
+                 design_notes='Six-millimetre fixed glass, shallow fixture tray and hardware retain original attributes. Hinged leaf is a separate animated asset, open by default.',
                  apertures=[{'name': 'open shower entrance', 'x_min': .546, 'x_max': 1.112,
                              'z': 2.55, 'clear_width': .566, 'height': 1.79,
                              'ray_from': [.83, 1.0, 2.75], 'ray_to': [.83, 1.0, 1.95],
                              'expected_collision': False}])
+    moving = entry(door, 'primary-shower-door', [
+        {**collision_box((.539, .995, 2.245), (.014, 1.77, .57)), 'optical_transparent': True}],
+        design_notes='Exact original leaf, lower seal and handles. Open rest pose; closed pose rotates -90 degrees around (0.539, 0, 2.535).')
+    return [fixed, moving]
 
 
 def build_toilet():
@@ -329,7 +378,7 @@ def validate(entries):
 
 
 def main():
-    entries = [build_vanity(), build_shower(), build_toilet(), build_mirror()]
+    entries = [*build_vanity(), *build_shower(), build_toilet(), build_mirror()]
     validate(entries)
     source = json.loads((ROOT / 'data/home_source.json').read_text())
     names = {'Bancada banho suíte', 'Box banho suíte'}
@@ -350,6 +399,21 @@ def main():
                      'asset': 'res://assets/bathrooms/primary-mirror.glb',
                      'material': 'primary_mirror_face', 'center': [1.7, 1.63, 3.442],
                      'normal': [0, 0, -1], 'size': [.70, .98], 'up': [0, 1, 0]}],
+        'fixtures': [
+            {'id': 'primary-shower-door', 'label': 'Shower door', 'type': 'hinge',
+             'asset_id': 'primary-shower-door', 'default_active': True,
+             'pivot': [.539, 0, 2.535], 'closed_yaw_degrees': -90,
+             'duration': .8, 'room': 'bath',
+             'interaction_bounds': {'min': [.516, .10, 1.952], 'max': [.582, 1.89, 2.538]}},
+            {'id': 'primary-vanity-drawer', 'label': 'Vanity drawer', 'type': 'slide',
+             'asset_id': 'primary-vanity-drawer', 'default_active': False,
+             'offset': [0, 0, -.30], 'duration': .62, 'room': 'bath',
+             'interaction_bounds': {'min': [1.316, .208, 2.899], 'max': [2.084, .528, 2.954]}},
+            {'id': 'primary-basin-faucet', 'label': 'Basin faucet', 'type': 'water',
+             'asset_id': 'primary-vanity', 'default_active': False, 'room': 'bath',
+             'stream_top': [1.7, 1.083, 3.17], 'stream_bottom': [1.7, .802, 3.17],
+             'interaction_bounds': {'min': [1.673, .934, 3.151], 'max': [1.772, 1.193, 3.349]}}
+        ],
         'review_cameras': [{'name': 'primary-bath-overview', 'position': [2.03, 1.77, 2.10],
                             'target': [1.13, 1.04, 3.12], 'fov': 76},
                            {'name': 'primary-basin-detail', 'position': [1.47, 1.45, 2.65],
@@ -359,7 +423,8 @@ def main():
         'modeled_assumptions': [
             'The original source defines only a vanity .80×.48×.90m and shower .85×.80×1.90m; construction details are authored.',
             'The compact north-wall WC, raised lid, mirror and warm light are design proposals, not source measurements.',
-            'Shower leaf is fixed open at 90 degrees, with a .566m clear opening. It is not an animated door.',
+            'Shower leaf keeps the original open rest pose and .566m access; the runtime animates the leaf and its physical collider around the original hinge.',
+            'The lower drawer preserves its original front and adds a shallow box. Faucet water is a bounded visual stream, not fluid simulation.',
             'Source walls and original .055m floor are unchanged by this authoring script. Bathroom access is resolved separately by the world integration.',
             'The shower head is at 2.13m and riser arm reaches2.21m, above the measured1.90m enclosure; this is a modeled ergonomic detail.'
         ]}

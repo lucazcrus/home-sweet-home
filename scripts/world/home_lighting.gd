@@ -34,6 +34,7 @@ var _sky_material: ProceduralSkyMaterial
 var _transition: Tween
 var _reflection_timer: Timer
 var _preset := "day"
+var _weather := "clear"
 var _curtain_opening := 0.72
 var _window_level := 0.32
 var _living_visible := true
@@ -309,7 +310,47 @@ func set_preset(value: String, immediate: bool = false) -> void:
 	if not PROFILES.has(value):
 		return
 	_preset = value
-	var profile: Dictionary = PROFILES[value]
+	_apply_profile(immediate)
+
+
+func set_weather(value: String, immediate: bool = false) -> void:
+	if value not in ["clear", "overcast", "rain"]:
+		return
+	_weather = value
+	_apply_profile(immediate)
+
+
+func get_weather() -> String:
+	return _weather
+
+
+static func profile_for(preset: String, weather: String) -> Dictionary:
+	# Compose independent time and weather choices. Clear is the reviewed 0.10
+	# profile exactly; no global exposure lift or reset of individual switches.
+	var profile: Dictionary = PROFILES.get(preset, PROFILES.day).duplicate(true)
+	profile.angular_distance = 1.4
+	if weather not in ["overcast", "rain"]:
+		return profile
+	var raining := weather == "rain"
+	profile.sun *= 0.12 if raining else 0.24
+	profile.window *= 0.66 if raining else 0.82
+	profile.ambient *= 0.90 if raining else 1.02
+	profile.angular_distance = 5.0 if raining else 3.6
+	if preset == "night":
+		profile.sky_top = (profile.sky_top as Color).lerp(Color("313b48"), 0.45)
+		profile.sky_horizon = (profile.sky_horizon as Color).lerp(Color("626d78"), 0.55)
+	else:
+		var strength := 0.88 if raining else 0.72
+		profile.sky_top = (profile.sky_top as Color).lerp(Color("758591") if raining else Color("a5b2ba"), strength)
+		profile.sky_horizon = (profile.sky_horizon as Color).lerp(Color("aebac3") if raining else Color("d2d7d9"), strength)
+		profile.sun_color = (profile.sun_color as Color).lerp(Color("d4e0e8"), 0.75)
+		profile.ambient_color = (profile.ambient_color as Color).lerp(Color("c7d4de"), 0.30)
+	profile.background = profile.sky_horizon
+	return profile
+
+
+func _apply_profile(immediate: bool) -> void:
+	var profile := profile_for(_preset, _weather)
 	if _transition != null:
 		_transition.kill()
 	for id: String in _fixture_tweens.keys():
@@ -322,6 +363,7 @@ func set_preset(value: String, immediate: bool = false) -> void:
 		light.light_color = profile.sun_color
 	if immediate:
 		sun.light_energy = profile.sun
+		sun.light_angular_distance = profile.angular_distance
 		sun.light_color = profile.sun_color
 		sun.rotation_degrees = profile.rotation
 		environment.ambient_light_energy = profile.ambient
@@ -336,6 +378,7 @@ func set_preset(value: String, immediate: bool = false) -> void:
 	request_reflection_refresh()
 	_transition.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_transition.tween_property(sun, "light_energy", profile.sun, 0.8)
+	_transition.tween_property(sun, "light_angular_distance", profile.angular_distance, 0.8)
 	_transition.tween_property(sun, "light_color", profile.sun_color, 0.8)
 	_transition.tween_property(sun, "rotation_degrees", profile.rotation, 0.8)
 	_transition.tween_property(environment, "ambient_light_energy", profile.ambient, 0.8)

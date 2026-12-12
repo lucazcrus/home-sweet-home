@@ -79,12 +79,12 @@
         {
           "center": [
             1.7,
-            0.54,
+            0.704,
             2.932
           ],
           "size": [
             0.75,
-            0.7,
+            0.32,
             0.032
           ],
           "rotation": [
@@ -294,12 +294,12 @@
         }
       ],
       "cast_shadows": true,
-      "triangles": 13524,
+      "triangles": 12188,
       "surface_count": 8,
-      "component_count": 37,
+      "component_count": 32,
       "texture_count": 9,
-      "bytes": 3253740,
-      "sha256": "1c03de08cc398a96544fa24ed482cf44bd55a8fea9d04c9a6748f7fc2f896ea9",
+      "bytes": 3210272,
+      "sha256": "1046286f2f3d93a6d02f934062678656588739295f3921f164376750c3671ed1",
       "materials": [
         "primary_oiled_oak",
         "primary_honed_limestone",
@@ -354,6 +354,141 @@
           ]
         }
       ]
+    },
+    {
+      "id": "primary-vanity-drawer",
+      "asset": "res://assets/bathrooms/primary-vanity-drawer.glb",
+      "room": "bath",
+      "category": "decor",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation_degrees": [
+        0,
+        0,
+        0
+      ],
+      "material_profile": "authored",
+      "collision": true,
+      "collision_parts": [
+        {
+          "center": [
+            1.7,
+            0.366,
+            2.932
+          ],
+          "size": [
+            0.75,
+            0.3,
+            0.032
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            1.7,
+            0.243,
+            3.136
+          ],
+          "size": [
+            0.69,
+            0.018,
+            0.352
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            1.363,
+            0.354,
+            3.136
+          ],
+          "size": [
+            0.016,
+            0.204,
+            0.352
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            2.037,
+            0.354,
+            3.136
+          ],
+          "size": [
+            0.016,
+            0.204,
+            0.352
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            1.7,
+            0.354,
+            3.304
+          ],
+          "size": [
+            0.66,
+            0.204,
+            0.016
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ],
+      "cast_shadows": true,
+      "triangles": 3688,
+      "surface_count": 3,
+      "component_count": 9,
+      "texture_count": 3,
+      "bytes": 440332,
+      "sha256": "7e9615f1535c720078ac2c99921efb946dfe5fe5430af4436e24a0515205f8ca",
+      "materials": [
+        "primary_oiled_oak",
+        "primary_brushed_champagne",
+        "primary_recess_and_drain"
+      ],
+      "local_bounds": {
+        "min": [
+          1.3250000476837158,
+          0.2160000056028366,
+          2.9089999198913574
+        ],
+        "max": [
+          2.075000047683716,
+          0.515999972820282,
+          3.312000036239624
+        ]
+      },
+      "design_notes": "Original lower front, pulls and lip partitioned without changing attributes; four oak box panels added. Moves 0.30m toward the room."
     },
     {
       "id": "primary-shower",
@@ -429,42 +564,22 @@
             1.0
           ],
           "optical_transparent": true
-        },
-        {
-          "center": [
-            0.539,
-            0.995,
-            2.245
-          ],
-          "size": [
-            0.014,
-            1.77,
-            0.57
-          ],
-          "rotation": [
-            0.0,
-            0.0,
-            0.0,
-            1.0
-          ],
-          "optical_transparent": true
         }
       ],
       "cast_shadows": true,
-      "triangles": 12948,
-      "surface_count": 7,
-      "component_count": 102,
+      "triangles": 12524,
+      "surface_count": 6,
+      "component_count": 97,
       "texture_count": 3,
-      "bytes": 785760,
-      "sha256": "8510f8dd96327cd3bb0256426576535ebbc9d722bfbc94803fa083ec3073a364",
+      "bytes": 769784,
+      "sha256": "01b7d044395fabf3647c226ef265d47b6cb2116079f514fc328715e24a2607ce",
       "materials": [
         "primary_honed_limestone",
         "primary_warm_porcelain",
         "primary_brushed_champagne",
         "primary_polished_fittings",
         "primary_recess_and_drain",
-        "primary_shower_glass",
-        "primary_shower_clear_edge"
+        "primary_shower_glass"
       ],
       "local_bounds": {
         "min": [
@@ -490,7 +605,7 @@
           0.8
         ]
       },
-      "design_notes": "Six-millimetre glass, shallow fixture tray and hardware are proposals. Door is modeled parked open at 90 degrees; no shower-door animation is claimed.",
+      "design_notes": "Six-millimetre fixed glass, shallow fixture tray and hardware retain original attributes. Hinged leaf is a separate animated asset, open by default.",
       "apertures": [
         {
           "name": "open shower entrance",
@@ -512,6 +627,70 @@
           "expected_collision": false
         }
       ]
+    },
+    {
+      "id": "primary-shower-door",
+      "asset": "res://assets/bathrooms/primary-shower-door.glb",
+      "room": "bath",
+      "category": "decor",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation_degrees": [
+        0,
+        0,
+        0
+      ],
+      "material_profile": "authored",
+      "collision": true,
+      "collision_parts": [
+        {
+          "center": [
+            0.539,
+            0.995,
+            2.245
+          ],
+          "size": [
+            0.014,
+            1.77,
+            0.57
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "optical_transparent": true
+        }
+      ],
+      "cast_shadows": true,
+      "triangles": 424,
+      "surface_count": 3,
+      "component_count": 5,
+      "texture_count": 0,
+      "bytes": 18412,
+      "sha256": "5fe84d28ffeaca0d3ecd3bf226ff6a01363a277742460c714f3af94179d90e4b",
+      "materials": [
+        "primary_brushed_champagne",
+        "primary_shower_glass",
+        "primary_shower_clear_edge"
+      ],
+      "local_bounds": {
+        "min": [
+          0.534500002861023,
+          0.10100000351667404,
+          1.9600000381469727
+        ],
+        "max": [
+          0.5740000009536743,
+          1.8799999952316284,
+          2.5299999713897705
+        ]
+      },
+      "design_notes": "Exact original leaf, lower seal and handles. Open rest pose; closed pose rotates -90 degrees around (0.539, 0, 2.535)."
     },
     {
       "id": "primary-toilet",
@@ -883,6 +1062,91 @@
       ]
     }
   ],
+  "fixtures": [
+    {
+      "id": "primary-shower-door",
+      "label": "Shower door",
+      "type": "hinge",
+      "asset_id": "primary-shower-door",
+      "default_active": true,
+      "pivot": [
+        0.539,
+        0,
+        2.535
+      ],
+      "closed_yaw_degrees": -90,
+      "duration": 0.8,
+      "room": "bath",
+      "interaction_bounds": {
+        "min": [
+          0.516,
+          0.1,
+          1.952
+        ],
+        "max": [
+          0.582,
+          1.89,
+          2.538
+        ]
+      }
+    },
+    {
+      "id": "primary-vanity-drawer",
+      "label": "Vanity drawer",
+      "type": "slide",
+      "asset_id": "primary-vanity-drawer",
+      "default_active": false,
+      "offset": [
+        0,
+        0,
+        -0.3
+      ],
+      "duration": 0.62,
+      "room": "bath",
+      "interaction_bounds": {
+        "min": [
+          1.316,
+          0.208,
+          2.899
+        ],
+        "max": [
+          2.084,
+          0.528,
+          2.954
+        ]
+      }
+    },
+    {
+      "id": "primary-basin-faucet",
+      "label": "Basin faucet",
+      "type": "water",
+      "asset_id": "primary-vanity",
+      "default_active": false,
+      "room": "bath",
+      "stream_top": [
+        1.7,
+        1.083,
+        3.17
+      ],
+      "stream_bottom": [
+        1.7,
+        0.802,
+        3.17
+      ],
+      "interaction_bounds": {
+        "min": [
+          1.673,
+          0.934,
+          3.151
+        ],
+        "max": [
+          1.772,
+          1.193,
+          3.349
+        ]
+      }
+    }
+  ],
   "review_cameras": [
     {
       "name": "primary-bath-overview",
@@ -930,7 +1194,8 @@
   "modeled_assumptions": [
     "The original source defines only a vanity .80×.48×.90m and shower .85×.80×1.90m; construction details are authored.",
     "The compact north-wall WC, raised lid, mirror and warm light are design proposals, not source measurements.",
-    "Shower leaf is fixed open at 90 degrees, with a .566m clear opening. It is not an animated door.",
+    "Shower leaf keeps the original open rest pose and .566m access; the runtime animates the leaf and its physical collider around the original hinge.",
+    "The lower drawer preserves its original front and adds a shallow box. Faucet water is a bounded visual stream, not fluid simulation.",
     "Source walls and original .055m floor are unchanged by this authoring script. Bathroom access is resolved separately by the world integration.",
     "The shower head is at 2.13m and riser arm reaches2.21m, above the measured1.90m enclosure; this is a modeled ergonomic detail."
   ]

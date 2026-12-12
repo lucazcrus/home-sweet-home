@@ -14,6 +14,7 @@ const ROOM_VIEWS := {
 	"guestBath": [Vector3(7.52, 1.68, 12.00), Vector3(8.90, 1.16, 11.32), 70.0],
 	"bath": [Vector3(1.88, 1.72, 1.91), Vector3(1.10, 1.05, 2.85), 73.0],
 	"bath-detail": [Vector3(1.47, 1.45, 2.65), Vector3(1.70, 0.91, 3.14), 51.0],
+	"vanity-open": [Vector3(1.50, 1.60, 1.99), Vector3(1.70, 0.66, 3.03), 60.0],
 	"shower-detail": [Vector3(1.75, 1.72, 2.98), Vector3(0.68, 1.22, 2.05), 65.0],
 	"closet": [Vector3(2.92, 1.60, 1.40), Vector3(1.15, 1.35, 0.52), 72.0],
 	"closet-wide": [Vector3(1.81, 1.80, 2.48), Vector3(1.81, 1.30, 0.50), 68.0],
@@ -54,8 +55,14 @@ func _run() -> void:
 	_app._graphics.set_profile(_argument("--preview-quality", "detailed"))
 	# Dining opens onto the kitchen/hall. Keep the actual adjacent house in
 	# that review instead of photographing the isolation cut through the passage.
-	_app._set_room("bath" if mode in ["closet", "closet-wide", "bath-detail", "shower-detail"] else mode if ROOM_VIEWS.has(mode) else "all" if mode in ["overview", "dining"] else "living")
+	_app._set_room("bath" if mode in ["closet", "closet-wide", "bath-detail", "shower-detail", "vanity-open"] else mode if ROOM_VIEWS.has(mode) else "all" if mode in ["overview", "dining"] else "living")
 	_app.set_lighting_preset(preset, false, true)
+	_app.set_weather(_argument("--preview-weather", "clear"), false, true)
+	if OS.get_cmdline_user_args().has("--preview-bath-interactions"):
+		if not _app._fixtures.apply_states({"primary-shower-door": false, "primary-vanity-drawer": true, "primary-basin-faucet": true}, true):
+			printerr("A preview fixture was obstructed.")
+			quit(1)
+			return
 	# Review the same real devices in both states without reading personal saves.
 	# Every other capture retains the default switched-off media baseline.
 	_app._media.set_power(mode == "tv-on", true)
@@ -101,6 +108,8 @@ func _run() -> void:
 		_app.hud.toggle_chrome()
 	if OS.get_cmdline_user_args().has("--preview-performance"):
 		_app.hud.toggle_performance()
+	if OS.get_cmdline_user_args().has("--preview-room-settings"):
+		_app.hud.toggle_scene_controls()
 	# Reproduce the diagnosed untextured-sampler regression without modifying
 	# the production project, useful when evaluating a different renderer.
 	if _argument("--preview-diagnostic", "") == "untextured-filter":
@@ -122,7 +131,7 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
 	var picture := root.get_texture().get_image()
 	var error := picture.save_png(output)
-	print(JSON.stringify({"renderer": RenderingServer.get_current_rendering_method(), "width": picture.get_width(), "height": picture.get_height(), "scene": mode, "lighting": preset, "quality": _app._graphics.get_profile(), "render_scale": root.scaling_3d_scale, "mirror_edge_limit": _app._mirrors._max_edge, "media_power": _app._media.is_powered(), "active_mirror": _app._mirrors.get_active_id(), "mirror_refreshes": _app._mirrors._render_requests, "path": output, "saved": error == OK, "draw_calls": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), "primitives": Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)}))
+	print(JSON.stringify({"renderer": RenderingServer.get_current_rendering_method(), "width": picture.get_width(), "height": picture.get_height(), "scene": mode, "lighting": preset, "quality": _app._graphics.get_profile(), "weather": _app._weather.get_state(), "fixture_states": _app._fixtures.get_states(), "vegetation": _app._vegetation.get_state(), "render_scale": root.scaling_3d_scale, "mirror_edge_limit": _app._mirrors._max_edge, "media_power": _app._media.is_powered(), "active_mirror": _app._mirrors.get_active_id(), "mirror_refreshes": _app._mirrors._render_requests, "path": output, "saved": error == OK, "draw_calls": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), "primitives": Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)}))
 	_app.queue_free()
 	await process_frame
 	quit(0 if error == OK else 1)

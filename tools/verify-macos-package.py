@@ -117,6 +117,11 @@ func _run() -> void:
             push_error("Missing exported resource: " + path)
             quit(1)
             return
+    for path in ["res://scripts/world/home_weather.gd", "res://scripts/world/rainfall.gdshader", "res://scripts/world/home_vegetation.gd", "res://scripts/world/vegetation_wind.gdshader", "res://scripts/interaction/home_fixtures.gd", "res://scripts/interaction/basin_water.gdshader", "res://assets/bathrooms/primary-shower-door.glb", "res://assets/bathrooms/primary-vanity-drawer.glb"]:
+        if not ResourceLoader.exists(path):
+            push_error("Missing exported environment resource: " + path)
+            quit(1)
+            return
     var scene_path := str(ProjectSettings.get_setting("application/run/main_scene", ""))
     if change_scene_to_file(scene_path) != OK:
         push_error("The exported Home scene could not start.")
@@ -138,6 +143,19 @@ func _run() -> void:
         return
     if current_scene._graphics.get_profile() != "detailed" or current_scene._performance_recorder.is_processing():
         push_error("The exported runtime has unexpected default rendering/recording state.")
+        quit(1)
+        return
+    if current_scene.get("_weather") == null or current_scene.get("_vegetation") == null or current_scene.get("_fixtures") == null:
+        push_error("The exported runtime is missing weather, vegetation or interactive fittings.")
+        quit(1)
+        return
+    if current_scene._fixtures.get_states().size() != 3 or current_scene._weather.get_weather() != "clear":
+        push_error("The exported environment has unexpected fixture or weather defaults.")
+        quit(1)
+        return
+    current_scene.set_weather("rain", false, true)
+    if current_scene._weather.get_dynamic_bounds().size() != 3:
+        push_error("The exported rain regions did not bind to the house.")
         quit(1)
         return
     current_scene.queue_free()

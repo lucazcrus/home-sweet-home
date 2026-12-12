@@ -104,5 +104,5 @@ jobs:
           gh release create "v${HOME_RELEASE_VERSION}" \
             builds/Home-macOS.zip builds/Home-macOS.zip.sha256 \
             --target "$GITHUB_SHA" --title "Home v${HOME_RELEASE_VERSION}" \
-            --notes "Home for Mac: Detailed, Balanced and Quiet graphics profiles, optional local performance recording, smoother navigation and a real reflection in the original bedroom vanity mirror. Four mirrors share one bounded render target. The macOS Control-key conflict detected by the previous release gate is corrected. Furniture identities, saved layouts, full-screen UI, lighting, TV/soundbar, curtains and Dock identity remain. Engine regression gates, exported-runtime checks and native signature verification run before publication. The recorder measures frame pacing on the device where it runs; it does not measure GPU execution time or temperature. Sustained native Mac performance still needs review." \
+            --notes-file docs/RELEASE_NOTES.md \
             --latest

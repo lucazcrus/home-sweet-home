@@ -54,6 +54,15 @@ static func validate(payload: Variant) -> Dictionary:
 	var preset: Variant = environment.get("lighting_preset", "night" if night else "day")
 	if not preset is String or preset not in ["day", "evening", "night"]:
 		return {"ok": false, "error": "Choose Day, Evening or Night for lighting."}
+	var weather: Variant = environment.get("weather", "clear")
+	if not weather is String or weather not in ["clear", "overcast", "rain"]:
+		return {"ok": false, "error": "Choose Clear, Cloudy or Rain for weather."}
+	var fixture_states: Variant = environment.get("fixture_states", {})
+	if not fixture_states is Dictionary or fixture_states.size() > 128:
+		return {"ok": false, "error": "Invalid room fixture settings."}
+	for id: Variant in fixture_states:
+		if not id is String or id.is_empty() or id.length() > 160 or not fixture_states[id] is bool:
+			return {"ok": false, "error": "Each room fixture needs a valid identifier and a true or false state."}
 	var light_overrides: Variant = environment.get("light_overrides", {})
 	var media_power: Variant = environment.get("media_power", false)
 	if not light_overrides is Dictionary or light_overrides.size() > 128 or not media_power is bool:
@@ -64,7 +73,8 @@ static func validate(payload: Variant) -> Dictionary:
 	# The optional preset extends version 1 without invalidating earlier saves.
 	# Mirror the legacy night flag so older readers can still open this layout.
 	var scene_state := {"curtain_opening": float(opening), "night": preset == "night", "lighting_preset": preset, "office_door_open": door,
-		"light_overrides": light_overrides.duplicate(true), "media_power": media_power}
+		"light_overrides": light_overrides.duplicate(true), "media_power": media_power,
+		"weather": weather, "fixture_states": fixture_states.duplicate(true)}
 	return {"ok": true, "layout": {"format": "home-godot-layout", "version": FORMAT_VERSION, "objects": normalized, "environment": scene_state, "source_commit": str(payload.get("source_commit", ""))}}
 
 

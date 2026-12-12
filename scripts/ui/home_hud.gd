@@ -9,6 +9,7 @@ signal room_requested(id: String)
 signal edit_mode_requested(enabled: bool)
 signal fullscreen_requested
 signal lighting_preset_requested(preset: String)
+signal weather_requested(mode: String)
 signal deselect_requested
 signal night_changed(enabled: bool)
 signal roof_changed(visible: bool)
@@ -68,6 +69,7 @@ var _current_view := "overview"
 var _room_id := "all"
 var _root: Control
 var _room_picker: OptionButton
+var _weather_picker: OptionButton
 var _walls_picker: OptionButton
 var _roof: Button
 var _day: Button
@@ -292,7 +294,7 @@ func _build_header() -> void:
 	_lighting_picker.tooltip_text = "Change the atmosphere"
 	tools_row.add_child(_lighting_picker)
 	tools_row.add_child(_separator())
-	_scene_button = _icon_button("sliders", "Room settings · curtains, walls and roof", toggle_scene_controls)
+	_scene_button = _icon_button("sliders", "Room settings · weather, curtains, walls and roof", toggle_scene_controls)
 	_scene_button.toggle_mode = true
 	_scene_button.name = "RoomSettingsButton"
 	tools_row.add_child(_scene_button)
@@ -345,7 +347,7 @@ func _build_appearance() -> void:
 	_scene_controls = _panel()
 	_scene_controls.name = "SceneControls"
 	_root.add_child(_scene_controls)
-	_pin(_scene_controls, 0, 0, 0, 0, 18, 90, 366, 456)
+	_pin(_scene_controls, 0, 0, 0, 0, 18, 90, 366, 506)
 	var column := _column()
 	_scene_controls.add_child(column)
 	var heading := _row()
@@ -367,6 +369,21 @@ func _build_appearance() -> void:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		lights.add_child(button)
 	_day.set_pressed_no_signal(true)
+	var weather_row := _row()
+	column.add_child(weather_row)
+	weather_row.add_child(_label("Weather", 13, INK))
+	weather_row.add_child(_spacer())
+	_weather_picker = _option()
+	_weather_picker.name = "WeatherPicker"
+	_weather_picker.custom_minimum_size = Vector2(146, 36)
+	_weather_picker.tooltip_text = "Set the atmosphere outside your home"
+	for item in [["Clear", "clear"], ["Cloudy", "overcast"], ["Rain", "rain"]]:
+		_weather_picker.add_item(item[0])
+		_weather_picker.set_item_metadata(_weather_picker.item_count - 1, item[1])
+	_weather_picker.item_selected.connect(func(index: int):
+		weather_requested.emit(str(_weather_picker.get_item_metadata(index)))
+		_release_navigation_focus())
+	weather_row.add_child(_weather_picker)
 	column.add_child(_rule())
 	var curtains_heading := _row()
 	column.add_child(curtains_heading)
@@ -1121,6 +1138,11 @@ func set_lighting_preset(preset: String) -> void:
 	_select_metadata(_lighting_picker, preset)
 
 
+func set_weather(mode: String) -> void:
+	if _weather_picker != null:
+		_select_metadata(_weather_picker, mode)
+
+
 func _request_lighting(preset: String) -> void:
 	if lighting_preset_requested.get_connections().is_empty():
 		night_changed.emit(preset == "night")
@@ -1201,7 +1223,7 @@ func has_modal_open() -> bool:
 		return true
 	if _project_menu != null and _project_menu.get_popup().visible:
 		return true
-	for option in [_room_picker, _walls_picker, _lighting_picker, _graphics_picker]:
+	for option in [_room_picker, _walls_picker, _lighting_picker, _weather_picker, _graphics_picker]:
 		if option != null and option.get_popup().visible:
 			return true
 	return false
@@ -1235,7 +1257,7 @@ func _build_help() -> void:
 	_help_line(column, "Pan", "Space + drag, middle mouse or sideways scroll")
 	_help_line(column, "Zoom", "Scroll, pinch, or + / −")
 	_help_line(column, "Move", "W A S D or arrow keys")
-	_help_line(column, "Use objects", "Click a light, TV or curtain")
+	_help_line(column, "Use objects", "Click lights, TV, curtains or bath fittings")
 	column.add_child(_rule())
 	column.add_child(_label("Walk inside", 13, INK))
 	_help_line(column, "Enter / leave", "2 to walk · 1 for 3D")

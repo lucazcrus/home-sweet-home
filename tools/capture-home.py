@@ -27,6 +27,9 @@ def main() -> int:
     parser.add_argument("scene")
     parser.add_argument("output", type=Path)
     parser.add_argument("--preset", default="day", choices=["day", "evening", "night"])
+    parser.add_argument("--weather", default="clear", choices=["clear", "overcast", "rain"])
+    parser.add_argument("--bath-interactions", action="store_true", help="Show the real shower closed, vanity drawer open and faucet running.")
+    parser.add_argument("--room-settings", action="store_true")
     parser.add_argument("--renderer", default="forward_plus", choices=["forward_plus", "gl_compatibility"])
     parser.add_argument("--frames", default=10, type=int)
     parser.add_argument("--quality", default="detailed", choices=["detailed", "balanced", "quiet"])
@@ -83,7 +86,11 @@ def main() -> int:
                            "--resolution", args.resolution, "--windowed", "--script", "res://tools/capture-home.gd", "--",
                            "--no-save", "--no-restore", f"--preview-scene={args.scene}",
                            f"--preview-preset={args.preset}", f"--preview-output={output}", f"--preview-frames={args.frames}",
-                           f"--preview-quality={args.quality}"]
+                           f"--preview-quality={args.quality}", f"--preview-weather={args.weather}"]
+                if args.bath_interactions:
+                    command.append("--preview-bath-interactions")
+                if args.room_settings:
+                    command.append("--preview-room-settings")
                 if args.performance_panel:
                     command.append("--preview-performance")
                 if args.clean:

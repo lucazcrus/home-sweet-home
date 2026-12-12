@@ -96,8 +96,28 @@ func _test_source_colors(world: Node3D) -> void:
 				if not (mesh.mesh.surface_get_format(index) & Mesh.ARRAY_FORMAT_COLOR):
 					continue
 				found += 1
-				var active := mesh.get_active_material(index) as StandardMaterial3D
-				restored = restored and active != null and active.vertex_color_use_as_albedo and not active.vertex_color_is_srgb
+				var active := mesh.get_active_material(index)
+				var linear_vertex_albedo := false
+				if active is StandardMaterial3D:
+					linear_vertex_albedo = active.vertex_color_use_as_albedo and not active.vertex_color_is_srgb
+				elif active is ShaderMaterial:
+					# Only the actual owned HomeVegetation binding may replace a
+					# standard material, with its exact shader and linear colors.
+					for group: Dictionary in _app._vegetation._groups:
+						for binding: Dictionary in group.bindings:
+							if binding.mesh != mesh or binding.surface != index or binding.material != active:
+								continue
+							var original: StandardMaterial3D = binding.original
+							var expected_code := HomeVegetation.WindShader.code
+							if original.texture_filter == BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS:
+								expected_code = expected_code.replace("filter_linear_mipmap_anisotropic", "filter_linear_mipmap")
+							if original.texture_repeat:
+								expected_code = expected_code.replace("repeat_disable", "repeat_enable")
+							linear_vertex_albedo = active.shader != null and active.shader.code == expected_code \
+								and active.get_shader_parameter("use_vertex_color") == true \
+								and active.get_shader_parameter("vertex_color_srgb") == false
+							independent = independent and active != original and active == mesh.get_surface_override_material(index)
+				restored = restored and linear_vertex_albedo
 				independent = independent and active != mesh.mesh.surface_get_material(index)
 	_check(found > 0 and restored, "Static source colors render as linear vertex albedo instead of white foliage and joinery")
 	_check(independent, "Restoring static colors does not mutate the shared imported materials")

@@ -1,5 +1,6 @@
 HOME · UM ÚNICO APP PARA O SEU MAC
-Godot 4.7.2 · a versão instalada aparece nas informações de Home.app
+Fonte 0.11.0 · Godot 4.7.2
+A versão instalada aparece nas informações de Home.app.
 
 INSTALAR OU ATUALIZAR
 
@@ -13,6 +14,8 @@ O ícone já faz parte do aplicativo. As próximas versões usam o mesmo nome,
 o mesmo identificador e o mesmo local, sem precisar trocar o item do Dock.
 Também é possível arrastar Home.app para Aplicativos e abri-lo de lá: o próprio
 app configura seu atualizador quando está instalado em um local compatível.
+Os locais reconhecidos são /Applications/Home.app e ~/Applications/Home.app;
+uma instalação existente continua no mesmo caminho.
 
 Se o macOS bloquear a abertura, tente abrir uma vez e acesse Ajustes do Sistema
 > Privacidade e Segurança > Abrir Mesmo Assim. A assinatura atual é local
@@ -38,6 +41,8 @@ o aplicativo anterior é preservado ou recuperado.
 O ZIP instala o aplicativo. O código-fonte continua na única pasta
 home-sweet-home ligada ao GitHub; ele não é atualizado pelo instalador do app.
 Não use o conteúdo deste ZIP para substituir a pasta do projeto.
+Uma mudança no código só chega ao atualizador depois de uma publicação
+concluída. Isso não confirma que algum dos Macs já recebeu essa atualização.
 
 COMECE PELA CASA
 
@@ -54,24 +59,36 @@ COMECE PELA CASA
   Segure Shift ao arrastar para encaixar em intervalos de 10 cm.
 - Command + Z desfaz; Command + Shift + Z refaz. Escape cancela o gesto
   em andamento, fecha um painel ou remove a seleção, nessa ordem.
-- Day, Evening e Night escolhem a atmosfera. Room settings reúne cortinas,
-  paredes, cobertura e porta do escritório.
+- Day, Evening e Night escolhem a iluminação do horário. Em Room settings,
+  Weather oferece Clear, Cloudy e Rain de forma independente. É uma escolha
+  visual local, sem consultar previsão do tempo ou localização.
+- Room settings também reúne cortinas, paredes, cobertura e porta do escritório.
 - A cortina aceita uma abertura parcial pelo controle deslizante.
 - Clique em um abajur ou luminária para ligar ou desligar. O estado manual
-  permanece quando você troca a atmosfera. Clique na TV ou soundbar para
+  permanece quando você troca o horário ou o clima. Clique na TV ou soundbar para
   ligar o conjunto; as pequenas notas indicam o estado ligado, sem áudio real.
 - Clique na cortina para abrir ou fechar, com movimento suave e reversível.
+- No banheiro da suíte, clique na porta do box ou na gaveta inferior da bancada
+  para abrir/fechar; clique na torneira da cuba para ligar/desligar a água visual.
+  A porta começa aberta, a gaveta fechada e a torneira desligada.
+- Porta e gaveta respeitam móveis e a pessoa em Walk. Um pedido bloqueado
+  mostra uma mensagem; um obstáculo que entra durante o movimento o pausa.
 - Tab recolhe a interface para aproveitar a cena. Show controls a restaura.
 - O botão ? mostra a ajuda. Graphics & performance fica no menu Home ou em F3.
-- Detailed mantém o detalhe atual; Balanced reduz o custo do 3D; Quiet usa limite de 30 FPS. Cada Mac lembra sua escolha.
-- Record 30 seconds registra uma amostra local enquanto você explora. Copy/Export compartilham o relatório pronto; não há envio automático nem medição de temperatura.
+- Detailed mantém o detalhe atual; Balanced reduz o custo do 3D; Quiet usa
+  limite de 30 FPS, chuva reduzida e vegetação estática. Cada Mac lembra sua escolha.
+- Record 30 seconds registra uma amostra local enquanto você explora.
+  Copy/Export compartilham o relatório pronto; não há envio automático nem
+  medição de temperatura. Essa avaliação pode ficar para depois dos ambientes,
+  conforme combinado.
 
 SALVAR E LEVAR SEU LAYOUT PARA OUTRO MAC
 
 As edições concluídas são salvas automaticamente. Command + S também salva.
-Cada Mac guarda seu próprio layout. Móveis, abertura da cortina, atmosfera
-e porta do escritório fazem parte desse arquivo, junto com os estados das
-luzes e do conjunto TV/soundbar.
+Cada Mac guarda seu próprio layout. Móveis, abertura da cortina, horário,
+clima e porta do escritório fazem parte desse arquivo, junto com os estados
+das luzes, do conjunto TV/soundbar e das três peças interativas do banheiro.
+Essas escolhas também participam de desfazer/refazer.
 
 No menu Home, use Export layout e envie o arquivo JSON para o outro Mac.
 Abra-o por Open layout. Ainda não há sincronização automática de layouts.
@@ -82,20 +99,52 @@ Os dados pessoais ficam em:
 A cópia anterior do layout é preservada como home-layout.json.bak.
 Layouts nativos anteriores continuam compatíveis. Os layouts antigos
 feitos na versão web ainda não são importados automaticamente.
+Nos arquivos sem as novas escolhas, o clima é Clear, a porta do box fica
+aberta, a gaveta inferior fechada e a torneira desligada. Se uma restauração
+encontrar um obstáculo no movimento da porta ou da gaveta, ela não altera
+parcialmente a casa. Ao abrir um arquivo, o teste considera as posições dos
+móveis propostas nesse arquivo. Desfazer/refazer bloqueado mantém sua entrada
+no histórico para uma nova tentativa depois de liberar o espaço.
 
 QUALIDADE VISUAL E VALIDAÇÃO
 
 A sala, o jantar, a cozinha, a suíte, o quarto de hóspedes, o escritório,
 o jardim de inverno e os carros usam os modelos detalhados do projeto.
 Pisos, paredes e janelas mantêm as medidas da casa com acabamentos revisados.
-Os banheiros preservam a geometria existente. O tecido usa geometria e mapas
+Os banheiros têm cubas ocas, louças, metais, vidro e espelhos revisados;
+as peças móveis preservam sua implantação. O tecido usa geometria e mapas
 de detalhe; fios individuais e simulação física de tecido ainda não fazem
 parte desta versão.
+
+Rain aparece somente no pátio/piscina, jardim de inverno e jardim frontal,
+em volumes que evitam os interiores e as áreas cobertas. Retirar paredes
+ou cobertura da vista não faz chover dentro da casa. O vento move suavemente
+apenas a vegetação exterior selecionada, com as bases ancoradas e os materiais
+preservados. Quiet a deixa parada; os efeitos pausam quando ocultos ou quando
+o aplicativo está em segundo plano. Não há áudio de chuva ou de água.
+
+Os quatro espelhos compartilham um único reflexo ativo. A imagem também se
+atualiza quando os limites de um efeito em movimento entram no campo refletido,
+respeitando o orçamento do perfil. Esse teste é conservador: não identifica
+toda obstrução por outros objetos. Sem movimento relevante, a imagem fica
+em cache; espelhos ocultos ou em segundo plano não pedem novos quadros.
 
 A publicação passa por testes de navegação, interface, geometria, animação,
 edição e salvamento, e abre os recursos do próprio pacote exportado. O fluxo
 de release também verifica a assinatura e o aplicativo universal no macOS.
 Esses testes não substituem a avaliação visual e de desempenho nos seus Macs.
+A revisão pessoal no Mac fica para depois do trabalho nos ambientes, conforme
+solicitado; os limites de FPS dos perfis não são resultados de uma medição.
+
+ESTADO DA PUBLICAÇÃO DESTA FONTE
+
+O último main confirmado é e782c57, da fonte 0.10. O fluxo 48991619894 passou
+pelo gate Godot nativo e pela verificação da assinatura, mas parou porque os
+argumentos da verificação universal com lipo estavam na ordem errada.
+A correção local 0495937 está pronta. A tentativa real de gravação pelo conector
+retornou HTTP 403, e o navegador não estava autenticado. Não há confirmação
+de nova publicação dessa correção ou da fonte 0.11, nem de atualização instalada
+em algum dos Macs. O STATUS.md e docs/VALIDATION.md registram a evidência atual.
 
 O STATUS.md do repositório registra o trabalho concluído e o que falta.
 Repositório: https://github.com/lucazcrus/home-sweet-home

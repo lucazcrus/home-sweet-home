@@ -11,6 +11,9 @@ const InteractionsScript = preload("res://scripts/interaction/scene_interactions
 const MirrorsScript = preload("res://scripts/world/home_mirrors.gd")
 const GraphicsScript = preload("res://scripts/platform/graphics_preferences.gd")
 const PerformanceScript = preload("res://scripts/platform/performance_recorder.gd")
+const WeatherScript = preload("res://scripts/world/home_weather.gd")
+const VegetationScript = preload("res://scripts/world/home_vegetation.gd")
+const FixturesScript = preload("res://scripts/interaction/home_fixtures.gd")
 
 @onready var camera_rig: HomeCameraRig = $CameraRig
 @onready var hud: CanvasLayer = $Interface
@@ -25,6 +28,7 @@ var _lighting: Node3D
 var _window_preferences: Node
 var _app_updates: Node
 var _lighting_preset := "day"
+var _weather_mode := "clear"
 var _editing := false
 var _room := "all"
 var _roof := false
@@ -51,6 +55,9 @@ var _window_focused := true
 var _mirrors: HomeMirrors
 var _graphics: HomeGraphicsPreferences
 var _performance_recorder: Node
+var _weather: HomeWeather
+var _vegetation: HomeVegetation
+var _fixtures: HomeFixtures
 
 
 func _ready() -> void:
@@ -67,10 +74,28 @@ func _ready() -> void:
 		return
 	_world_ready = true
 	_lighting.bind_world(world)
+	_weather = WeatherScript.new()
+	_weather.name = "Weather"
+	add_child(_weather)
+	_weather.configure(world)
+	_vegetation = VegetationScript.new()
+	_vegetation.name = "Vegetation"
+	add_child(_vegetation)
+	_vegetation.configure(world)
+	_fixtures = FixturesScript.new()
+	_fixtures.name = "RoomFixtures"
+	add_child(_fixtures)
+	if not _fixtures.configure(world):
+		_world_ready = false
+		hud.set_status("The room fixtures could not be loaded. Reimport the project assets.", true)
+		return
+	_fixtures.blocked.connect(func(message: String): hud.set_status(message, true))
 	_mirrors = MirrorsScript.new()
 	_mirrors.name = "Mirrors"
 	add_child(_mirrors)
 	_mirrors.configure(world, camera_rig.get_camera(), _environment)
+	_mirrors.set_dynamic_bounds_provider(_dynamic_scene_bounds)
+	_fixtures.motion_changed.connect(_mirrors.request_refresh)
 	_lighting.reflection_refresh_requested.connect(_mirrors.request_refresh)
 	_create_living_lamp()
 	_media = MediaScript.new()
@@ -83,13 +108,14 @@ func _ready() -> void:
 	_interactions = InteractionsScript.new()
 	_interactions.name = "SceneInteractions"
 	add_child(_interactions)
-	_interactions.configure(world, _lighting, _media)
+	_interactions.configure(world, _lighting, _media, _fixtures)
 	hud.setup(world.get_rooms())
 	_connect_hud()
 	camera_rig.set_modal_guard(hud.has_modal_open)
 	camera_rig.set_pointer_guard(hud.is_pointer_over_ui)
 	hud.set_edit_mode(false)
 	hud.set_lighting_preset(_lighting_preset)
+	hud.set_weather(_weather_mode)
 	_window_preferences = WindowPreferences.new()
 	add_child(_window_preferences)
 	_window_preferences.fullscreen_changed.connect(hud.set_fullscreen_state)
@@ -98,9 +124,12 @@ func _ready() -> void:
 	_graphics.name = "GraphicsPreferences"
 	add_child(_graphics)
 	_graphics.profile_changed.connect(hud.set_graphics_profile)
+	_graphics.profile_changed.connect(_apply_effects_quality)
 	_graphics.save_failed.connect(func(): hud.set_status("Graphics changed for this session. The preference could not be saved.", true))
 	_graphics.configure(get_viewport(), _environment, _mirrors, _allow_disk_save, not OS.get_cmdline_user_args().has("--no-restore"))
 	_graphics.set_app_active(_window_focused)
+	_apply_effects_quality(_graphics.get_profile())
+	_set_effects_active(_window_focused)
 	_mirrors.set_app_active(_window_focused)
 	_performance_recorder = PerformanceScript.new()
 	_performance_recorder.name = "PerformanceRecorder"
@@ -145,6 +174,7 @@ func _connect_hud() -> void:
 	hud.edit_mode_requested.connect(set_edit_mode)
 	hud.fullscreen_requested.connect(func(): _window_preferences.toggle_fullscreen())
 	hud.lighting_preset_requested.connect(set_lighting_preset)
+	hud.weather_requested.connect(set_weather)
 	hud.deselect_requested.connect(func(): select_object(null))
 	hud.view_requested.connect(_set_view)
 	hud.zoom_requested.connect(func(steps: float): camera_rig.zoom_by_steps(steps))
@@ -176,7 +206,7 @@ func _connect_hud() -> void:
 
 
 func _performance_context() -> Dictionary:
-	return {"room": _room, "view": camera_rig.get_view_mode(), "lighting": _lighting_preset,
+	return {"room": _room, "view": camera_rig.get_view_mode(), "lighting": _lighting_preset, "weather": _weather_mode,
 		"quality": _graphics.get_profile(), "render_scale": get_viewport().scaling_3d_scale,
 		"window_size": [get_window().size.x, get_window().size.y],
 		"ui_size": [get_viewport().get_visible_rect().size.x, get_viewport().get_visible_rect().size.y],
@@ -255,6 +285,40 @@ func set_lighting_preset(preset: String, record_history: bool = true, immediate:
 		_record_change("@environment", before, _get_environment_state())
 
 
+func set_weather(mode: String, record_history: bool = true, immediate: bool = false) -> void:
+	if mode not in ["clear", "overcast", "rain"]:
+		return
+	if record_history:
+		_cancel_curtain_edit()
+	var before := _get_environment_state() if record_history else {}
+	_weather_mode = mode
+	_lighting.set_weather(mode, immediate)
+	_weather.set_weather(mode, immediate)
+	_vegetation.set_weather(mode)
+	hud.set_weather(mode)
+	if record_history:
+		_record_change("@environment", before, _get_environment_state())
+
+
+func _apply_effects_quality(profile: String) -> void:
+	_weather.set_quality(profile)
+	_vegetation.set_quality(profile)
+
+
+func _set_effects_active(active: bool) -> void:
+	for controller in [_weather, _vegetation, _fixtures]:
+		if controller != null:
+			controller.set_app_active(active)
+
+
+func _dynamic_scene_bounds() -> Array[AABB]:
+	var bounds: Array[AABB] = []
+	for controller in [_weather, _vegetation, _fixtures]:
+		if controller != null:
+			bounds.append_array(controller.get_dynamic_bounds())
+	return bounds
+
+
 func set_edit_mode(enabled: bool) -> void:
 	_cancel_action_click()
 	_cancel_drag()
@@ -282,17 +346,24 @@ func _set_office_door_open(value: bool) -> void:
 
 func _get_environment_state() -> Dictionary:
 	return {"curtain_opening": world.get_curtain_opening(), "night": _night, "lighting_preset": _lighting_preset, "office_door_open": world.is_office_door_open(),
-		"light_overrides": _lighting.get_light_overrides(), "media_power": _media.is_powered() if _media != null else false}
+		"light_overrides": _lighting.get_light_overrides(), "media_power": _media.is_powered() if _media != null else false,
+		"weather": _weather_mode, "fixture_states": _fixtures.get_states() if _fixtures != null else {}}
 
 
-func _apply_environment_state(state: Dictionary, immediate: bool = true) -> void:
+func _apply_environment_state(state: Dictionary, immediate: bool = true, candidate_objects: Variant = null) -> bool:
+	# A physical leaf/drawer can be obstructed. Check/apply the complete fixture
+	# set first, so a blocked restore changes no lighting, weather or other state.
+	if not _fixtures.apply_states(state.get("fixture_states", {}), immediate, candidate_objects):
+		return false
 	world.set_curtain_opening(float(state.get("curtain_opening", 0.72)), immediate)
 	_lighting.apply_light_overrides(state.get("light_overrides", {}), immediate)
 	set_lighting_preset(str(state.get("lighting_preset", "night" if state.get("night", false) else "day")), false, immediate)
+	set_weather(str(state.get("weather", "clear")), false, immediate)
 	_media.set_power(bool(state.get("media_power", false)), immediate)
 	world.set_office_door_open(bool(state.get("office_door_open", false)))
 	hud.set_curtain_opening(world.get_curtain_opening())
 	hud.set_office_door_state(world.is_office_door_open())
+	return true
 
 
 func _begin_curtain_edit() -> void:
@@ -514,6 +585,9 @@ func _input(event: InputEvent) -> void:
 
 
 func _update_device_presentation() -> void:
+	for controller in [_weather, _vegetation, _fixtures]:
+		if controller != null:
+			controller.set_room(_room)
 	if _media != null:
 		_media.set_presentation(_room, _walls, _roof)
 	if _lighting != null and _lighting.has_method("set_presentation"):
@@ -573,6 +647,10 @@ func _activate_scene_action(action: Dictionary) -> void:
 	elif action.kind == "media":
 		_media.set_power(not _media.is_powered(), false)
 		hud.set_status("TV and soundbar on" if _media.is_powered() else "TV and soundbar off")
+	elif action.kind == "fixture":
+		if not _fixtures.toggle(str(action.id)):
+			return
+		hud.set_status(_fixture_hint(str(action.id), str(action.label), true))
 	_record_change("@environment", before, _get_environment_state())
 
 
@@ -595,10 +673,19 @@ func _process(delta: float) -> void:
 			text = "Close curtain" if world.get_curtain_opening() >= 0.5 else "Open curtain"
 		elif action.kind == "media":
 			text = "Turn TV and soundbar off" if _media.is_powered() else "Turn TV and soundbar on"
+		elif action.kind == "fixture":
+			text = _fixture_hint(str(action.id), str(action.label))
 		else:
 			text = ("Turn off " if _lighting.is_light_on(action.id) else "Turn on ") + str(action.label).to_lower()
 	Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if not text.is_empty() else Input.CURSOR_ARROW)
 	hud.set_interaction_hint(text, point)
+
+
+func _fixture_hint(id: String, label: String, completed: bool = false) -> String:
+	var active := _fixtures.is_active(id)
+	if id == "primary-basin-faucet":
+		return (label + (" on" if active else " off")) if completed else (("Turn off " if active else "Turn on ") + label.to_lower())
+	return (label + (" opening" if active else " closing")) if completed else (("Close " if active else "Open ") + label.to_lower())
 
 
 func _pointer_over_ui(position: Vector2 = Vector2.INF) -> bool:
@@ -749,12 +836,15 @@ func undo() -> void:
 	_cancel_curtain_edit()
 	if _history.is_empty():
 		return
-	var command: Dictionary = _history.pop_back()
+	var command: Dictionary = _history.back()
 	if command.id == "@environment":
-		_apply_environment_state(command.before)
+		if not _apply_environment_state(command.before):
+			return
+		_history.pop_back()
 		_redo.append(command)
 		_mark_dirty()
 		return
+	_history.pop_back()
 	var object: HomeObject = world.get_objects().get(command.id)
 	if object != null:
 		object.apply_state(command.before)
@@ -768,12 +858,15 @@ func redo() -> void:
 	_cancel_curtain_edit()
 	if _redo.is_empty():
 		return
-	var command: Dictionary = _redo.pop_back()
+	var command: Dictionary = _redo.back()
 	if command.id == "@environment":
-		_apply_environment_state(command.after)
+		if not _apply_environment_state(command.after):
+			return
+		_redo.pop_back()
 		_history.append(command)
 		_mark_dirty()
 		return
+	_redo.pop_back()
 	var object: HomeObject = world.get_objects().get(command.id)
 	if object != null:
 		object.apply_state(command.after)
@@ -854,11 +947,18 @@ func _apply_loaded_layout(layout: Dictionary, is_import: bool) -> bool:
 		if not _lighting.has_light(id):
 			hud.set_status("This layout includes a light that is not available in this version. Nothing was changed.", true)
 			return false
+	for id: String in layout.environment.fixture_states:
+		if not _fixtures.has_fixture(id):
+			hud.set_status("This layout includes a room fixture that is not available in this version. Nothing was changed.", true)
+			return false
+	# Test fixture clearance against the incoming furniture, while leaving the
+	# current world untouched on rejection. The walking capsule remains physical.
+	if not _apply_environment_state(layout.environment, true, layout.objects):
+		return false
 	_cancel_action_click()
 	for state: Dictionary in layout.objects:
 		var object: HomeObject = world.get_objects()[state.id]
 		object.apply_state(state)
-	_apply_environment_state(layout.environment)
 	_history.clear()
 	_redo.clear()
 	select_object(null)
@@ -875,6 +975,7 @@ func _apply_loaded_layout(layout: Dictionary, is_import: bool) -> bool:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_window_focused = false
+		_set_effects_active(false)
 		if _graphics != null:
 			_graphics.set_app_active(false)
 		if _performance_recorder != null:
@@ -887,6 +988,7 @@ func _notification(what: int) -> void:
 		Engine.max_fps = 15
 	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
 		_window_focused = true
+		_set_effects_active(true)
 		if _performance_recorder != null:
 			_performance_recorder.set_app_active(true)
 		if _mirrors != null:

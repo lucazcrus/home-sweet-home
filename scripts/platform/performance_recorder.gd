@@ -13,7 +13,7 @@ const SEGMENT_LIMIT := 256
 const WARMUP_MS := 1000.0
 const SLOW_FRAME_MS := 1000.0 / 30.0
 const SNAPSHOT_MS := 500.0
-const CONTEXT_KEYS := ["room", "view", "quality", "lighting", "viewport", "render_size", "window_size", "ui_size", "fullscreen", "render_scale", "fps_limit", "frame_cap", "mirror_id"]
+const CONTEXT_KEYS := ["room", "view", "quality", "lighting", "weather", "viewport", "render_size", "window_size", "ui_size", "fullscreen", "render_scale", "fps_limit", "frame_cap", "mirror_id"]
 
 var _provider: Callable
 var _monitoring := false

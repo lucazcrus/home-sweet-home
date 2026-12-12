@@ -11,12 +11,15 @@ var _owners: Dictionary = {}
 var _curtain_shapes: Array[CollisionShape3D] = []
 
 
-func configure(world: Node3D, lights: Node3D, media: Node3D) -> void:
+func configure(world: Node3D, lights: Node3D, media: Node3D, fixtures: Node = null) -> void:
 	_world = world
 	for entry: Dictionary in lights.get_light_targets():
 		_register(entry, "light")
 	for entry: Dictionary in media.get_interaction_targets():
 		_register(entry, "media")
+	if fixtures != null:
+		for entry: Dictionary in fixtures.get_interaction_targets():
+			_register(entry, "fixture")
 	for side in [-1.0, 1.0]:
 		var area := _register({"id": "living-curtain", "label": "Curtain", "anchor": world._curtains,
 			"bounds": AABB(Vector3.ZERO, Vector3.ONE)}, "curtain")

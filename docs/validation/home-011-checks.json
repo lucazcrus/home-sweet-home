@@ -1,0 +1,205 @@
+{
+  "version": "0.11.0",
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "date": "2026-12-12",
+  "host": "Linux, headless Godot",
+  "suites": [
+    {
+      "suite": "FOUNDATION PASS",
+      "checks": 64,
+      "failures": 0
+    },
+    {
+      "suite": "Application integration",
+      "checks": 67,
+      "failures": 0
+    },
+    {
+      "suite": "Curtains",
+      "checks": 70,
+      "failures": 0
+    },
+    {
+      "suite": "Living room integration",
+      "checks": 135,
+      "failures": 0
+    },
+    {
+      "suite": "Living architecture",
+      "checks": 183,
+      "failures": 0
+    },
+    {
+      "suite": "Home living context",
+      "checks": 33,
+      "failures": 0
+    },
+    {
+      "suite": "Reviewed fixed living",
+      "checks": 110,
+      "failures": 0
+    },
+    {
+      "suite": "Home light fixtures",
+      "checks": 64,
+      "failures": 0
+    },
+    {
+      "suite": "Media devices",
+      "checks": 63,
+      "failures": 0
+    },
+    {
+      "suite": "Home device integration",
+      "checks": 60,
+      "failures": 0
+    },
+    {
+      "suite": "Home navigation",
+      "checks": 44,
+      "failures": 0
+    },
+    {
+      "suite": "HUD",
+      "checks": 48,
+      "failures": 0
+    },
+    {
+      "suite": "Window UI scale",
+      "checks": 44,
+      "failures": 0
+    },
+    {
+      "suite": "GRAPHICS PREFERENCES",
+      "checks": 54,
+      "failures": 0
+    },
+    {
+      "suite": "Home performance recorder",
+      "checks": 53,
+      "failures": 0
+    },
+    {
+      "suite": "Atmosphere",
+      "checks": 67,
+      "failures": 0
+    },
+    {
+      "suite": "Home weather",
+      "checks": 83,
+      "failures": 0
+    },
+    {
+      "suite": "Vegetation",
+      "checks": 113,
+      "failures": 0
+    },
+    {
+      "suite": "Home fixtures",
+      "checks": 62,
+      "failures": 0
+    },
+    {
+      "suite": "Environment integration",
+      "checks": 59,
+      "failures": 0
+    },
+    {
+      "suite": "Reviewed living assets",
+      "checks": 429,
+      "failures": 0
+    },
+    {
+      "suite": "Reviewed kitchen",
+      "checks": 87,
+      "failures": 0
+    },
+    {
+      "suite": "Private room assets",
+      "checks": 283,
+      "failures": 0
+    },
+    {
+      "suite": "Reviewed outdoor rooms",
+      "checks": 78,
+      "failures": 0
+    },
+    {
+      "suite": "Primary bathroom assets",
+      "checks": 92,
+      "failures": 0
+    },
+    {
+      "suite": "Powder rooms",
+      "checks": 95,
+      "failures": 0
+    },
+    {
+      "suite": "Closet assets",
+      "checks": 57,
+      "failures": 0
+    },
+    {
+      "suite": "Bathroom integration",
+      "checks": 185,
+      "failures": 0
+    },
+    {
+      "suite": "Bathroom exterior context",
+      "checks": 17,
+      "failures": 0
+    },
+    {
+      "suite": "Vanity mirror",
+      "checks": 25,
+      "failures": 0
+    },
+    {
+      "suite": "Room presentation",
+      "checks": 196,
+      "failures": 0
+    },
+    {
+      "suite": "Home experience",
+      "checks": 36,
+      "failures": 0
+    }
+  ],
+  "distinct_checks": 3056,
+  "repeated_suites": [
+    {
+      "suite": "Curtains",
+      "checks": 70,
+      "failures": 0
+    }
+  ],
+  "repeat_checks": 70,
+  "total_checks": 3126,
+  "complete_gate_passed": true,
+  "script_errors": false,
+  "package_tests": 7,
+  "updater_tests": 14,
+  "package": {
+    "version": "0.11.0",
+    "bundle_id": "work.lucascruz.home",
+    "architectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "bytes": 212161993,
+    "sha256": "5f2461fa5b5c75bc860441e5947c6b42c953f4211571d819147eb1fe95dd0c34",
+    "packaged_startup": "passed outside checkout",
+    "new_native_signature_check": "pending macOS workflow",
+    "new_release": "not published"
+  },
+  "last_confirmed_remote": {
+    "sha": "e782c572206a28252aada313b2140e13e1a5b35f",
+    "source_version": "0.10.0",
+    "run_id": 48991619894,
+    "godot_gate": "passed on macos-15",
+    "codesign": "passed",
+    "failure": "lipo arguments put executable after -verify_arch",
+    "latest_published_release": "v0.4.1",
+    "current_write_attempt": "HTTP 403 Resource not accessible by integration"
+  }
+}

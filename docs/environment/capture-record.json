@@ -1,0 +1,262 @@
+{
+  "source_version": "0.11.0",
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "captures": [
+    {
+      "active_mirror": "",
+      "draw_calls": 367.0,
+      "fixture_states": {
+        "primary-basin-faucet": false,
+        "primary-shower-door": true,
+        "primary-vanity-drawer": false
+      },
+      "height": 900,
+      "lighting": "day",
+      "media_power": false,
+      "mirror_edge_limit": 640,
+      "mirror_refreshes": 0,
+      "path": "docs/environment/winter-rain.png",
+      "primitives": 1182115.0,
+      "quality": "detailed",
+      "render_scale": 1.0,
+      "renderer": "forward_plus",
+      "saved": true,
+      "scene": "winter",
+      "vegetation": {
+        "active_collections": [
+          "winter-planting",
+          "winter-tree"
+        ],
+        "bound_surfaces": 16,
+        "max_amplitude_m": 0.018,
+        "max_hz": 30.0,
+        "phase": 0.65,
+        "phase_updates": 10,
+        "quality": "detailed",
+        "strength": 1.0,
+        "weather": "rain"
+      },
+      "weather": {
+        "active": true,
+        "batches": 3,
+        "counts": {
+          "courtyard": 0,
+          "front": 0,
+          "winter": 100
+        },
+        "max_draws_per_view": 3,
+        "max_instances": 600,
+        "phase": 1.0,
+        "phase_updates": 10,
+        "quality": "detailed",
+        "strength": 1.0,
+        "visible_drops": 100,
+        "weather": "rain"
+      },
+      "width": 1440,
+      "software_renderer": true,
+      "mac_benchmark": false
+    },
+    {
+      "active_mirror": "",
+      "draw_calls": 447.0,
+      "fixture_states": {
+        "primary-basin-faucet": false,
+        "primary-shower-door": true,
+        "primary-vanity-drawer": false
+      },
+      "height": 680,
+      "lighting": "day",
+      "media_power": false,
+      "mirror_edge_limit": 480,
+      "mirror_refreshes": 0,
+      "path": "docs/environment/weather-controls.png",
+      "primitives": 1055764.0,
+      "quality": "balanced",
+      "render_scale": 0.850000023841858,
+      "renderer": "forward_plus",
+      "saved": true,
+      "scene": "winter",
+      "weather": {
+        "active": true,
+        "batches": 3,
+        "counts": {
+          "courtyard": 0,
+          "front": 0,
+          "winter": 80
+        },
+        "max_draws_per_view": 3,
+        "max_instances": 600,
+        "phase": 1.0,
+        "phase_updates": 10,
+        "quality": "balanced",
+        "strength": 1.0,
+        "visible_drops": 80,
+        "weather": "rain"
+      },
+      "width": 1000,
+      "software_renderer": true,
+      "mac_benchmark": false
+    },
+    {
+      "active_mirror": "primary-bath-mirror",
+      "draw_calls": 347.0,
+      "fixture_states": {
+        "primary-basin-faucet": true,
+        "primary-shower-door": false,
+        "primary-vanity-drawer": true
+      },
+      "height": 900,
+      "lighting": "day",
+      "media_power": false,
+      "mirror_edge_limit": 640,
+      "mirror_refreshes": 10,
+      "path": "docs/environment/vanity-open.png",
+      "primitives": 184414.0,
+      "quality": "detailed",
+      "render_scale": 1.0,
+      "renderer": "forward_plus",
+      "saved": true,
+      "scene": "vanity-open",
+      "vegetation": {
+        "active_collections": [
+          "patio"
+        ],
+        "bound_surfaces": 16,
+        "max_amplitude_m": 0.018,
+        "max_hz": 30.0,
+        "phase": 0.65,
+        "phase_updates": 10,
+        "quality": "detailed",
+        "strength": 0.45,
+        "weather": "clear"
+      },
+      "weather": {
+        "active": false,
+        "batches": 3,
+        "counts": {
+          "courtyard": 0,
+          "front": 0,
+          "winter": 0
+        },
+        "max_draws_per_view": 3,
+        "max_instances": 600,
+        "phase": 0.0,
+        "phase_updates": 0,
+        "quality": "detailed",
+        "strength": 0.0,
+        "visible_drops": 0,
+        "weather": "clear"
+      },
+      "width": 1440,
+      "software_renderer": true,
+      "mac_benchmark": false
+    },
+    {
+      "active_mirror": "",
+      "draw_calls": 122.0,
+      "fixture_states": {
+        "primary-basin-faucet": true,
+        "primary-shower-door": false,
+        "primary-vanity-drawer": true
+      },
+      "height": 900,
+      "lighting": "day",
+      "media_power": false,
+      "mirror_edge_limit": 640,
+      "mirror_refreshes": 0,
+      "path": "docs/environment/shower-closed.png",
+      "primitives": 151278.0,
+      "quality": "detailed",
+      "render_scale": 1.0,
+      "renderer": "forward_plus",
+      "saved": true,
+      "scene": "shower-detail",
+      "vegetation": {
+        "active_collections": [
+          "patio"
+        ],
+        "bound_surfaces": 16,
+        "max_amplitude_m": 0.018,
+        "max_hz": 30.0,
+        "phase": 0.65,
+        "phase_updates": 10,
+        "quality": "detailed",
+        "strength": 0.45,
+        "weather": "clear"
+      },
+      "weather": {
+        "active": false,
+        "batches": 3,
+        "counts": {
+          "courtyard": 0,
+          "front": 0,
+          "winter": 0
+        },
+        "max_draws_per_view": 3,
+        "max_instances": 600,
+        "phase": 0.0,
+        "phase_updates": 0,
+        "quality": "detailed",
+        "strength": 0.0,
+        "visible_drops": 0,
+        "weather": "clear"
+      },
+      "width": 1440,
+      "software_renderer": true,
+      "mac_benchmark": false
+    },
+    {
+      "active_mirror": "primary-bath-mirror",
+      "draw_calls": 346.0,
+      "fixture_states": {
+        "primary-basin-faucet": true,
+        "primary-shower-door": false,
+        "primary-vanity-drawer": true
+      },
+      "height": 900,
+      "lighting": "day",
+      "media_power": false,
+      "mirror_edge_limit": 320,
+      "mirror_refreshes": 10,
+      "path": "docs/environment/compatibility.png",
+      "primitives": 148858.0,
+      "quality": "quiet",
+      "render_scale": 0.75,
+      "renderer": "gl_compatibility",
+      "saved": true,
+      "scene": "vanity-open",
+      "vegetation": {
+        "active_collections": [],
+        "bound_surfaces": 16,
+        "max_amplitude_m": 0.018,
+        "max_hz": 30.0,
+        "phase": 0.0,
+        "phase_updates": 0,
+        "quality": "quiet",
+        "strength": 0.45,
+        "weather": "rain"
+      },
+      "weather": {
+        "active": true,
+        "batches": 3,
+        "counts": {
+          "courtyard": 64,
+          "front": 0,
+          "winter": 0
+        },
+        "max_draws_per_view": 3,
+        "max_instances": 600,
+        "phase": 1.0,
+        "phase_updates": 10,
+        "quality": "quiet",
+        "strength": 1.0,
+        "visible_drops": 64,
+        "weather": "rain"
+      },
+      "width": 1440,
+      "software_renderer": true,
+      "mac_benchmark": false
+    }
+  ]
+}

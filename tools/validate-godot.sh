@@ -42,6 +42,11 @@ check hud --script res://tests/test_hud.gd -- --no-save --no-restore
 check window_ui_scale --script res://tests/test_window_ui_scale.gd -- --no-save --no-restore
 check graphics --script res://tests/test_graphics_preferences.gd -- --no-save --no-restore
 check performance_recorder --script res://tests/test_performance_recorder.gd -- --no-save --no-restore
+check atmosphere --script res://tests/test_atmosphere.gd -- --no-save --no-restore
+check weather --script res://tests/test_weather.gd -- --no-save --no-restore
+check vegetation --script res://tests/test_vegetation.gd -- --no-save --no-restore
+check fixtures --script res://tests/test_fixtures.gd -- --no-save --no-restore
+check environment_integration --script res://tests/test_environment_integration.gd -- --no-save --no-restore
 check living_quality --script res://tests/test_living_quality.gd -- --no-save --no-restore
 check kitchen --script res://tests/test_kitchen_assets.gd -- --no-save --no-restore
 check private_rooms --script res://tests/test_private_room_assets.gd -- --no-save --no-restore
