@@ -11,8 +11,12 @@ const ROOM_VIEWS := {
 	"winter": [Vector3(6.45, 1.85, 6.85), Vector3(8.42, 1.00, 6.10), 68.0],
 	"garage": [Vector3(3.35, 2.25, 23.00), Vector3(3.35, 1.05, 17.60), 56.0],
 	"officeBath": [Vector3(7.02, 1.66, 1.26), Vector3(8.65, 1.13, 0.60), 73.0],
-	"guestBath": [Vector3(7.43, 1.64, 11.03), Vector3(9.05, 1.15, 11.65), 73.0],
+	"guestBath": [Vector3(7.52, 1.68, 12.00), Vector3(8.90, 1.16, 11.32), 70.0],
 	"bath": [Vector3(1.88, 1.72, 1.91), Vector3(1.10, 1.05, 2.85), 73.0],
+	"bath-detail": [Vector3(1.47, 1.45, 2.65), Vector3(1.70, 0.91, 3.14), 51.0],
+	"shower-detail": [Vector3(1.75, 1.72, 2.98), Vector3(0.68, 1.22, 2.05), 65.0],
+	"closet": [Vector3(2.92, 1.60, 1.40), Vector3(1.15, 1.35, 0.52), 72.0],
+	"closet-wide": [Vector3(1.81, 1.80, 2.48), Vector3(1.81, 1.30, 0.50), 68.0],
 	"corridor": [Vector3(6.25, 1.66, 10.4), Vector3(6.25, 1.37, 4.5), 65.0],
 	"pool": [Vector3(5.20, 2.66, 8.89), Vector3(2.43, 0.75, 5.80), 65.0],
 }
@@ -49,7 +53,7 @@ func _run() -> void:
 	var preset := _argument("--preview-preset", "day")
 	# Dining opens onto the kitchen/hall. Keep the actual adjacent house in
 	# that review instead of photographing the isolation cut through the passage.
-	_app._set_room(mode if ROOM_VIEWS.has(mode) else "all" if mode in ["overview", "dining"] else "living")
+	_app._set_room("bath" if mode in ["closet", "closet-wide", "bath-detail", "shower-detail"] else mode if ROOM_VIEWS.has(mode) else "all" if mode in ["overview", "dining"] else "living")
 	_app.set_lighting_preset(preset, false, true)
 	# Review the same real devices in both states without reading personal saves.
 	# Every other capture retains the default switched-off media baseline.
@@ -69,6 +73,8 @@ func _run() -> void:
 			camera.global_position = view[0]
 			camera.look_at(view[1])
 			camera.fov = float(view[2])
+		if mode == "closet-wide":
+			_app._set_walls("hidden")
 		if mode == "material":
 			camera.global_position = Vector3(7.75, 1.12, 16.65)
 			camera.look_at(Vector3(9.0, 0.70, 17.40))
@@ -113,7 +119,7 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
 	var picture := root.get_texture().get_image()
 	var error := picture.save_png(output)
-	print(JSON.stringify({"renderer": RenderingServer.get_current_rendering_method(), "width": picture.get_width(), "height": picture.get_height(), "scene": mode, "lighting": preset, "media_power": _app._media.is_powered(), "path": output, "saved": error == OK, "draw_calls": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), "primitives": Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)}))
+	print(JSON.stringify({"renderer": RenderingServer.get_current_rendering_method(), "width": picture.get_width(), "height": picture.get_height(), "scene": mode, "lighting": preset, "media_power": _app._media.is_powered(), "active_mirror": _app._mirrors.get_active_id(), "mirror_refreshes": _app._mirrors._render_requests, "path": output, "saved": error == OK, "draw_calls": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), "primitives": Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)}))
 	_app.queue_free()
 	await process_frame
 	quit(0 if error == OK else 1)

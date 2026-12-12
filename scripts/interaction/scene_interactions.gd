@@ -4,6 +4,7 @@ extends Node
 
 const LAYER := 16
 const Curtains = preload("res://scripts/living/living_curtains.gd")
+const Visibility = preload("res://scripts/world/visible_geometry.gd")
 var _world: Node3D
 var _areas: Array[Area3D] = []
 var _owners: Dictionary = {}
@@ -71,7 +72,7 @@ func pick(camera: Camera3D, point: Vector2) -> Dictionary:
 		var collider := hit.collider as Node3D
 		if collider == null:
 			return {}
-		if not _visible_blocker(collider, hit.position):
+		if not Visibility.blocks(collider, hit.position, int(hit.shape)):
 			excluded.append(hit.rid)
 			continue
 		if collider.has_meta("home_action"):
@@ -84,23 +85,6 @@ func pick(camera: Camera3D, point: Vector2) -> Dictionary:
 		# A visible wall or another piece of furniture blocks a device behind it.
 		return {}
 	return {}
-
-
-func _visible_blocker(collider: Node3D, position: Vector3) -> bool:
-	if not collider.is_visible_in_tree():
-		return false
-	if collider.has_meta("visible_in_room"):
-		if not bool(collider.get_meta("visible_in_room")):
-			return false
-		var surface := collider.get_node_or_null("Surface") as MeshInstance3D
-		if surface != null:
-			var material := surface.material_override as StandardMaterial3D
-			if material != null and material.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED and material.albedo_color.a < 0.25:
-				return false
-			# A visually lowered wall retains its full physical envelope for walking.
-			# Its hidden upper section must not occlude clicks in an overview.
-			return surface.is_visible_in_tree() and surface.get_aabb().grow(0.015).has_point(surface.to_local(position))
-	return true
 
 
 func _exit_tree() -> void:

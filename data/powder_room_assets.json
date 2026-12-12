@@ -1,0 +1,1213 @@
+{
+  "schema_version": 1,
+  "generator": "tools/blender/build_powder_rooms.py",
+  "source": {
+    "commit": "7f52da2f8058088a1c78a056a194e92634ce25ea",
+    "geometry": "src/office-door.ts:addOfficeLavabo/addGuestLavabo",
+    "layout": "data/home_source.json",
+    "coordinate_system": "Godot XYZ, meters, Y up"
+  },
+  "objects": {},
+  "assets": [
+    {
+      "id": "office-powder-fittings",
+      "label": "Office powder room reviewed fittings",
+      "asset": "res://assets/bathrooms/office-powder-fittings.glb",
+      "room": "officeBath",
+      "category": "fixed",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation_degrees": [
+        0,
+        0,
+        0
+      ],
+      "material_profile": "authored",
+      "collision": true,
+      "collision_parts": [
+        {
+          "center": [
+            9.35,
+            0.1675,
+            0.8
+          ],
+          "size": [
+            0.35,
+            0.215,
+            0.25
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            9.585,
+            0.395,
+            0.8
+          ],
+          "size": [
+            0.15,
+            0.16,
+            0.19
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            9.65,
+            0.67,
+            0.8
+          ],
+          "size": [
+            0.15,
+            0.43,
+            0.41
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            9.65,
+            0.895,
+            0.8
+          ],
+          "size": [
+            0.17,
+            0.027,
+            0.44
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            9.335,
+            0.277,
+            0.8
+          ],
+          "size": [
+            0.13,
+            0.018,
+            0.08
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            9.29,
+            0.41,
+            0.649
+          ],
+          "size": [
+            0.36,
+            0.075,
+            0.04
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            9.29,
+            0.476,
+            0.623
+          ],
+          "size": [
+            0.38,
+            0.05,
+            0.046
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            9.29,
+            0.41,
+            0.951
+          ],
+          "size": [
+            0.36,
+            0.075,
+            0.04
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            9.29,
+            0.476,
+            0.977
+          ],
+          "size": [
+            0.38,
+            0.05,
+            0.046
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            9.083,
+            0.411,
+            0.8
+          ],
+          "size": [
+            0.049,
+            0.073,
+            0.205
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            9.06,
+            0.476,
+            0.8
+          ],
+          "size": [
+            0.06,
+            0.05,
+            0.242
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            9.497,
+            0.411,
+            0.8
+          ],
+          "size": [
+            0.049,
+            0.073,
+            0.205
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            9.52,
+            0.476,
+            0.8
+          ],
+          "size": [
+            0.06,
+            0.05,
+            0.242
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            8.1,
+            0.85,
+            0.425
+          ],
+          "size": [
+            0.72,
+            0.09,
+            0.34
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            8.1,
+            0.911,
+            0.45
+          ],
+          "size": [
+            0.398,
+            0.022,
+            0.184
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            7.868,
+            0.957,
+            0.45
+          ],
+          "size": [
+            0.026,
+            0.086,
+            0.23
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            8.332,
+            0.957,
+            0.45
+          ],
+          "size": [
+            0.026,
+            0.086,
+            0.23
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            8.1,
+            0.957,
+            0.327
+          ],
+          "size": [
+            0.456,
+            0.086,
+            0.024
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            8.1,
+            0.957,
+            0.573
+          ],
+          "size": [
+            0.456,
+            0.086,
+            0.024
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            8.1,
+            1.67,
+            0.253
+          ],
+          "size": [
+            0.65,
+            0.82,
+            0.012
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ],
+      "triangles": 17666,
+      "surface_count": 10,
+      "component_count": 42,
+      "texture_count": 9,
+      "bytes": 3381052,
+      "sha256": "b46931956ea79fcb02c8f17ba11e9ddd2a4d2fe7c0fbcc0eb95f407a88488119",
+      "materials": [
+        "powder_porcelain_ivory",
+        "powder_oak",
+        "powder_honed_stone",
+        "powder_brushed_nickel",
+        "powder_recess",
+        "powder_mirror",
+        "light",
+        "powder_linen_towel",
+        "powder_wc_water",
+        "powder_soap_stoneware"
+      ],
+      "local_bounds": {
+        "min": [
+          7.739999771118164,
+          0.05999999865889549,
+          0.24699999392032623
+        ],
+        "max": [
+          9.734999656677246,
+          2.128999948501587,
+          1.0199999809265137
+        ]
+      }
+    },
+    {
+      "id": "guest-powder-fittings",
+      "label": "Guest powder room reviewed fittings",
+      "asset": "res://assets/bathrooms/guest-powder-fittings.glb",
+      "room": "guestBath",
+      "category": "fixed",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation_degrees": [
+        0,
+        0,
+        0
+      ],
+      "material_profile": "authored",
+      "collision": true,
+      "collision_parts": [
+        {
+          "center": [
+            9.35,
+            0.1675,
+            11.47
+          ],
+          "size": [
+            0.35,
+            0.215,
+            0.25
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            9.585,
+            0.395,
+            11.47
+          ],
+          "size": [
+            0.15,
+            0.16,
+            0.19
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            9.65,
+            0.67,
+            11.47
+          ],
+          "size": [
+            0.15,
+            0.43,
+            0.41
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            9.65,
+            0.895,
+            11.47
+          ],
+          "size": [
+            0.17,
+            0.027,
+            0.44
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            9.335,
+            0.277,
+            11.47
+          ],
+          "size": [
+            0.13,
+            0.018,
+            0.08
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            9.29,
+            0.41,
+            11.319
+          ],
+          "size": [
+            0.36,
+            0.075,
+            0.04
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            9.29,
+            0.476,
+            11.293
+          ],
+          "size": [
+            0.38,
+            0.05,
+            0.046
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            9.29,
+            0.41,
+            11.621
+          ],
+          "size": [
+            0.36,
+            0.075,
+            0.04
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            9.29,
+            0.476,
+            11.647
+          ],
+          "size": [
+            0.38,
+            0.05,
+            0.046
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            9.083,
+            0.411,
+            11.47
+          ],
+          "size": [
+            0.049,
+            0.073,
+            0.205
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            9.06,
+            0.476,
+            11.47
+          ],
+          "size": [
+            0.06,
+            0.05,
+            0.242
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            9.497,
+            0.411,
+            11.47
+          ],
+          "size": [
+            0.049,
+            0.073,
+            0.205
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            9.52,
+            0.476,
+            11.47
+          ],
+          "size": [
+            0.06,
+            0.05,
+            0.242
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            8.75,
+            0.85,
+            11.095
+          ],
+          "size": [
+            0.72,
+            0.09,
+            0.34
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            8.75,
+            0.911,
+            11.12
+          ],
+          "size": [
+            0.398,
+            0.022,
+            0.184
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            8.518,
+            0.957,
+            11.12
+          ],
+          "size": [
+            0.026,
+            0.086,
+            0.23
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            8.982,
+            0.957,
+            11.12
+          ],
+          "size": [
+            0.026,
+            0.086,
+            0.23
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            8.75,
+            0.957,
+            10.997
+          ],
+          "size": [
+            0.456,
+            0.086,
+            0.024
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            8.75,
+            0.957,
+            11.243
+          ],
+          "size": [
+            0.456,
+            0.086,
+            0.024
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            8.75,
+            1.67,
+            10.923
+          ],
+          "size": [
+            0.65,
+            0.82,
+            0.012
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ],
+      "triangles": 17666,
+      "surface_count": 10,
+      "component_count": 42,
+      "texture_count": 9,
+      "bytes": 3381044,
+      "sha256": "196aae49af3e1a6a492c8a534a717e99393f6f45b47c56ca5d3b89c69a8e299b",
+      "materials": [
+        "powder_porcelain_ivory",
+        "powder_oak",
+        "powder_honed_stone",
+        "powder_brushed_nickel",
+        "powder_recess",
+        "powder_mirror",
+        "light",
+        "powder_linen_towel",
+        "powder_wc_water",
+        "powder_soap_stoneware"
+      ],
+      "local_bounds": {
+        "min": [
+          8.390000343322754,
+          0.05999999865889549,
+          10.916999816894531
+        ],
+        "max": [
+          9.734999656677246,
+          2.128999948501587,
+          11.6899995803833
+        ]
+      }
+    },
+    {
+      "id": "guest-powder-door-context",
+      "label": "Original guest powder-room open door and frame",
+      "asset": "res://assets/bathrooms/guest-door-context.glb",
+      "room": "guestBath",
+      "category": "fixed",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation_degrees": [
+        0,
+        0,
+        0
+      ],
+      "material_profile": "authored",
+      "collision": true,
+      "collision_parts": [
+        {
+          "center": [
+            7.37,
+            1.145,
+            10.85
+          ],
+          "size": [
+            0.035,
+            2.18,
+            0.16
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            8.19,
+            1.145,
+            10.85
+          ],
+          "size": [
+            0.035,
+            2.18,
+            0.16
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            7.78,
+            2.24,
+            10.85
+          ],
+          "size": [
+            0.86,
+            0.06,
+            0.16
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "center": [
+            7.415,
+            1.115,
+            11.275
+          ],
+          "size": [
+            0.045,
+            2.1,
+            0.75
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ],
+      "triangles": 60,
+      "surface_count": 1,
+      "texture_count": 0,
+      "component_count": 5,
+      "local_bounds": {
+        "min": [
+          7.35,
+          0.055,
+          10.77
+        ],
+        "max": [
+          8.21,
+          2.27,
+          11.65
+        ]
+      },
+      "bytes": 7404,
+      "sha256": "459dcb8b66d4f4d226a9b8d3350b47d199e7cb38c16f74eeda0357107bbede7a",
+      "source": {
+        "asset": "assets/legacy/fixed-guestBath.glb",
+        "sha256": "bbb85a5a48ff0f1e20b1608fa3f659e1a6485d855375a0d61c09915f5dcb99c7",
+        "surface": "Surface_2",
+        "triangles_before": 360,
+        "retained_triangles": 60,
+        "removed_vanity_triangles": 300,
+        "all_vertex_attributes_preserved": true
+      }
+    }
+  ],
+  "replaced_static": [
+    {
+      "source": "res://assets/legacy/fixed-officeBath.glb",
+      "replacement": ""
+    },
+    {
+      "source": "res://assets/legacy/fixed-guestBath.glb",
+      "replacement": ""
+    }
+  ],
+  "replaced_architecture": [],
+  "light_fixtures": [
+    {
+      "id": "officeBath-mirror",
+      "label": "Office powder room mirror light",
+      "room": "officeBath",
+      "asset": "res://assets/bathrooms/office-powder-fittings.glb",
+      "center": [
+        8.1,
+        1.67,
+        0.253
+      ],
+      "size": [
+        0.65,
+        0.84,
+        0.04
+      ],
+      "light_position": [
+        8.1,
+        2.17,
+        0.54
+      ],
+      "on_energy": 0.32,
+      "range": 2.3,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        8.1,
+        2.12,
+        0.2905
+      ],
+      "emitter_size": [
+        0.632,
+        0.012,
+        0.0015
+      ],
+      "automatic_min_level": 0.55
+    },
+    {
+      "id": "guestBath-mirror",
+      "label": "Guest powder room mirror light",
+      "room": "guestBath",
+      "asset": "res://assets/bathrooms/guest-powder-fittings.glb",
+      "center": [
+        8.75,
+        1.67,
+        10.923
+      ],
+      "size": [
+        0.65,
+        0.84,
+        0.04
+      ],
+      "light_position": [
+        8.75,
+        2.17,
+        11.21
+      ],
+      "on_energy": 0.32,
+      "range": 2.3,
+      "shadow": false,
+      "emitter_shape": "box",
+      "emitter_center": [
+        8.75,
+        2.12,
+        10.9605
+      ],
+      "emitter_size": [
+        0.632,
+        0.012,
+        0.0015
+      ],
+      "automatic_min_level": 0.55
+    }
+  ],
+  "mirrors": [
+    {
+      "id": "officeBath-mirror",
+      "room": "officeBath",
+      "asset_id": "office-powder-fittings",
+      "asset": "res://assets/bathrooms/office-powder-fittings.glb",
+      "material": "powder_mirror",
+      "center": [
+        8.1,
+        1.67,
+        0.2591
+      ],
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "size": [
+        0.634,
+        0.804
+      ],
+      "bounds": {
+        "min": [
+          7.7829999999999995,
+          1.268,
+          0.2591
+        ],
+        "max": [
+          8.417,
+          2.072,
+          0.2591
+        ]
+      }
+    },
+    {
+      "id": "guestBath-mirror",
+      "room": "guestBath",
+      "asset_id": "guest-powder-fittings",
+      "asset": "res://assets/bathrooms/guest-powder-fittings.glb",
+      "material": "powder_mirror",
+      "center": [
+        8.75,
+        1.67,
+        10.9291
+      ],
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "size": [
+        0.634,
+        0.804
+      ],
+      "bounds": {
+        "min": [
+          8.433,
+          1.268,
+          10.9291
+        ],
+        "max": [
+          9.067,
+          2.072,
+          10.9291
+        ]
+      }
+    }
+  ],
+  "source_accounting": [
+    {
+      "room": "officeBath",
+      "asset": "assets/legacy/fixed-officeBath.glb",
+      "sha256": "5e2c663a6297ca36c940bf91fddd183d0d6dd80292e4923af23fa84c78273950",
+      "source_triangles": 4796,
+      "replaced_fixture_triangles": 4796,
+      "preserved_context_triangles": 0,
+      "room_bounds_unchanged": {
+        "x1": 6.78,
+        "x2": 9.85,
+        "z1": 0.15,
+        "z2": 1.48
+      },
+      "vanity_envelope": {
+        "center": [
+          8.1,
+          0.85,
+          0.425
+        ],
+        "size": [
+          0.72,
+          0.09,
+          0.34
+        ]
+      },
+      "wc_envelope": {
+        "min": [
+          9.0261,
+          0.06,
+          0.58
+        ],
+        "max": [
+          9.735,
+          0.919,
+          1.02
+        ]
+      }
+    },
+    {
+      "room": "guestBath",
+      "asset": "assets/legacy/fixed-guestBath.glb",
+      "sha256": "bbb85a5a48ff0f1e20b1608fa3f659e1a6485d855375a0d61c09915f5dcb99c7",
+      "source_triangles": 4856,
+      "replaced_fixture_triangles": 4796,
+      "preserved_context_triangles": 60,
+      "room_bounds_unchanged": {
+        "x1": 7.15,
+        "x2": 9.85,
+        "z1": 10.85,
+        "z2": 12.25
+      },
+      "vanity_envelope": {
+        "center": [
+          8.75,
+          0.85,
+          11.095
+        ],
+        "size": [
+          0.72,
+          0.09,
+          0.34
+        ]
+      },
+      "wc_envelope": {
+        "min": [
+          9.0261,
+          0.06,
+          11.25
+        ],
+        "max": [
+          9.735,
+          0.919,
+          11.69
+        ]
+      }
+    }
+  ],
+  "budget": {
+    "max_triangles_per_room": 60000,
+    "max_surfaces_per_room": 25,
+    "physics": "compound boxes; no per-triangle detail collision",
+    "actual": {
+      "officeBath": {
+        "triangles": 17666,
+        "surfaces": 10,
+        "box_colliders": 20
+      },
+      "guestBath": {
+        "triangles": 17726,
+        "surfaces": 11,
+        "box_colliders": 24
+      }
+    }
+  }
+}

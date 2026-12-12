@@ -8,6 +8,7 @@ const WindowPreferences = preload("res://scripts/platform/window_preferences.gd"
 const AppUpdates = preload("res://scripts/platform/app_updates.gd")
 const MediaScript = preload("res://scripts/interaction/home_media.gd")
 const InteractionsScript = preload("res://scripts/interaction/scene_interactions.gd")
+const MirrorsScript = preload("res://scripts/world/home_mirrors.gd")
 
 @onready var camera_rig: HomeCameraRig = $CameraRig
 @onready var hud: CanvasLayer = $Interface
@@ -45,6 +46,7 @@ var _action_origin := Vector2.ZERO
 var _action_moved := false
 var _hover_clock := 0.0
 var _window_focused := true
+var _mirrors: HomeMirrors
 
 
 func _ready() -> void:
@@ -61,6 +63,11 @@ func _ready() -> void:
 		return
 	_world_ready = true
 	_lighting.bind_world(world)
+	_mirrors = MirrorsScript.new()
+	_mirrors.name = "Mirrors"
+	add_child(_mirrors)
+	_mirrors.configure(world, camera_rig.get_camera(), _environment)
+	_lighting.reflection_refresh_requested.connect(_mirrors.request_refresh)
 	_create_living_lamp()
 	_media = MediaScript.new()
 	_media.name = "LivingMedia"
@@ -426,6 +433,7 @@ func _input(event: InputEvent) -> void:
 			selected.set_placement_valid(valid)
 			if valid:
 				selected.global_position = candidate
+				_mirrors.request_refresh()
 				hud.set_status("Release to place · Shift snaps to 10 cm · Esc cancels")
 			else:
 				hud.set_status("That position is occupied. Move away from the wall or furniture.")
@@ -606,6 +614,7 @@ func _cancel_drag() -> void:
 	if _pointer_down and selected != null and not _drag_before.is_empty():
 		selected.apply_state(_drag_before)
 		selected.set_placement_valid(true)
+		_mirrors.request_refresh()
 	_pointer_down = false
 	_dragging = false
 	if is_instance_valid(camera_rig):
@@ -700,6 +709,7 @@ func redo() -> void:
 
 func _mark_dirty() -> void:
 	_dirty = true
+	_mirrors.request_refresh()
 	hud.set_dirty(true)
 	hud.set_history(not _history.is_empty(), not _redo.is_empty())
 	if _allow_disk_save:
@@ -790,12 +800,16 @@ func _apply_loaded_layout(layout: Dictionary, is_import: bool) -> bool:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_window_focused = false
+		if _mirrors != null:
+			_mirrors.set_app_active(false)
 		_cancel_action_click()
 		_cancel_drag()
 		_cancel_curtain_edit()
 		Engine.max_fps = 15
 	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
 		_window_focused = true
+		if _mirrors != null:
+			_mirrors.set_app_active(true)
 		Engine.max_fps = 60
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
 		_cancel_action_click()

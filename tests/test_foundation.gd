@@ -35,7 +35,7 @@ func _run() -> void:
 	await physics_frame
 	await physics_frame
 	_check(world.data.coordinates.units == "meters", "The source uses meters")
-	_check(world._architecture.size() == 161, "The original architecture is retained except six rack and fifteen kitchen blocks replaced by their reviewed geometry")
+	_check(world._architecture.size() == 167, "Reviewed assets replace the old rack, kitchen and two bathroom placeholders; the bathroom passage, thin floor finish and window frame are counted once")
 	_check(world.get_objects().size() == 27, "All 27 existing pieces of furniture are imported")
 	_check(world.get_rooms().size() == 13, "All 13 source room definitions are preserved")
 	_check(world.data.source_commit == "d37203e6bf5e8b4295339b522619437f94d8b86a", "The migration records the original legacy source revision")

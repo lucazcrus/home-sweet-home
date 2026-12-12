@@ -1,322 +1,76 @@
-# Home 0.8 — engineering validation and release evidence
+# Home 0.9 — validation and release evidence
 
-Date: December 12, 2026. Configured source version: **0.8.0**. Engine:
-**Godot 4.7.2.stable.official.ed1daf0bf**. The checks below ran on Linux; native
-macOS rendering and performance remain a separate review on Lucas's and
-Fernanda's Macs.
+Date: December 12, 2026. Source version **0.9.0**. Engine **Godot 4.7.2.stable.official.ed1daf0bf**. The complete gate ran on Linux against the real production world. Native Metal rendering, Mac frame time and installation/update behavior remain a separate review on Lucas's and Fernanda's computers.
 
-## Current evidence and remaining release checks
+## Completed engine gate
 
-The complete other-room integration passed the final real-engine gate: **1,991 distinct
-checks across eighteen suites**, plus **70 repeated curtain checks at one
-simulated frame per second**, with zero failures. This run includes the final
-single-pane glazing, daylight-fill specular, bed-albedo and untextured-material
-filtering corrections. Universal export and native Mac review are tracked
-separately below.
-
-| Check | Recorded result | Evidence |
-| --- | --- | --- |
-| Whole-project engine gate | Passed, 1,991 distinct checks, plus 70 slow-frame repeats | `/tmp/home-08-gate-final.log` |
-| Revised bedding imports | Editor import completed without logged errors | `/tmp/home-08-bedding-import.log` |
-| Same-path Mac updater transactions | 14 tests passed | `/tmp/home-08-updater.log` |
-| Release packaging failure/preservation tests | 6 tests passed | `/tmp/home-08-package-tests.log` |
-| Final 0.8 graphical record | Six production room views captured after the material corrections | [Room gallery and renderer counts](rooms/README.md) |
-| Universal 0.8 app export and isolated PCK startup | Passed: 0.8.0, arm64/x86_64; complete app loaded from its PCK | `/tmp/home-08-export.log` |
-| Native Metal, FPS and installed-app update | Not measured in this session | Deferred Mac review |
-
-The `/tmp` logs and working captures are session evidence. The six final room
-images are retained in `docs/rooms/`; documentation and capture files are not
-shipped app resources. This document does not reuse the 0.7 package checksum or
-label an earlier graphical capture as the final 0.8 result.
-
-## Real-engine gate
-
-`bash tools/validate-godot.sh` imports the production project, runs the following
-suites, repeats curtain behavior with slow frames and checks application startup.
-Logged script/runtime errors fail the gate even if Godot exits with status zero.
-The counts below describe the completed final source gate.
+`bash tools/validate-godot.sh` completed with exit zero, **2,404 distinct checks across 23 suites**, plus **70 repeated curtain checks at one simulated frame per second**. No logged engine/script errors or test failures remained. The gate also reimports resources and checks application startup.
 
 | Suite | Checks | Failures |
 | --- | ---: | ---: |
-| Foundation: world, physics and persistence | 64 | 0 |
-| Main application integration | 67 | 0 |
-| Animated curtain | 70 | 0 |
-| Living and dining integration | 135 | 0 |
-| Living architectural finishes and visibility | 183 | 0 |
-| Window, exterior context and source colors | 33 | 0 |
-| Fixed living assets, partitions and compound collision | 110 | 0 |
-| Individual light power, visibility and reflection policy | 64 | 0 |
-| TV, soundbar, notes and existing backlight | 63 | 0 |
-| Dispatched device gestures, occlusion, saving and history | 56 | 0 |
-| Navigation and window preferences | 30 | 0 |
-| HUD and pointer behavior | 35 | 0 |
-| Reviewed living materials, geometry and mipmaps | 429 | 0 |
-| Reviewed kitchen geometry, collision and fixtures | 87 | 0 |
-| Reviewed bedrooms, office, tint and animated door | 264 | 0 |
-| Reviewed garden, cars and retained context | 78 | 0 |
-| Whole-house room presentation and Walk entry | 191 | 0 |
-| Complete-app input, lighting and editing | 32 | 0 |
-| **Distinct suite checks** | **1,991** | **0** |
+| Foundation | 64 | 0 |
+| Application integration | 67 | 0 |
+| Curtains | 70 | 0 |
+| Living room integration | 135 | 0 |
+| Living architecture | 183 | 0 |
+| Home living context | 33 | 0 |
+| Reviewed fixed living | 110 | 0 |
+| Home light fixtures | 64 | 0 |
+| Media devices | 63 | 0 |
+| Home device integration | 56 | 0 |
+| Home navigation | 30 | 0 |
+| HUD | 35 | 0 |
+| Reviewed living assets | 429 | 0 |
+| Reviewed kitchen | 87 | 0 |
+| Private room assets | 279 | 0 |
+| Reviewed outdoor rooms | 78 | 0 |
+| Primary bathroom assets | 71 | 0 |
+| Powder rooms | 95 | 0 |
+| Closet assets | 57 | 0 |
+| Bathroom integration | 153 | 0 |
+| Bathroom exterior context | 17 | 0 |
+| Room presentation | 196 | 0 |
+| Home experience | 32 | 0 |
+| **Distinct checks** | **2,404** | **0** |
 | Slow-frame curtain repeat | 70 | 0 |
 
-The room presentation suite checks actual Walk entry against the real room
-geometry in all thirteen destinations: living/dining, kitchen, primary bedroom,
-office, office powder room, guest bedroom, guest powder room, winter garden,
-courtyard/pool, garage, facade, hallway and primary closet/bathroom. It checks
-presentation behavior separately from whether a room has a newly reviewed model.
-The bathrooms, hallway and courtyard retain their existing fittings, with shared
-architectural finish improvements; they are not represented as newly authored
-Blender furniture collections.
+The final session log is `/tmp/home-09-gate-final.log`; the retained [machine-readable record](validation/home-09-checks.json) records suite totals. Previous stages remain in Git history rather than being relabeled as this result.
 
-Private-room checks compare real imported bounds, materials, map filtering and
-resource counts. They exercise independent tint and exact reset, shared immutable
-nightstand geometry, the L-shaped desk opening, under-table clearance, measured
-bed/nightstand feet, removed old-foot obstacles, pillow height and the corrected
-thin office rug. The reviewed hidden door preserves its original hinge and
-84.6-degree endpoint; real physics rays verify that opening clears its former
-closed position and collision follows the rotated leaf.
+## New geometry, circulation and lighting checks
 
-The kitchen suite checks real mesh/map imports, single replacement ownership,
-physics through the countertop's sink opening, island knee space and stool-leg
-gaps, room visibility, measured fixture anchors and independent power. The
-outdoor suite checks original car poses, a clear garage aisle, the retained
-sliding frame, garden visibility, gravel shadow policy, bounded rigid collision,
-restored light bodies and saved overrides.
+The primary bathroom suite checks real hollow basin/seat geometry, source footprint replacement, PBR maps and normal data, the shower entry with rays and a 44 cm capsule, glass collision, mirror plane, light power and room visibility. The powder-room suite checks both actual fittings, exact doorway preservation, UVs/mipmaps, holes and component collisions. Closet checks include exact original attributes on the doorway/bedroom partition, bounds and aisle clearance, independent finishes, preserved bedroom lights and a real click on the new strip.
 
-## Interaction and saved-state coverage
+The whole-app bathroom integration checks the actual walking capsule across fifteen points through the new opening and twelve points along the wardrobe aisle. It also checks the retained lintel/jambs, transparent glass versus solid tray, saved light choices and automatic minima respecting explicit Off. The general room suite confirms supported, clear Walk entry in all thirteen destinations; that is not a claim that every path in the house was traversed.
 
-The running application receives actual pointer events for device tests. They
-cover release activation, drag thresholds, a drag returning to its starting
-pixel, modal/focus cancellation, visible occluders, hidden geometry, Edit
-selection, fixed fixtures, moving curtain targets, synchronized TV/soundbar power
-and undo/redo. Existing version-1 layouts retain furniture identities and
-positions. Invalid booleans and unknown light IDs reject an import before any
-furniture moves.
+The corrected patio asset preserves the original raw external geometry and attributes while clipping only vegetation inside the bathroom wall. Its test exposed a meaningful import detail: compressed stem vertices use a Z quantization grid dependent on the changed bounds. The measured maximum Z difference is 9.54 micrometers, below the computed single-cell bound of 10.33 micrometers; X/Y are exact. The final test compares the actual vertex/index arrays, preserving triangle multiplicity and permitting only that calculated Z bound. Raw GLBs, foliage and the untouched ground surface keep exact comparisons. See [context evidence](bathrooms/CONTEXT.md).
 
-The integrated world currently binds **60 fixtures with actual geometry**,
-including the kitchen return strip and both winter-garden fixture identities.
-The lighting suite checks per-fixture ownership, independent shades/lenses,
-manual choices across mood transitions, a bulb following its dragged lamp,
-rapid fade reversal, stopped processing after fades and release of temporary
-source-geometry arrays. Only the dining pendant adds an individual shadow map.
+## Mirrors and visual evidence
 
-Media tests cover actual TV/soundbar dimensions, physical ray hits, synchronized
-fades, quick reversal, the original backlight's independent material, depth-tested
-notes and stopped processing when off, hidden or in the background. The TV still
-shows a local visual animation. **Actual audio, video or Spotify playback is not
-claimed.**
+Three optical faces bind to real authored meshes. Tests place the viewer at multiple off-axis positions, check the reflected eye, near clipping and corner projection within one pixel, and verify the fixed 640-pixel buffer budget. At continuous 120 Hz camera input, scheduling stays within fifteen reflection updates per second. A settled view stops; returning from the background, lighting changes, undo/redo and cancelled placement refresh it. Cutaway collision does not falsely occlude a visible mirror, and the optical layer is excluded from the reflection camera to prevent recursion.
 
-## Room resource budgets
+Five final room views in [the bathroom/closet gallery](bathrooms/README.md) were captured from the production app at 1440 × 900 using Forward+ and software Vulkan. A second primary-bath image also rendered without errors with GL Compatibility, checking the fallback shader and color-encoding branch. The actual [capture records](bathrooms/capture-record.json) include renderer, active mirror and frame counters. These are appearance checks, not GPU performance results; a reflection refresh adds a scene pass and frame counters depend on whether that pass is active.
 
-The counts are full-detail asset geometry before imported distance LODs. Material
-surfaces are source/renderable mesh surfaces, not the total draw calls after
-lighting and shadow passes. The three room manifests and their QUALITY documents
-are the asset accounting contracts.
+The old whole-room reflection probe stays disabled. Sky reflections remain, and authored geometry keeps actual maps, mipmaps and distance LODs. The 62 fixture identities include the new primary mirror and closet strip. New lamps add no shadow maps; explicit Off disables both light and emitter.
 
-| Runtime set | Triangles | Material surfaces | Declared ceiling |
-| --- | ---: | ---: | --- |
-| Reviewed kitchen assembly, including three stool instances | 113,116 | 42 | 115,000 / 42 |
-| Primary bedroom, including retained context and fixed headboard | 235,528 | 47 | 250,000 / 50 |
-| Guest bedroom furniture | 61,472 | 12 | 65,000 / 14 |
-| Office furniture, fixed fittings and reviewed hidden door | 207,720 | 68 | 220,000 / 70 |
-| Reviewed winter-garden geometry | 377,165 | 38 | 380,000 / 38 |
-| Two complete reviewed cars | 366,990 | 48 | 370,000 / 48 |
+## Existing behavior retained
 
-These six scopes total **1,361,991 triangles**. Shared house architecture,
-ceilings, existing living/dining geometry, devices and the separately accounted
-garden context are outside that sum. Kitchen unique geometry is 88,244 triangles;
-the three stools reuse their immutable meshes. Garden planting, masonry, tree,
-bed and gravel are divided into five assets without geometry duplication. Cars
-retain every reviewed triangle; batching only reduces identical material
-surfaces from 32 to 25 for the Tiggo and from 28 to 23 for the Volvo.
+The complete gate also covers dispatched pointer gestures, drag thresholds, UI/modal/focus guards, zoom/trackpad routes, movement, fullscreen preferences, independent recoloring and reset, per-light power, reversible curtains, TV/soundbar synchronization, saved layout validation, import/export and undo/redo. Old version-1 layouts retain all twenty-seven movable identities and thirteen room definitions. Real audio/video playback and automatic cross-Mac layout synchronization are not implemented.
 
-There are 65 simple kitchen collision boxes, fourteen for the reviewed office
-fittings, twelve for reviewed rigid garden elements and sixteen for the cars.
-Leaves, gravel and woven detail do not each receive physics bodies. Tiny gravel
-receives lighting but does not cast shadows. All these prepared GLBs use the
-existing import pipeline for tangents, distance LODs, shadow meshes and embedded
-texture mipmaps. Runtime use needs no Blender, Python, Meshopt decoder or asset
-network fetch.
+## Delivery checks
 
-Resource ceilings establish bounded authored inputs. Home still constructs the
-whole house at startup and hides inactive rooms; visibility is not unloading.
-Consequently, neither these triangle counts nor ZIP/GLB file sizes establish
-Mac GPU memory use, launch time or sustained frame rate.
+The updater transaction suite passed **14 tests** (`/tmp/home-09-updater.log`). Package failure/preservation checks passed **6 tests** (`/tmp/home-09-package-tests.log`). The universal export passed verification of the current ZIP, bundle identity/version, arm64 and x86_64 executable, icon and executable permissions. The complete app also built successfully from its actual exported PCK in an empty directory. The source package separately checks its bundle SHA and Git ancestry, requiring a clean existing main and a safe fast-forward; it never resets, stashes, force-pushes or creates a second source tree.
 
-Details: [kitchen](kitchen/QUALITY.md), [private rooms](private-rooms/QUALITY.md),
-[winter garden and garage](outdoors/QUALITY.md),
-[living and dining](living-room/QUALITY.md).
+Export evidence is in `/tmp/home-09-export.log`. Native macOS signature verification runs in the release workflow, while Metal/Retina appearance, sustained FPS, heat and the installed app's first automatic update remain pending.
 
-## Exact replacement and visual preservation
 
-- **Kitchen:** the old 65,912-triangle detail batch and fifteen exact architecture
-  boxes, totaling 180 triangles, are suppressed. The reviewed assembly appears
-  once. The island remains 1.40 × 2.50 m, including its open stool-side recess.
-- **Office:** the entire old 44,416-triangle fittings batch is replaced by the
-  reviewed 40,212-triangle sage/oak fittings. Original room rotation/translation
-  and the shelf offset are applied once. The door uses its reviewed frame/leaf
-  with the original hinge and animation samples.
-- **Primary bedroom:** exactly 300 old headboard triangles and twelve diffuser
-  triangles are removed from the 3,932-triangle source. The 3,620-triangle residual
-  retains the vanity, mirror, closet and plants. A 1,504-triangle reviewed
-  headboard replaces the removed part.
-- **Winter garden:** exactly 300 sliding-frame/handle triangles are retained from
-  the 31,572-triangle migration batch; 31,272 old landscape triangles are replaced.
-  The context contains 580 triangles: those 300 preserved triangles plus 280
-  separately counted restored fixture triangles.
-- **Garage:** the old 113,212-triangle batch contains the two old cars only. It is
-  suppressed before the two reviewed car mounts are added. Existing garage
-  architecture and lights remain independent.
+## Universal application artifact
 
-Selections reject crossing triangles and retain source position, normal, UV and
-color attributes exactly where geometry is preserved. Room generators have been
-run repeatedly with byte-identical outputs. Paired private furniture shares
-geometry while retaining independent materials and stable saved IDs.
+- File: `Home-macOS.zip`
+- Version: **0.9.0**
+- Bundle ID: `work.lucascruz.home`
+- Architectures: **arm64 and x86_64**
+- Size: **211,248,765 bytes**
+- SHA-256: `3e78dcc11d20a1f67d5e2ff7242ebdd89a6e37fe820a8d1f9ede8b049b2be62f`
+- Exported runtime: **verified**, including the new bathroom/closet resources and mirror shader.
 
-The final bedding pass treats three guest-bed and nine primary-bed albedo images
-once each, before tint normalization. It reduces broad dye mottling in linear
-light while preserving mean dye, fine weave and alpha. The filter's maximum
-linear mean-channel errors, measured before tint factoring, are 0.000007057 and
-0.000017005, respectively. All 81
-mesh attribute arrays, indices and seventeen used normal/roughness texture slots
-match the decoded authoring source exactly. Only the two bed runtime GLBs change;
-source images remain immutable. The full private output reproduces byte for byte.
-
-The earlier living replacement remains covered: three fixed reviewed GLBs total
-106,972 triangles / fourteen surfaces, with 22 cabinet boxes. The original
-31,900-triangle batch is accounted for as 2,460 residual triangles, 15,992
-wall-detail triangles, 12,844 replaced buffet/pendant triangles, 600 replaced
-TV/soundbar triangles and four replaced print faces. The six obsolete rack boxes
-are suppressed by exact signatures; the original TV panel/backlight and SVG
-prints remain in their established positions.
-
-## Graphical corrections and reflection policy
-
-The final 0.8 captures are actual production Godot Forward+/Vulkan renders on
-Linux's llvmpipe software device, at 1440 × 900 in Day lighting. No substitute
-geometry, materials or lighting were used for these final views. They document
-placement, materials and visibility; they do not measure native Metal appearance,
-Retina behavior or Mac performance.
-
-| Final production view | Draw calls | Rendered primitives |
-| --- | ---: | ---: |
-| [Kitchen](rooms/kitchen.png) | 305 | 314,000 |
-| [Primary bedroom](rooms/master.png) | 464 | 893,714 |
-| [Guest bedroom](rooms/guest.png) | 431 | 1,189,145 |
-| [Office](rooms/office.png) | 609 | 1,654,294 |
-| [Winter garden](rooms/winter.png) | 366 | 1,181,715 |
-| [Garage](rooms/garage.png) | 480 | 1,028,762 |
-
-These renderer counts include view-dependent and shadow passes. Neighboring
-garden/courtyard geometry can remain visible through a room's windows, so they
-are neither the authored room budgets nor FPS benchmarks. Capture provenance and
-the reproduction command are recorded in the [room gallery](rooms/README.md).
-
-Initial room views exposed excessive broad bedding mottling, a bright specular
-shape across glazing and black corruption on shiny car and kitchen surfaces.
-The settled corrections address those observed problems separately:
-
-- The final bedding views retain quilting, seams, throw ribs and the authored
-  dye while reducing the broad cloudy patches on the guest duvet and pillows.
-  The primary view is also clear of the earlier foreground camera obstruction.
-- Architectural glazing uses one optical pane while retaining its full physical
-  collision. Daylight-fill specular is zero; the guest's final window view no
-  longer contains the opaque white oval seen during the initial pass.
-- A controlled garage comparison changed only the untextured material filter
-  from anisotropic mipmaps (enum 5) to linear mipmaps (enum 3). The black surface
-  corruption disappeared without changes to shadows, geometry, source colors,
-  roughness or metallic values. Production `HomeRoomMaterials.apply_authored`
-  and the reviewed living finish now retain anisotropy only when an albedo image
-  exists. Materials without an albedo image use linear mipmaps. Actual texture
-  maps and all scalar PBR factors remain intact. The final kitchen view also
-  shows the hood and cooktop without the earlier corruption.
-- The two uniformly translucent authored kitchen pane materials use alpha
-  blending consistent with their source `BLEND` contract, rather than an opaque
-  depth prepass.
-
-The filter comparison establishes a reproducible application-level correction in
-this renderer. It does not prove an upstream engine or driver defect, or establish
-how another GPU samples an untextured fallback. The diagnostic mode in the capture
-tool can restore the prior filter for comparison without changing production
-defaults or saved layouts. Native Mac review remains separate.
-
-The previous living-room probe workaround remains enabled:
-`home/rendering/local_reflections=false`. In 0.7, changing light radii, shadows,
-probe parallax, probe shadows, glass roughness and settle time did not remove the
-observed black artifacts; hiding that local probe did. The probe remains hidden
-and schedules no refresh in production. Sky/environment reflections, direct
-lighting, shadows, SSAO and authored source materials remain available.
-
-That earlier probe result is distinct from the confirmed 0.8 filter comparison.
-Related upstream reports informed the earlier hypotheses, not a confirmed engine
-root cause: [light-size artifacts](https://github.com/godotengine/godot/issues/120952),
-[probe specular artifacts](https://github.com/godotengine/godot/issues/116336), and
-[GGX roughness clamping](https://github.com/godotengine/godot/pull/125826).
-
-The committed [0.7 media view](living-room/review-media-on.png) and
-[0.7 dining view](living-room/review-dining.png) remain historical evidence for
-that earlier pass. Their draw-call/primitive counts must not be described as
-final 0.8 performance measurements.
-
-## Updater, package and publication
-
-The current recorded shell tests passed: **14 updater tests** and **six release
-package tests**. They cover same-path replacement, preserved layouts, process
-and lock guards, corrupt downloads, version checks, rollback, interrupted swaps,
-idempotent agent registration, zero-exit Godot errors, incomplete packed startup,
-canonical scripts and preservation of the previous verified package on failure.
-Native system commands are doubled where Linux cannot execute them.
-
-The final exported package is **Home 0.8.0**, Universal 2 with **arm64 and
-x86_64**, bundle identity `work.lucascruz.home`, and the existing icon and
-user-data directory. Its package verifier passed; the extracted real PCK then
-started from an empty directory and reached the complete application's
-`_world_ready` state. The export log records `Home exported runtime verified.`
-
-`builds/Home-macOS.zip`: **183,836,919 bytes**. SHA-256:
-`1698d6747c3011f8c92c81467156d44535b9b7185b0aa8ed0b191ce09c4235d5`.
-These values were read and hashed from the final 0.8 artifact.
-
-The existing preset uses built-in ad-hoc signing and has notarization disabled.
-Native macOS code-signature verification did not run on Linux; it remains a gate
-in the macOS release workflow. Neither Apple notarization nor a completed native
-signature verification is claimed for this local export.
-
-The release exporter stages the ZIP, checks metadata/architectures/permissions,
-verifies canonical installer/updater bytes, extracts the PCK and starts it from
-an empty directory. The runtime verifier checks representative new kitchen,
-private-room, garden and car resources, then requires the main application's
-`_world_ready` state. This exercises dynamically resolved room manifests without
-relying on source-checkout files. On macOS, the same workflow additionally runs
-native code-signature and architecture checks. Publication follows only a
-successful complete workflow.
-
-`all_resources` export plus explicit JSON/shell inclusion covers the runtime
-manifests. Authoring `.blend`/compressed-source folders and obsolete replaced
-legacy assets are excluded. The retained suite rug/stool, residual context and
-new prepared room assets remain runtime resources. The completed isolated PCK
-run verifies that the changed exclusions and dynamic replacements load without
-depending on files from the source checkout.
-
-The last confirmed remote source baseline is **`742385b`**. This record makes no
-claim that the locally committed 0.8 work has already been pushed or released. The
-connector rejected a real write with HTTP 403, and the CLI push stopped because
-this terminal has no GitHub login. The incremental source bundle uses the
-existing Mac checkout and its own authenticated Git transport. A
-source commit alone does not deliver an automatic app update: the GitHub release
-must also finish publishing. The user's Finder project and installed app are
-not directly verified from this session.
-
-## Later native review
-
-Lucas requested completing the other rooms before hands-on Mac review. That
-review remains deferred; it is not a prerequisite imposed on him for continuing
-this implementation. It will cover native Metal appearance, fullscreen Spaces,
-physical mouse/trackpad feel, Retina resolution, frame pacing, heat/memory and a
-real update of the installed app. The foreground target remains 60 FPS and has
-not been measured on either Mac here.
-
-Re-enabling local probes, actual media playback/Spotify, weather, individual
-textile hairs, full global illumination, complete keyboard/assistive access and
-automatic cross-Mac synchronization remain separate work. iPad/iPhone work stays
-deferred while the Mac experience is consolidated.
+The GitHub connection again rejected a real source blob write with **403 Resource not accessible by integration**. The observed remote main remains `742385bf5b2ec81d545099795e9ac049aef2cabb`; current source is delivered in the incremental update package. Publishing a commit or producing this ZIP does not establish that a GitHub release has completed or either installed Mac app has updated.

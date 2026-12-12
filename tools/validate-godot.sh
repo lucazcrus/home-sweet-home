@@ -43,6 +43,11 @@ check living_quality --script res://tests/test_living_quality.gd -- --no-save --
 check kitchen --script res://tests/test_kitchen_assets.gd -- --no-save --no-restore
 check private_rooms --script res://tests/test_private_room_assets.gd -- --no-save --no-restore
 check outdoors --script res://tests/test_outdoor_assets.gd -- --no-save --no-restore
+check primary_bath --script res://tests/test_primary_bath_assets.gd -- --no-save --no-restore
+check powder_rooms --script res://tests/test_powder_room_assets.gd -- --no-save --no-restore
+check closet --script res://tests/test_closet_assets.gd -- --no-save --no-restore
+check bathroom_integration --script res://tests/test_bathroom_integration.gd -- --no-save --no-restore
+check bathroom_context --script res://tests/test_bathroom_context.gd -- --no-save --no-restore
 check room_presentation --script res://tests/test_room_presentation.gd -- --no-save --no-restore
 check experience --script res://tests/test_experience.gd -- --no-save --no-restore
 check startup --quit-after 120 -- --no-save --no-restore

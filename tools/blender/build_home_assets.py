@@ -13,7 +13,9 @@ import sys
 def main() -> None:
     scripts = Path(__file__).resolve().parent
     for filename in ["build_living_room.py", "build_media_device.py", "build_kitchen.py",
-                     "build_private_rooms.py", "build_outdoor_rooms.py"]:
+                     "build_private_rooms.py", "build_outdoor_rooms.py",
+                     "build_primary_bath.py", "build_powder_rooms.py", "build_closet.py",
+                     "build_bathroom_context.py"]:
         print(f"Preparing {filename}", flush=True)
         subprocess.run([sys.executable, str(scripts / filename)], cwd=scripts.parents[1], check=True)
     print("Home assets prepared. Run the Godot import and validation gate next.")

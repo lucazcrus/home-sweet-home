@@ -1,70 +1,60 @@
 # Home — estado do projeto
 
-Atualizado em 12 de dezembro de 2026. **Fonte atual: 0.8.0.** Um único projeto Godot na raiz do repositório, para uso pessoal nos Macs de Lucas e Fernanda. iPad e iPhone continuam adiados.
+Atualizado em 12 de dezembro de 2026. **Fonte atual: 0.9.0.** Um único projeto Godot na raiz do repositório, para uso pessoal nos Macs de Lucas e Fernanda. iPad e iPhone continuam adiados.
 
-## Base e organização
+## Organização e entrega
 
-O trabalho avançado do Mac foi preservado em `7f52da2` e integrado ao Godot. Nesta rodada, o GitHub `main` foi conferido em **`742385bf5b2ec81d545099795e9ac049aef2cabb`**, correspondente à etapa 0.7. A reconciliação antiga terminou; a integração 0.8 ainda precisa ser publicada.
+O projeto editável continua neste repositório, com entrada em `project.godot`. O ZIP do aplicativo contém o executável e instalador. O pacote incremental de código atualiza a mesma pasta existente. O trabalho anterior do Mac foi preservado no histórico; modelos de autoria permanecem como fontes, sem outro runtime ativo.
 
-O projeto editável continua em `project.godot`, neste repositório. O ZIP do aplicativo contém o executável e o instalador. O pacote incremental de código serve para atualizar a mesma pasta existente. Modelos e estudos originais permanecem como fontes de autoria; não existe outro runtime ativo.
+O GitHub `main` foi conferido nesta rodada em **`742385bf5b2ec81d545099795e9ac049aef2cabb`**, etapa 0.7. A etapa 0.8 está no commit local `315d3596c13318d026f397a978f932e2072635a1`; esta entrega inclui também os novos banheiros/closet. Nesta rodada, uma gravação real de `project.godot` pela conexão do GitHub voltou a retornar **403 — Resource not accessible by integration**. A publicação segue pendente, e o pacote incremental mantém o caminho de atualização pelo acesso Git do Mac. A revisão pessoal no Mac continua depois da rodada dos ambientes, conforme pedido de Lucas.
 
-**Ordem de trabalho definida por Lucas:** fazer os outros ambientes antes da revisão dele no Mac. Essa revisão não bloqueia a integração dos cômodos; as verificações internas de geometria, física e comportamento continuam durante o trabalho.
+## Tarefa atual — banheiros e closet
 
-## Modelos dos demais ambientes integrados
-
-| Ambiente | Trabalho realizado | Orçamento do conjunto |
+| Ambiente | Implementação | Orçamento do conjunto |
 | --- | --- | --- |
-| Cozinha | Marcenaria em carvalho, pedra, eletrodomésticos, cuba e três banquetas do modelo revisado; recorte da cuba e vão da ilha preservados | 113.116 triângulos / 42 superfícies |
-| Quarto principal | Cama e enxoval, dois criados, dois abajures e cabeceira revisados; tapete, banqueta e contexto existentes preservados | 235.528 triângulos / 47 superfícies |
-| Quarto de hóspedes | Cama, roupa de cama e criado revisados nas posições originais | 61.472 triângulos / 12 superfícies |
-| Escritório | Mesa dupla, cadeiras, tapete, estantes e decoração revisados; porta oculta preserva pivô e animação | 207.720 triângulos / 68 superfícies |
-| Jardim de inverno | Vegetação, árvore, parede de pedra, pisantes e seixos revisados; circulação e luminárias mantidas | 377.165 triângulos / 38 superfícies |
-| Garagem | Modelos completos de Tiggo e Volvo, com rodas, carroceria, interiores e detalhes; posições e corredor central preservados | 366.990 triângulos / 48 superfícies |
+| Banheiro da suíte | Bancada em carvalho, tampo recortado, cuba profunda, misturador, gavetas/puxadores, espelho e iluminação; box de vidro com ferragens, chuveiro, mangueira e ralo; WC suspenso | 33.180 triângulos / 24 superfícies |
+| Lavabo do escritório | Cuba e vaso com cavidades reais, bancada flutuante, torneira, espelho, luz e acessórios | 17.666 triângulos / 10 superfícies |
+| Lavabo dos hóspedes | Equipamentos equivalentes e porta/batentes originais preservados por triângulo | 17.726 triângulos / 11 superfícies |
+| Closet | Quatro módulos, gavetas, prateleiras, cabideiros, roupas, cabides, sapatos e caixas; barra de luz clicável e porta original | 61.940 triângulos / 15 superfícies |
 
-São contagens de recursos antes dos LODs, com o escopo de cada conjunto descrito nos documentos de qualidade. Não são medições de FPS ou consumo de GPU. Os modelos antigos correspondentes são suprimidos ou particionados antes da adição dos novos.
+As quatro coleções somam **130.512 triângulos / 60 superfícies** antes dos LODs. São contagens de recursos, sem equivalência a FPS. Mipmaps e compartilhamento de materiais/mapas evitam custo desnecessário, e a física usa caixas nos componentes sólidos, sem colisão por roupa, cabide ou pequeno acessório.
 
-Os **banheiros e a circulação mantêm a geometria original**, com acabamento dos pisos e paredes, madeira na bancada do lavabo do escritório e gesso no perfil do corredor. Não houve remodelagem completa dos banheiros. O tapete e a banqueta da suíte também conservam sua geometria anterior, com tratamento de material.
+**Decisões de projeto explícitas:** não havia marcenaria dentro do closet nem vaso na suíte na fonte antiga. Esses itens são propostas novas dentro do espaço disponível. A bancada e o box mantêm suas projeções originais. A divisória entre closet e banheiro, antes completamente fechada, passa a ter um vão de 0,78 × 2,20 m, conservando o plano e a espessura da parede. O banheiro recebeu porcelanato fino sobre a laje original e acabamento no caixilho da janela existente. Isso não é documentação executiva ou verificação de normas construtivas.
 
-Os **13 ambientes e os IDs de móveis permanecem compatíveis com os layouts salvos**. Materiais e estados editáveis são individuais; malhas de peças repetidas e texturas são compartilhadas. O jardim não tem colisão por folha ou pedrinha. A marcenaria e os veículos usam colisores simples nos componentes sólidos.
+Folhas e um caule do pátio que penetravam a parede do banheiro foram recortados dentro da própria parede; a vegetação externa e seus atributos de origem permanecem preservados.
 
-Detalhes: [cozinha](docs/kitchen/QUALITY.md), [quartos e escritório](docs/private-rooms/QUALITY.md), [jardim e garagem](docs/outdoors/QUALITY.md).
+A porta/guarnições do closet foram separadas exatamente do lote antigo do quarto: 324 triângulos mudam de classificação; 3.296 continuam no quarto. Penteadeira, plantas, espelho oval e três IDs de luz da penteadeira permanecem preservados.
 
-## Apresentação e interações preservadas
+Detalhes, hipóteses e capturas da engine em [banheiros e closet](docs/bathrooms/README.md).
 
-- **60 luminárias reais** conectadas à geometria visível, incluindo os três abajures. Clique curto liga/desliga; escolhas manuais sobrevivem à troca de atmosfera e ao salvamento.
-- **TV e soundbar** continuam sincronizadas, com tela ambiente, indicador, backlight e notas musicais. A mídia ainda é uma simulação visual local, sem reprodução real de música, vídeo ou Spotify.
-- **Cortina** continua abrindo/fechando por clique com animação reversível, prévia no controle e desfazer/refazer.
-- **Contexto pelas janelas:** cozinha e ala principal conservam o pátio; escritório, hóspedes e corredor conservam o jardim de inverno durante o isolamento do cômodo.
-- **Luz suave:** seis fontes difusas de alcance limitado nas aberturas existentes, sem sombras adicionais. A cortina da sala afeta somente a luz da própria sala. Os vidros arquitetônicos deixam passar a luz e continuam sólidos para a caminhada.
-- **Mesmo app:** fullscreen, interface, bundle ID `work.lucascruz.home`, ícone do Dock e pasta de layouts `HomeSweetHome` preservados.
+## Interações e apresentação
 
-Os reflexos locais continuam desligados por padrão (`home/rendering/local_reflections=false`). Reflexos do céu, materiais, iluminação e sombras diretas permanecem ativos. A estrutura do probe segue preparada para avaliação posterior nos Macs.
+- **62 luminárias reais** vinculadas à geometria. Os IDs dos lavabos permanecem; as novas luzes são `primary-bath-mirror` e `closet-north-strip`. Os lavabos sem janela e o closet têm luz automática suave em Day. Desligar manualmente zera luz e emissão; essa escolha continua salva.
+- **Três espelhos com reflexão real** reutilizam uma câmera e um buffer. No máximo um reflexo ativo, até 640 pixels na maior dimensão e 15 atualizações por segundo durante movimento. A cena parada, invisível ou em segundo plano interrompe atualizações. Luz, edição, desfazer/refazer e cancelamento de arrasto atualizam o reflexo.
+- **Vidro físico e óptico:** o box permanece sólido para a caminhada, mas transparente para a visibilidade dos reflexos e cliques. Paredes cortadas conservam colisão, sem bloquear opticamente trechos que foram ocultados.
+- **TV/soundbar:** preservadas, sincronizadas com indicador e notas musicais. Ainda é uma animação local, sem reprodução real de música/vídeo/Spotify.
+- **Cortina:** clique com abertura/fechamento reversível, controle contínuo e desfazer/refazer preservados.
+- **Mesmo aplicativo:** fullscreen, interface, bundle ID `work.lucascruz.home`, ícone do Dock e pasta de layouts `HomeSweetHome` permanecem.
 
-## Verificações e fechamento
+Os 13 ambientes e 27 IDs de móveis continuam compatíveis com os layouts salvos. O espelho oval antigo do quarto mantém o acabamento anterior; a nova reflexão plana não foi aplicada a todos os materiais metálicos. O probe cúbico local segue desligado por padrão, independentemente dos três novos espelhos.
 
-As suítes específicas passaram: **87 verificações da cozinha**, **264 dos quartos/escritório**, **78 do jardim/garagem** e **191 da apresentação entre ambientes**. Esta última encontrou ponto de entrada de caminhada com apoio real e cápsula livre nos **13 ambientes**; isso não equivale a percorrer todas as rotas da casa. Ela também verifica a correção de filtragem nos três acabamentos da cozinha e nas duas pinturas dos carros, mantendo as propriedades originais e os mapas reais dos tecidos.
+## Etapas anteriores mantidas
 
-O gate consolidado final da versão 0.8 passou com **1.991 verificações distintas, em 18 suítes**, além de **70 verificações repetidas da cortina com quadros lentos**, sem falhas e com saída zero. A exportação e a inicialização do pacote também passaram. A evidência de execução e do empacotamento está registrada em [VALIDATION.md](docs/VALIDATION.md).
+Cozinha, quarto principal, hóspedes, escritório, jardim de inverno e garagem continuam com os modelos revisados da etapa 0.8. A sala/jantar mantém os móveis, arquitetura, cortina, TV, soundbar e luminárias revisados. A correção de filtragem anisotrópica nos materiais sem textura continua ativa; mapas reais preservam anisotropia e cores/PBR originais.
 
-**Integração e correção visual concluídas:** as manchas pretas na coifa, no cooktop e nas carrocerias foram resolvidas nas capturas da engine. O defeito foi isolado na filtragem anisotrópica de materiais sem mapa de cor no renderizador inspecionado. Esses materiais passam a usar filtragem com mipmaps; os mapas reais continuam com anisotropia. Cores, opacidade, rugosidade e resposta metálica originais foram preservadas, com iluminação normal dos materiais.
+As seis capturas da etapa anterior estão na [galeria dos ambientes](docs/rooms/README.md). A circulação geral, tapete/banqueta retidos da suíte e parte do contexto externo conservam suas geometrias anteriores, sem alegação de remodelagem completa desses itens.
 
-As [seis capturas dos ambientes integrados](docs/rooms/README.md) foram feitas no app de produção em 1440 × 900, com Forward+ e Vulkan por software. Mantêm geometria, materiais e iluminação da produção; documentam a composição e a correção observada, sem medir desempenho nativo no Mac.
+## Verificação e publicação
 
-Metal, Retina, trackpad, aquecimento, FPS sustentado e a primeira atualização do app instalado serão revistos nos computadores de Lucas e Fernanda depois desta rodada. A meta continua 60 FPS; não há benchmark nativo confirmado.
+O gate consolidado passou com **2.404 verificações em 23 suítes**, mais **70 repetições da cortina com quadros lentos**, sem falhas. Passaram também 14 testes do atualizador e 6 do empacotamento. As evidências e os checksums estão em [VALIDATION.md](docs/VALIDATION.md). Capturas usam Godot real com Forward+ e Vulkan por software. Elas documentam a aparência nessa configuração e não medem o desempenho de Metal.
 
-## Publicação e entrega
-
-O **Home 0.8.0** foi exportado e verificado como aplicativo universal arm64/x86_64, mantendo o ícone existente. O conteúdo do próprio PCK iniciou fora do checkout e concluiu a construção da casa. O pacote `Home-macOS.zip` substitui a entrega anterior; tamanho e SHA-256 estão em [VALIDATION.md](docs/VALIDATION.md).
-
-A integração do GitHub voltou a recusar uma gravação real com **403 — Resource not accessible by integration**; a tentativa de push pelo terminal também parou por falta de login neste ambiente. O remoto já contém a etapa 0.7; a publicação da 0.8 continua pendente. `Home-source-update.zip` entrega o avanço a partir de `742385b` para atualizar a mesma pasta existente e usar o acesso Git do Mac. Nenhum dos pacotes cria outro projeto ativo.
-
-O app usa assinatura ad hoc, sem notarização Apple. O atualizador depende de uma release publicada com sucesso, não apenas de um commit. A pasta do Finder e o aplicativo instalados no Mac não são diretamente acessíveis nesta sessão; não estão declarados atualizados automaticamente.
+O **Home 0.9.0 universal** foi exportado e verificado para arm64/x86_64. O próprio PCK iniciou fora do checkout e concluiu a construção da casa; o mesmo ícone e bundle ID permanecem. A publicação remota depende do acesso Git e de uma release concluída. O atualizador verifica releases a cada seis horas, espera o app fechar e substitui o mesmo caminho. Um commit sozinho não significa que o app do Mac já foi atualizado. A pasta do Finder e o aplicativo instalados no Mac não são diretamente acessíveis nesta sessão.
 
 ## Próximas tarefas
 
-1. **Publicar a etapa 0.8:** enviar o avanço de código e concluir a release no GitHub. O app universal e o pacote incremental seguem o mesmo fluxo de entrega; integração, correção de renderização e verificações já estão concluídas.
-2. **Completar o acabamento visual restante:** os banheiros e o closet ainda usam a base de geometria anterior. Eles precisam de uma rodada própria de modelos e detalhes, além do refino global de espelhos e reflexos.
-3. **Revisar a casa nos Macs:** aparência em Metal, fullscreen, Retina, mouse/trackpad, tempo de quadro, memória e aquecimento. Confirmar a atualização do mesmo app e avaliar reflexos locais antes de reativá-los.
-4. **Mídia e ambiente:** reprodução real na TV/soundbar, eventual Spotify, clima e outros recursos do app anterior. Pelinhos individuais de tecido e animação de vegetação permanecem fora desta rodada.
-5. **Compartilhamento e acessibilidade:** sincronização automática entre Macs, acesso completo por teclado e tecnologia assistiva; importação/exportação manual de layout já existe.
+1. **Publicação:** enviar as etapas 0.8/0.9 e concluir a release; o pacote incremental usa a mesma pasta e o acesso Git já configurado no Mac.
+2. **Revisão final nos Macs:** conferir aparência em Metal/Retina, fullscreen, navegação e trackpad; medir tempo de quadro, memória e aquecimento e confirmar a atualização no mesmo app. A meta segue 60 FPS, ainda sem benchmark nativo confirmado.
+3. **Acabamento global:** calibrar materiais, iluminação e reflexos a partir da visão da casa completa; refinar eventuais elementos retidos e o espelho da penteadeira. Gavetas, torneiras, descarga e porta do box/closet não ganharam novas animações nesta etapa.
+4. **Mídia e ambiente:** reprodução real na TV/soundbar, eventual Spotify, clima e animação de vegetação. Pelinhos individuais de tecido continuam fora do escopo entregue.
+5. **Compartilhamento e acessibilidade:** sincronização automática entre Macs e acesso completo por teclado/tecnologia assistiva. Importação/exportação manual de layout já existe.
 6. **iPad/iPhone:** retomar depois da consolidação nos Macs.

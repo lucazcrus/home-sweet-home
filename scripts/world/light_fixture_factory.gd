@@ -17,8 +17,7 @@ func setup(world: Node3D) -> void:
 	_assets.clear()
 	_geometry.clear()
 	definitions.clear()
-	for entry in Catalog.definitions():
-		definitions.append(world.resolve_light_fixture(entry) if world.has_method("resolve_light_fixture") else entry)
+	definitions = world.get_light_definitions(Catalog.definitions())
 	for node: Node in world.find_children("*", "Node3D", true, false):
 		if not node.scene_file_path.is_empty():
 			_assets[node.scene_file_path] = node
@@ -83,6 +82,7 @@ func create_static(entry: Dictionary, light_parent: Node3D) -> Dictionary:
 	return {"id": str(entry.id), "label": str(entry.label), "room": str(entry.room),
 		"anchor": anchor, "bounds": AABB(target_bounds.position - bounds.get_center(), target_bounds.size).grow(0.012),
 		"light": light, "on_energy": float(entry.on_energy), "materials": materials,
+		"automatic_min_level": clampf(float(entry.get("automatic_min_level", 0.0)), 0.0, 1.0),
 		"level": 0.0, "movable": false, "asset": str(entry.asset)}
 
 

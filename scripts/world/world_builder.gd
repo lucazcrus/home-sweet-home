@@ -11,6 +11,11 @@ const ROOM_ASSET_PATHS := [
 	"res://data/kitchen_assets.json",
 	"res://data/private_room_assets.json",
 	"res://data/outdoor_assets.json",
+	"res://data/primary_bath_assets.json",
+	"res://data/powder_room_assets.json",
+	"res://data/closet_assets.json",
+	"res://data/bathroom_context.json",
+	"res://data/bathroom_architecture.json",
 ]
 const CurtainsScript = preload("res://scripts/living/living_curtains.gd")
 const LivingMaterials = preload("res://scripts/living/living_materials.gd")
@@ -72,6 +77,9 @@ func build_world() -> bool:
 		if entry.get("furniture", false):
 			_create_furniture(entry)
 		else:
+			_create_architecture(entry)
+	for manifest: Dictionary in _room_manifests:
+		for entry: Dictionary in manifest.get("architecture", []):
 			_create_architecture(entry)
 	for entry: Dictionary in data.static_assets:
 		if str(entry.path).is_empty():
@@ -172,6 +180,7 @@ func _add_asset_collisions(parent: Node3D, parts: Array) -> void:
 		shape.shape = box
 		shape.position = Vector3(part.center[0], part.center[1], part.center[2])
 		shape.quaternion = Quaternion(part.rotation[0], part.rotation[1], part.rotation[2], part.rotation[3])
+		shape.set_meta("optical_transparent", bool(part.get("optical_transparent", false)))
 		body.add_child(shape)
 
 
@@ -227,7 +236,33 @@ func _apply_room_assets() -> bool:
 
 
 func resolve_static_asset_path(path: String) -> String:
-	return str(_static_replacements.get(path, path))
+	# A later detail pass may partition a previous authored residual. Follow
+	# that chain once, without reviving an obsolete batch or looping on bad data.
+	var seen: Dictionary = {}
+	while _static_replacements.has(path) and not seen.has(path):
+		seen[path] = true
+		path = str(_static_replacements[path])
+	return path
+
+
+func get_light_definitions(originals: Array[Dictionary]) -> Array[Dictionary]:
+	var definitions: Array[Dictionary] = []
+	var seen: Dictionary = {}
+	for original: Dictionary in originals:
+		definitions.append(resolve_light_fixture(original))
+		seen[str(original.id)] = true
+	for id: String in _room_light_definitions:
+		if not seen.has(id):
+			definitions.append(resolve_light_fixture(_room_light_definitions[id]))
+	return definitions
+
+
+func get_mirror_definitions() -> Array[Dictionary]:
+	var mirrors: Array[Dictionary] = []
+	for manifest: Dictionary in _room_manifests:
+		for definition: Dictionary in manifest.get("mirrors", []):
+			mirrors.append(definition.duplicate(true))
+	return mirrors
 
 
 func resolve_light_fixture(original: Dictionary) -> Dictionary:

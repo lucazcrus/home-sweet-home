@@ -4,6 +4,7 @@ extends Node3D
 ## shadows: direct lighting follows edits, and reflections refresh after edits.
 
 signal light_power_changed(id: String, enabled: bool)
+signal reflection_refresh_requested
 
 const Catalog = preload("res://scripts/world/light_catalog.gd")
 const FixtureFactory = preload("res://scripts/world/light_fixture_factory.gd")
@@ -223,7 +224,7 @@ func apply_light_overrides(states: Dictionary, immediate: bool = false) -> bool:
 func is_light_on(id: String) -> bool:
 	if not _fixtures.has(id):
 		return false
-	return bool(_light_overrides[id]) if _light_overrides.has(id) else float(PROFILES[_preset].lamps) > 0.0
+	return _target_level(id) > 0.0
 
 
 func set_light_power(id: String, enabled: bool, immediate: bool = false) -> bool:
@@ -240,7 +241,9 @@ func set_light_power(id: String, enabled: bool, immediate: bool = false) -> bool
 func _target_level(id: String) -> float:
 	if _light_overrides.has(id):
 		return 1.0 if bool(_light_overrides[id]) else 0.0
-	return _default_lamp_level / float(PROFILES.night.lamps)
+	# Windowless rooms can retain a restrained automatic task light during Day.
+	# Explicit user On/Off above always wins and remains the only saved override.
+	return maxf(float(_fixtures[id].get("automatic_min_level", 0.0)), _default_lamp_level / float(PROFILES.night.lamps))
 
 
 func _animate_fixture(id: String, level: float, immediate: bool) -> void:
@@ -330,6 +333,7 @@ func set_preset(value: String, immediate: bool = false) -> void:
 		request_reflection_refresh()
 		return
 	_transition = create_tween().set_parallel(true)
+	request_reflection_refresh()
 	_transition.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_transition.tween_property(sun, "light_energy", profile.sun, 0.8)
 	_transition.tween_property(sun, "light_color", profile.sun_color, 0.8)
@@ -400,6 +404,7 @@ func _fixture_room_visible(fixture: Dictionary) -> bool:
 
 
 func request_reflection_refresh() -> void:
+	reflection_refresh_requested.emit()
 	if _reflection_timer == null:
 		return
 	if not _local_reflections_enabled or not _living_visible or not is_inside_tree():

@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "provenance": {
+    "source": "data/home_source.json",
+    "decision": "The old east partition fully sealed the bathroom. Keep its plane, thickness, outer span and height; create a 0.78 m wide × 2.20 m high circulation opening at plan Z 2.16–2.94. This is an explicit navigability correction, not a surveyed doorway or new animated door.",
+    "finishes": "A 12 mm porcelain finish over the retained rear-wing slab and a slim dark frame within the existing 0.58 × 0.48 m bathroom window. Original window location, aperture, pane and external walls are unchanged."
+  },
+  "objects": {},
+  "assets": [],
+  "replaced_architecture": [
+    {
+      "name": "Banho suíte - separação closet",
+      "x": 2.25,
+      "y": 2.5999999999999996,
+      "z": 1.325,
+      "sx": 0.12,
+      "sy": 1.9,
+      "sz": 2.65,
+      "material": "warmWhite",
+      "group": "Paredes internas",
+      "label": "En suite bathroom — closet partition"
+    }
+  ],
+  "architecture": [
+    {
+      "name": "Banho suíte - passagem norte",
+      "x": 2.25,
+      "y": 1.905,
+      "z": 1.325,
+      "sx": 0.12,
+      "sy": 0.51,
+      "sz": 2.65,
+      "material": "warmWhite",
+      "group": "Paredes internas",
+      "label": "En suite bathroom — north jamb"
+    },
+    {
+      "name": "Banho suíte - passagem sul",
+      "x": 2.25,
+      "y": 3.245,
+      "z": 1.325,
+      "sx": 0.12,
+      "sy": 0.61,
+      "sz": 2.65,
+      "material": "warmWhite",
+      "group": "Paredes internas",
+      "label": "En suite bathroom — south return"
+    },
+    {
+      "name": "Banho suíte - passagem verga",
+      "x": 2.25,
+      "y": 2.55,
+      "z": 2.425,
+      "sx": 0.12,
+      "sy": 0.78,
+      "sz": 0.45,
+      "material": "warmWhite",
+      "group": "Paredes internas",
+      "label": "En suite bathroom — doorway lintel"
+    },
+    {
+      "name": "Banho suíte - acabamento porcelanato",
+      "label": "En suite bathroom — porcelain finish",
+      "x": 1.215,
+      "y": 2.59,
+      "z": 0.061,
+      "sx": 1.95,
+      "sy": 1.76,
+      "sz": 0.012,
+      "material": "tile",
+      "group": "Pisos"
+    },
+    {
+      "name": "Banho suíte - soleira da passagem",
+      "label": "En suite bathroom — passage threshold",
+      "x": 2.25,
+      "y": 2.55,
+      "z": 0.061,
+      "sx": 0.12,
+      "sy": 0.78,
+      "sz": 0.012,
+      "material": "tile",
+      "group": "Pisos"
+    },
+    {
+      "name": "Banho suíte - caixilho left",
+      "label": "Bathroom window — left frame",
+      "x": 0.76,
+      "y": 3.55,
+      "z": 1.96,
+      "sx": 0.024,
+      "sy": 0.2,
+      "sz": 0.504,
+      "material": "metal",
+      "group": "Esquadrias"
+    },
+    {
+      "name": "Banho suíte - caixilho right",
+      "label": "Bathroom window — right frame",
+      "x": 1.34,
+      "y": 3.55,
+      "z": 1.96,
+      "sx": 0.024,
+      "sy": 0.2,
+      "sz": 0.504,
+      "material": "metal",
+      "group": "Esquadrias"
+    },
+    {
+      "name": "Banho suíte - caixilho head",
+      "label": "Bathroom window — head frame",
+      "x": 1.05,
+      "y": 3.55,
+      "z": 2.2,
+      "sx": 0.556,
+      "sy": 0.2,
+      "sz": 0.024,
+      "material": "metal",
+      "group": "Esquadrias"
+    },
+    {
+      "name": "Banho suíte - caixilho sill",
+      "label": "Bathroom window — sill frame",
+      "x": 1.05,
+      "y": 3.55,
+      "z": 1.72,
+      "sx": 0.556,
+      "sy": 0.2,
+      "sz": 0.024,
+      "material": "metal",
+      "group": "Esquadrias"
+    }
+  ],
+  "light_fixtures": [],
+  "mirrors": []
+}

@@ -39,7 +39,7 @@ func _run() -> void:
 
 func _test_geometry() -> void:
 	var ids: Array = _lighting.get_light_ids()
-	_check(ids.size() == 60, "Exactly 60 fixtures bind to the current room geometry, including the kitchen return and both real garden lights (actual: %d)" % ids.size())
+	_check(ids.size() == 62, "Exactly 62 fixtures bind to current geometry, including the primary mirror and closet strip (actual: %d)" % ids.size())
 	for id in ["living-pendant", "living-lamp", "suite-lamp-a", "suite-lamp-b", "office-shelf-1", "kitchen-hood-1", "kitchen-return", "winter-floor-spot", "winter-wall-spot", "garage-wall-1", "pool-spot-1"]:
 		_check(_lighting.has_light(id), "The existing fixture is bound: " + id)
 	for id in ["ceiling-8.5-2.8", "ceiling-8.1-17"]:
@@ -86,7 +86,7 @@ func _test_geometry() -> void:
 
 func _test_power() -> void:
 	_lighting.set_preset("day", true)
-	_check(_all_energies_zero(), "A legacy layout follows Day with all household lamps off")
+	_check(_matches_day_defaults(), "Day keeps only authored windowless-room task lights softly on; ordinary household lamps remain off")
 	_check(_lighting.get_light_overrides().is_empty(), "Ambient presets never populate explicit overrides")
 	_check(_lighting.set_light_power("living-lamp", true, true), "A real lamp accepts an explicit On")
 	var lamp: Dictionary = _lighting._fixtures["living-lamp"]
@@ -115,7 +115,7 @@ func _test_power() -> void:
 	_lighting.set_preset("day", true)
 	_check(_lighting.is_light_on("suite-lamp-b") and not _lighting.is_light_on("suite-lamp-a"), "Explicit bedside power survives mood changes independently")
 	_lighting.apply_light_overrides({}, true)
-	_check(_all_energies_zero(), "An old or reset layout with empty overrides restores Day defaults")
+	_check(_matches_day_defaults(), "An old or reset layout with empty overrides restores Day defaults")
 	_check(not _lighting.set_light_power("missing", true, true) and not _lighting.is_light_on("missing"), "Unknown IDs cannot create phantom lights")
 
 
@@ -164,7 +164,7 @@ func _test_transitions() -> void:
 	_lighting.apply_light_overrides({}, false)
 	_lighting.set_preset("day", true)
 	await create_timer(0.25).timeout
-	_check(_all_energies_zero(), "A new preset cancels an obsolete default-state fade")
+	_check(_matches_day_defaults(), "A new preset cancels an obsolete default-state fade")
 	_check(_lighting.reflection.update_mode == ReflectionProbe.UPDATE_ONCE, "Reflections retain event-driven caching rather than perpetual rendering")
 	_check(not _lighting.reflection.visible and _lighting._reflection_timer.is_stopped(), "Power and preset fades never reactivate disabled local reflections")
 
@@ -192,9 +192,10 @@ func _test_reflection_policy() -> void:
 	ProjectSettings.set_setting(key, prior)
 
 
-func _all_energies_zero() -> bool:
-	for light: OmniLight3D in _lighting.warm_lights:
-		if light.light_energy != 0 or light.visible:
+func _matches_day_defaults() -> bool:
+	for fixture: Dictionary in _lighting._fixtures.values():
+		var expected := float(fixture.on_energy) * float(fixture.get("automatic_min_level", 0.0))
+		if not is_equal_approx(float(fixture.light.light_energy), expected):
 			return false
 	return true
 

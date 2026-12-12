@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "generator": "tools/blender/build_bathroom_context.py",
+  "objects": {},
+  "assets": [],
+  "replaced_architecture": [],
+  "light_fixtures": [],
+  "source": {
+    "asset": "assets/legacy/patio-site.glb",
+    "sha256": "377296393d85d9ffcc1eb0ddffe81f13fc60ebdff86b01f554b617e984be45ba",
+    "geometry": "src/patio.ts at 7f52da2f8058088a1c78a056a194e92634ce25ea",
+    "triangles": 15968,
+    "surface_count": 3,
+    "original_asset_unchanged": true
+  },
+  "replaced_static": [
+    {
+      "source": "res://assets/legacy/patio-site.glb",
+      "replacement": "res://assets/bathrooms/patio-context.glb",
+      "material_profile": "legacy",
+      "category": "site",
+      "collision": false
+    }
+  ],
+  "clip": {
+    "axis": "z",
+    "minimum": 3.49,
+    "wall_inside": 3.47,
+    "wall_outside": 3.63,
+    "scope": [
+      "VisualOnly_Foliage_1",
+      "Surface_2"
+    ],
+    "unchanged_surface": "Surface_0",
+    "unchanged_surface_triangles": 11024,
+    "reason": "Original garden leaves and stems crossed the bathroom south wall"
+  },
+  "geometry": {
+    "asset": "res://assets/bathrooms/patio-context.glb",
+    "triangles": 15976,
+    "surface_count": 3,
+    "texture_count": 0,
+    "local_bounds": {
+      "min": [
+        0.073141,
+        0.0175,
+        3.25
+      ],
+      "max": [
+        3.34,
+        1.199004,
+        7.205657
+      ]
+    },
+    "bytes": 1715928,
+    "sha256": "e7a626c5422791247c6c80fb4cb1a9c1d5f633b6a51217e1738e8753b5a86d08"
+  },
+  "source_accounting": {
+    "VisualOnly_Foliage_1": {
+      "source_triangles": 1104,
+      "output_triangles": 1114,
+      "unchanged_triangles": 1092,
+      "clipped_source_triangles": 12,
+      "discarded_source_triangles": 0,
+      "intersection_vertices": 17,
+      "retained_original_vertex_count": 1373,
+      "all_unchanged_triangle_attributes_byte_exact": true,
+      "all_retained_original_vertex_attributes_byte_exact": true,
+      "bounds": {
+        "min": [
+          0.0731409341096878,
+          0.05999999865889549,
+          3.490000009536743
+        ],
+        "max": [
+          3.17321515083313,
+          1.1958293914794922,
+          6.836855888366699
+        ]
+      }
+    },
+    "Surface_2": {
+      "source_triangles": 3840,
+      "output_triangles": 3838,
+      "unchanged_triangles": 3787,
+      "clipped_source_triangles": 32,
+      "discarded_source_triangles": 21,
+      "intersection_vertices": 35,
+      "retained_original_vertex_count": 2241,
+      "all_unchanged_triangle_attributes_byte_exact": true,
+      "all_retained_original_vertex_attributes_byte_exact": true,
+      "bounds": {
+        "min": [
+          0.20609745383262634,
+          0.05520828068256378,
+          3.490000009536743
+        ],
+        "max": [
+          0.8979076147079468,
+          1.1990041732788086,
+          4.097806930541992
+        ]
+      }
+    }
+  }
+}

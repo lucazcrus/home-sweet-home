@@ -112,7 +112,7 @@ func _run() -> void:
         push_error("The exported runtime is missing the current updater script.")
         quit(1)
         return
-    for path in ["res://scripts/ui/home_hud.gd", "res://scripts/camera/orbit_camera.gd", "res://scripts/platform/app_updates.gd", "res://assets/living/living-sofa.glb", "res://assets/materials/linen_normal.png", "res://assets/kitchen/kitchen-fittings.glb", "res://assets/bedrooms/suite-bed.glb", "res://assets/bedrooms/guest-bed.glb", "res://assets/office/office-door.glb", "res://assets/garden/winter-tree.glb", "res://assets/garage/volvo.glb"]:
+    for path in ["res://scripts/ui/home_hud.gd", "res://scripts/camera/orbit_camera.gd", "res://scripts/platform/app_updates.gd", "res://assets/living/living-sofa.glb", "res://assets/materials/linen_normal.png", "res://assets/kitchen/kitchen-fittings.glb", "res://assets/bedrooms/suite-bed.glb", "res://assets/bedrooms/guest-bed.glb", "res://assets/office/office-door.glb", "res://assets/garden/winter-tree.glb", "res://assets/garage/volvo.glb", "res://assets/bathrooms/primary-vanity.glb", "res://assets/bathrooms/primary-shower.glb", "res://assets/bathrooms/office-powder-fittings.glb", "res://assets/bathrooms/guest-powder-fittings.glb", "res://assets/bathrooms/closet-fittings.glb", "res://scripts/world/planar_mirror.gdshader", "res://assets/bathrooms/patio-context.glb"]:
         if not ResourceLoader.exists(path):
             push_error("Missing exported resource: " + path)
             quit(1)

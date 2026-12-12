@@ -133,9 +133,10 @@ func _test_static_assets(manifest: Dictionary, totals: Dictionary) -> void:
 	for replacement: Dictionary in manifest.replaced_static:
 		var count := 0
 		var asset: Node3D
+		var effective_path := _world.resolve_static_asset_path(str(replacement.replacement))
 		for item: Dictionary in _world._static_assets:
 			_check(str(item.path) != str(replacement.source), "No obsolete private-room batch remains alongside its replacement")
-			if str(item.path) == str(replacement.replacement):
+			if str(item.path) == effective_path:
 				count += 1
 				asset = item.node
 		_check(count == 1, "Each original private-room batch is replaced exactly once: " + replacement.source)
@@ -143,9 +144,22 @@ func _test_static_assets(manifest: Dictionary, totals: Dictionary) -> void:
 			continue
 		var measured := _geometry(asset)
 		var room := "master" if str(replacement.source).contains("master") else "office"
-		totals[room].triangles += measured.triangles
-		totals[room].surfaces += measured.surfaces
-		_check(measured.triangles == int(replacement.geometry.triangles), "Static partition matches its exact source accounting: " + room)
+		if effective_path != str(replacement.replacement):
+			# The next authored pass moved only the original closet doorway to
+			# its own room. Account for both retained pieces, not a second batch.
+			var closet_manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/closet_assets.json"))
+			var door: Node3D = _world.get_node("closet-door-context")
+			var door_geometry := _geometry(door)
+			_check(measured.triangles + door_geometry.triangles == int(replacement.geometry.triangles), "Closet doorway and bedroom residual conserve the original static partition")
+			_check(measured.triangles == int(closet_manifest.source_partition.retained_triangles) and door_geometry.triangles == int(closet_manifest.source_partition.reclassified_triangles), "Both new room assignments match their measured source portions")
+			# This suite's baseline is the prior private-room resource set; the
+			# closet suite measures its additional authored joinery separately.
+			totals[room].triangles += int(replacement.geometry.triangles)
+			totals[room].surfaces += int(replacement.geometry.surface_count)
+		else:
+			totals[room].triangles += measured.triangles
+			totals[room].surfaces += measured.surfaces
+			_check(measured.triangles == int(replacement.geometry.triangles), "Static partition matches its exact source accounting: " + room)
 		if room == "office":
 			var box_count := 0
 			for shape: CollisionShape3D in asset.find_children("*", "CollisionShape3D", true, false):

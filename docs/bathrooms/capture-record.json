@@ -1,0 +1,89 @@
+{
+  "description": "Actual Godot captures; software rendering, not a native Mac benchmark. Per-frame draw counts vary with shadow/reflection updates.",
+  "captures": [
+    {
+      "active_mirror": "primary-bath-mirror",
+      "draw_calls": 152.0,
+      "height": 900,
+      "lighting": "day",
+      "media_power": false,
+      "mirror_refreshes": 7,
+      "primitives": 98872.0,
+      "renderer": "forward_plus",
+      "saved": true,
+      "scene": "bath",
+      "width": 1440,
+      "capture": "bath-09-final"
+    },
+    {
+      "active_mirror": "officeBath-mirror",
+      "draw_calls": 151.0,
+      "height": 900,
+      "lighting": "day",
+      "media_power": false,
+      "mirror_refreshes": 7,
+      "primitives": 63854.0,
+      "renderer": "forward_plus",
+      "saved": true,
+      "scene": "officeBath",
+      "width": 1440,
+      "capture": "office-bath-09-final"
+    },
+    {
+      "active_mirror": "guestBath-mirror",
+      "draw_calls": 134.0,
+      "height": 900,
+      "lighting": "day",
+      "media_power": false,
+      "mirror_refreshes": 7,
+      "primitives": 63626.0,
+      "renderer": "forward_plus",
+      "saved": true,
+      "scene": "guestBath",
+      "width": 1440,
+      "capture": "guest-bath-09-final"
+    },
+    {
+      "active_mirror": "",
+      "draw_calls": 180.0,
+      "height": 900,
+      "lighting": "day",
+      "media_power": false,
+      "mirror_refreshes": 0,
+      "primitives": 276636.0,
+      "renderer": "forward_plus",
+      "saved": true,
+      "scene": "closet-wide",
+      "width": 1440,
+      "capture": "closet-wide-09-final"
+    },
+    {
+      "active_mirror": "",
+      "draw_calls": 88.0,
+      "height": 900,
+      "lighting": "day",
+      "media_power": false,
+      "mirror_refreshes": 0,
+      "primitives": 127786.0,
+      "renderer": "forward_plus",
+      "saved": true,
+      "scene": "closet",
+      "width": 1440,
+      "capture": "closet-09-final"
+    },
+    {
+      "active_mirror": "primary-bath-mirror",
+      "draw_calls": 150.0,
+      "height": 900,
+      "lighting": "day",
+      "media_power": false,
+      "mirror_refreshes": 7,
+      "primitives": 98872.0,
+      "renderer": "gl_compatibility",
+      "saved": true,
+      "scene": "bath",
+      "width": 1440,
+      "capture": "bath-09-compatibility"
+    }
+  ]
+}

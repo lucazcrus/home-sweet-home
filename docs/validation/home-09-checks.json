@@ -1,0 +1,141 @@
+{
+  "source_version": "0.9.0",
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "date": "2026-12-12",
+  "host": "Linux",
+  "native_mac_performance_measured": false,
+  "gate_passed": true,
+  "distinct_checks": 2404,
+  "slow_frame_repeat_checks": 70,
+  "suites": [
+    {
+      "suite": "Foundation",
+      "checks": 64,
+      "failures": 0
+    },
+    {
+      "suite": "Application integration",
+      "checks": 67,
+      "failures": 0
+    },
+    {
+      "suite": "Curtains",
+      "checks": 70,
+      "failures": 0
+    },
+    {
+      "suite": "Living room integration",
+      "checks": 135,
+      "failures": 0
+    },
+    {
+      "suite": "Living architecture",
+      "checks": 183,
+      "failures": 0
+    },
+    {
+      "suite": "Home living context",
+      "checks": 33,
+      "failures": 0
+    },
+    {
+      "suite": "Reviewed fixed living",
+      "checks": 110,
+      "failures": 0
+    },
+    {
+      "suite": "Home light fixtures",
+      "checks": 64,
+      "failures": 0
+    },
+    {
+      "suite": "Media devices",
+      "checks": 63,
+      "failures": 0
+    },
+    {
+      "suite": "Home device integration",
+      "checks": 56,
+      "failures": 0
+    },
+    {
+      "suite": "Home navigation",
+      "checks": 30,
+      "failures": 0
+    },
+    {
+      "suite": "HUD",
+      "checks": 35,
+      "failures": 0
+    },
+    {
+      "suite": "Reviewed living assets",
+      "checks": 429,
+      "failures": 0
+    },
+    {
+      "suite": "Reviewed kitchen",
+      "checks": 87,
+      "failures": 0
+    },
+    {
+      "suite": "Private room assets",
+      "checks": 279,
+      "failures": 0
+    },
+    {
+      "suite": "Reviewed outdoor rooms",
+      "checks": 78,
+      "failures": 0
+    },
+    {
+      "suite": "Primary bathroom assets",
+      "checks": 71,
+      "failures": 0
+    },
+    {
+      "suite": "Powder rooms",
+      "checks": 95,
+      "failures": 0
+    },
+    {
+      "suite": "Closet assets",
+      "checks": 57,
+      "failures": 0
+    },
+    {
+      "suite": "Bathroom integration",
+      "checks": 153,
+      "failures": 0
+    },
+    {
+      "suite": "Bathroom exterior context",
+      "checks": 17,
+      "failures": 0
+    },
+    {
+      "suite": "Room presentation",
+      "checks": 196,
+      "failures": 0
+    },
+    {
+      "suite": "Home experience",
+      "checks": 32,
+      "failures": 0
+    }
+  ],
+  "updater_transaction_tests": 14,
+  "release_package_tests": 6,
+  "macos_package": {
+    "verified": true,
+    "version": "0.9.0",
+    "size_bytes": 211248765,
+    "sha256": "3e78dcc11d20a1f67d5e2ff7242ebdd89a6e37fe820a8d1f9ede8b049b2be62f",
+    "architectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "bundle_id": "work.lucascruz.home",
+    "isolated_exported_runtime_passed": true
+  }
+}
