@@ -31,7 +31,9 @@ func _run() -> void:
 		return
 	var mode := _argument("--preview-scene", "living")
 	var preset := _argument("--preview-preset", "day")
-	_app._set_room("all" if mode == "overview" else "living")
+	# Dining opens onto the kitchen/hall. Keep the actual adjacent house in
+	# that review instead of photographing the isolation cut through the passage.
+	_app._set_room("all" if mode in ["overview", "dining"] else "living")
 	_app.set_lighting_preset(preset, false, true)
 	if mode != "overview":
 		_app._set_walls("full")
@@ -47,13 +49,24 @@ func _run() -> void:
 			camera.global_position = Vector3(7.75, 1.12, 16.65)
 			camera.look_at(Vector3(9.0, 0.70, 17.40))
 			camera.fov = 48.0
+		if mode == "dining":
+			camera.global_position = Vector3(6.85, 1.72, 16.65)
+			camera.look_at(Vector3(8.12, 1.10, 14.25))
+			camera.fov = 58.0
+		if mode == "window":
+			camera.global_position = Vector3(7.15, 1.65, 17.35)
+			camera.look_at(Vector3(8.13, 1.90, 19.86))
+			camera.fov = 68.0
 		if mode == "edit":
 			_app.set_edit_mode(true)
 			_app.select_object(_app.world.get_objects()["living-sofa"])
 	if OS.get_cmdline_user_args().has("--preview-clean"):
 		_app.hud.toggle_chrome()
 	_app._lighting._refresh_reflection()
-	for frame in 18:
+	var curtain_preview := _argument("--preview-curtain", "")
+	if not curtain_preview.is_empty():
+		_app.world.set_curtain_opening(clampf(float(curtain_preview), 0.0, 1.0), true)
+	for frame in clampi(int(_argument("--preview-frames", "18")), 8, 120):
 		await process_frame
 		await RenderingServer.frame_post_draw
 	var output := _argument("--preview-output", "res://artifacts/home-preview.png")

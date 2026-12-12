@@ -7073,13 +7073,13 @@
     "living-chair-b": "res://assets/living/living-chair.glb",
     "living-side-table": "res://assets/living/living-side-table.glb",
     "living-lamp": "res://assets/living/living-lamp.glb",
-    "dining-table": "res://assets/legacy/furniture-dining-table.glb",
-    "chair-a-7.5": "res://assets/legacy/furniture-chair-a-7.5.glb",
-    "chair-b-7.5": "res://assets/legacy/furniture-chair-b-7.5.glb",
-    "chair-a-8.05": "res://assets/legacy/furniture-chair-a-8.05.glb",
-    "chair-b-8.05": "res://assets/legacy/furniture-chair-b-8.05.glb",
-    "chair-a-8.6": "res://assets/legacy/furniture-chair-a-8.6.glb",
-    "chair-b-8.6": "res://assets/legacy/furniture-chair-b-8.6.glb",
+    "dining-table": "res://assets/living/dining-table.glb",
+    "chair-a-7.5": "res://assets/living/dining-chair.glb",
+    "chair-b-7.5": "res://assets/living/dining-chair.glb",
+    "chair-a-8.05": "res://assets/living/dining-chair.glb",
+    "chair-b-8.05": "res://assets/living/dining-chair.glb",
+    "chair-a-8.6": "res://assets/living/dining-chair.glb",
+    "chair-b-8.6": "res://assets/living/dining-chair.glb",
     "suite-rug": "res://assets/legacy/furniture-suite-rug.glb",
     "suite-bed": "res://assets/legacy/furniture-suite-bed.glb",
     "suite-night-a": "res://assets/legacy/furniture-suite-night-a.glb",
@@ -7105,34 +7105,6 @@
     "The living room now uses authored GLBs and PBR detail maps from tools/blender/build_living_room.py and tools/generate_materials.py; original furniture IDs and layout transforms remain compatible."
   ],
   "assets": [
-    {
-      "filename": "furniture-dining-table.glb",
-      "bytes": 216964
-    },
-    {
-      "filename": "furniture-chair-a-7.5.glb",
-      "bytes": 252524
-    },
-    {
-      "filename": "furniture-chair-b-7.5.glb",
-      "bytes": 252524
-    },
-    {
-      "filename": "furniture-chair-a-8.05.glb",
-      "bytes": 252524
-    },
-    {
-      "filename": "furniture-chair-b-8.05.glb",
-      "bytes": 252524
-    },
-    {
-      "filename": "furniture-chair-a-8.6.glb",
-      "bytes": 252524
-    },
-    {
-      "filename": "furniture-chair-b-8.6.glb",
-      "bytes": 252524
-    },
     {
       "filename": "furniture-suite-rug.glb",
       "bytes": 42952
@@ -7259,27 +7231,35 @@
     },
     {
       "filename": "living/living-chair.glb",
-      "bytes": 163144
+      "bytes": 2440016
     },
     {
       "filename": "living/living-coffee.glb",
-      "bytes": 97832
+      "bytes": 1281664
     },
     {
       "filename": "living/living-lamp.glb",
-      "bytes": 102776
+      "bytes": 238904
     },
     {
       "filename": "living/living-rug.glb",
-      "bytes": 249988
+      "bytes": 4940856
     },
     {
       "filename": "living/living-side-table.glb",
-      "bytes": 81812
+      "bytes": 879896
     },
     {
       "filename": "living/living-sofa.glb",
-      "bytes": 592524
+      "bytes": 5424280
+    },
+    {
+      "filename": "living/dining-table.glb",
+      "bytes": 1471224
+    },
+    {
+      "filename": "living/dining-chair.glb",
+      "bytes": 1799824
     }
   ]
 }

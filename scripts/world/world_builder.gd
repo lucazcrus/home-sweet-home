@@ -8,6 +8,10 @@ const SOURCE_PATH := "res://data/home_source.json"
 const LIVING_ASSETS_PATH := "res://data/living_assets.json"
 const CurtainsScript = preload("res://scripts/living/living_curtains.gd")
 const LivingMaterials = preload("res://scripts/living/living_materials.gd")
+const LivingArchitectureScript = preload("res://scripts/living/living_architecture.gd")
+const FRONT_GLAZING_NAME := "Vidro alto frontal"
+const FRONT_GARDEN_NAME := "Jardim e acesso frontal — extensão estimada por foto"
+const FRONT_CONTEXT_ASSETS := ["res://assets/legacy/facade-site.glb", "res://assets/legacy/fixed-facade.glb"]
 
 signal curtain_pose_changed(amount: float)
 
@@ -25,6 +29,8 @@ var _door_open := false
 var _water: MeshInstance3D
 var _curtains: HomeLivingCurtains
 var _living_art: Node3D
+var _living_architecture: Node3D
+var _front_light_materials: Array[StandardMaterial3D] = []
 
 
 func build_world() -> bool:
@@ -51,9 +57,11 @@ func build_world() -> bool:
 		if visual == null:
 			return false
 		add_child(visual)
+		_restore_legacy_vertex_colors(visual)
+		_prepare_front_context(visual, String(entry.path))
 		if entry.get("collision", false):
 			_add_mesh_collisions(visual)
-		_static_assets.append({"node": visual, "room": entry.room, "category": entry.category})
+		_static_assets.append({"node": visual, "room": entry.room, "category": entry.category, "path": entry.path})
 	_office_door = _load_asset(String(data.office_door_asset))
 	if _office_door != null:
 		add_child(_office_door)
@@ -65,6 +73,11 @@ func build_world() -> bool:
 	_curtains.name = "LivingCurtains"
 	add_child(_curtains)
 	_curtains.pose_changed.connect(func(value: float): curtain_pose_changed.emit(value))
+	_living_architecture = LivingArchitectureScript.new()
+	_living_architecture.name = "LivingArchitecture"
+	add_child(_living_architecture)
+	if not _living_architecture.configure(data):
+		return false
 	_restore_living_art()
 	_create_pool_water()
 	_apply_visibility()
@@ -216,6 +229,21 @@ func _create_architecture(entry: Dictionary) -> void:
 	visual.name = "Surface"
 	visual.mesh = mesh
 	visual.material_override = _materials.get(entry.material, _materials.warmWhite)
+	if String(entry.name) == FRONT_GLAZING_NAME:
+		# One optical surface avoids compositing the front and back of a thick,
+		# milky alpha box. Its original physical collider remains unchanged below.
+		var pane := QuadMesh.new()
+		pane.size = Vector2(dimensions.x, dimensions.y)
+		visual.mesh = pane
+		visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var glass := StandardMaterial3D.new()
+		glass.resource_name = "LivingClearGlazing"
+		glass.albedo_color = Color(0.93, 0.97, 0.96, 0.075)
+		glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+		glass.roughness = 0.07
+		glass.metallic_specular = 0.35
+		visual.material_override = glass
 	# Meter-scale detail follows world coordinates, avoiding stretched wall UVs.
 	if float(entry.x) >= 6.2 and float(entry.y) >= 12.5 and float(entry.y) <= 20.3:
 		var detail_key := "plaster" if entry.material in ["warmWhite", "ceilingPlaster", "plaster", "white"] else "stone" if entry.material in ["floor", "tile", "stone", "porcelain", "concrete"] else ""
@@ -254,6 +282,59 @@ func _create_architecture(entry: Dictionary) -> void:
 		"keep_full": entry.get("keepFullHeight", false), "source": entry,
 		"shadow": shadow
 	})
+
+
+func _restore_legacy_vertex_colors(visual: Node3D) -> void:
+	# Static migration batches retain the original linear GLTF vertex colors,
+	# but import with a shared white material and the vertex-color flag off.
+	# Restore source colors on instance-owned materials, before any special
+	# lighting overrides. Movable furniture has its separate tinting pipeline.
+	for candidate: Node in visual.find_children("*", "MeshInstance3D", true, false):
+		var mesh := candidate as MeshInstance3D
+		if mesh.mesh == null:
+			continue
+		for index in mesh.mesh.get_surface_count():
+			if not (mesh.mesh.surface_get_format(index) & Mesh.ARRAY_FORMAT_COLOR):
+				continue
+			var authored := mesh.get_active_material(index) as StandardMaterial3D
+			if authored == null:
+				continue
+			var colored: StandardMaterial3D = authored.duplicate()
+			colored.vertex_color_use_as_albedo = true
+			colored.vertex_color_is_srgb = false
+			mesh.set_surface_override_material(index, colored)
+
+
+func _prepare_front_context(visual: Node3D, path: String) -> void:
+	if path != "res://assets/legacy/facade-site.glb":
+		return
+	for candidate: Node in visual.find_children("*", "MeshInstance3D", true, false):
+		var surface := candidate as MeshInstance3D
+		if surface.mesh == null or surface.mesh.get_surface_count() == 0:
+			continue
+		var original := surface.get_active_material(0) as StandardMaterial3D
+		if original == null:
+			continue
+		if surface.name == "Surface_0":
+			var concrete: StandardMaterial3D = original.duplicate()
+			LivingMaterials.apply(concrete, "stone", true)
+			concrete.roughness = 0.92
+			surface.set_surface_override_material(0, concrete)
+		elif surface.name == "Surface_2":
+			# The existing front-path strip is part of the original house, not a
+			# new fixture. It glows in the warm presets without adding shadow lights.
+			var diffuser: StandardMaterial3D = original.duplicate()
+			diffuser.emission_enabled = true
+			diffuser.emission = Color("ffe0b7")
+			diffuser.emission_energy_multiplier = 0.0
+			surface.set_surface_override_material(0, diffuser)
+			_front_light_materials.append(diffuser)
+
+
+func set_lighting_preset(preset: String) -> void:
+	var energy := 0.42 if preset == "night" else 0.22 if preset == "evening" else 0.0
+	for material in _front_light_materials:
+		material.emission_energy_multiplier = energy
 
 
 func _create_furniture(entry: Dictionary) -> void:
@@ -345,7 +426,11 @@ func _apply_visibility() -> void:
 		var center: Vector3 = item.center
 		var minimum := center - extent * 0.5
 		var maximum := center + extent * 0.5
-		if not room.is_empty():
+		# A room view keeps the real front garden visible through its window.
+		# Keep the original finite footprint rather than clipping it to the room
+		# or creating a second backdrop/landscape.
+		var front_garden: bool = _active_room == "living" and String(item.source.name) == FRONT_GARDEN_NAME
+		if not room.is_empty() and not front_garden:
 			var bounds: Dictionary = room.bounds
 			minimum.x = maxf(minimum.x, float(bounds.x1) - 0.13)
 			minimum.z = maxf(minimum.z, float(bounds.z1) - 0.13)
@@ -356,7 +441,7 @@ func _apply_visibility() -> void:
 		if item.category == "roof":
 			show = show and _roof_visible
 		elif item.category == "site":
-			show = show and (_active_room in ["all", "facade", "garage", "pool", "winter"])
+			show = show and (front_garden or _active_room in ["all", "facade", "garage", "pool", "winter"])
 		elif item.category == "wall":
 			show = show and _walls_mode != "hidden"
 			if _walls_mode == "low" and not item.keep_full:
@@ -364,7 +449,10 @@ func _apply_visibility() -> void:
 				show = show and maximum.y > minimum.y
 		visual.visible = show
 		if show:
-			(visual.mesh as BoxMesh).size = maximum - minimum
+			if visual.mesh is BoxMesh:
+				(visual.mesh as BoxMesh).size = maximum - minimum
+			elif visual.mesh is QuadMesh:
+				(visual.mesh as QuadMesh).size = Vector2(maximum.x - minimum.x, maximum.y - minimum.y)
 			visual.position = (minimum + maximum) * 0.5 - center
 		var shadow: MeshInstance3D = item.get("shadow")
 		if shadow != null:
@@ -374,6 +462,14 @@ func _apply_visibility() -> void:
 		body.set_meta("visible_in_room", show)
 	for item: Dictionary in _static_assets:
 		var show := _room_matches(String(item.room))
+		var path := String(item.get("path", ""))
+		if _active_room == "living" and path in FRONT_CONTEXT_ASSETS:
+			show = true
+		if path == "res://assets/legacy/facade-details.glb":
+			var living_context := _active_room == "living"
+			show = show or living_context
+			for child: Node in item.node.find_children("*", "MeshInstance3D", true, false):
+				child.visible = not living_context or String(child.name) in ["Surface_3", "Surface_4", "Surface_5"]
 		if item.category == "roof":
 			show = show and _roof_visible
 		(item.node as Node3D).visible = show
@@ -388,6 +484,10 @@ func _apply_visibility() -> void:
 	if _water != null:
 		_water.visible = _active_room in ["all", "pool"]
 	if _curtains != null:
-		_curtains.visible = _active_room in ["all", "living"]
+		_curtains.visible = _active_room in ["all", "living"] and _walls_mode != "hidden"
 	if _living_art != null:
+		# Their oak frames remain in the legacy fixed-living material batch;
+		# keep the restored paper with those frames until that batch is separated.
 		_living_art.visible = _active_room in ["all", "living"]
+	if _living_architecture != null:
+		_living_architecture.set_presentation(_active_room, _walls_mode, _roof_visible)

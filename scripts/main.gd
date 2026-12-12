@@ -146,6 +146,8 @@ func set_lighting_preset(preset: String, record_history: bool = true, immediate:
 	_lighting_preset = preset
 	_night = preset == "night"
 	_lighting.set_preset(preset, immediate)
+	if world != null:
+		world.set_lighting_preset(preset)
 	hud.set_lighting_preset(preset)
 	if record_history:
 		_record_change("@environment", before, _get_environment_state())

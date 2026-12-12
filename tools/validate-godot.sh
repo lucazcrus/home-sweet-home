@@ -29,7 +29,10 @@ check import --editor --quit
 check foundation --script res://tests/test_foundation.gd
 check application --script res://tests/test_application.gd -- --no-save --no-restore
 check curtains --script res://tests/test_curtains.gd
+check curtains_slow_frames --fixed-fps 1 --script res://tests/test_curtains.gd
 check living --script res://tests/test_living_room.gd -- --no-save --no-restore
+check living_architecture --script res://tests/test_living_architecture.gd
+check living_context --script res://tests/test_living_context.gd -- --no-save --no-restore
 check navigation --script res://tests/test_navigation.gd -- --no-save --no-restore
 check hud --script res://tests/test_hud.gd -- --no-save --no-restore
 check living_quality --script res://tests/test_living_quality.gd -- --no-save --no-restore

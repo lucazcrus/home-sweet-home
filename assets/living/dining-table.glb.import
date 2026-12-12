@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cev6tqfgd2lav"
-path="res://.godot/imported/furniture-chair-b-7.5.glb-0cc48866d0ead507a236734e1dfafbcc.scn"
+uid="uid://duaxf36dl15dr"
+path="res://.godot/imported/dining-table.glb-9c58ef76e63f5fc544470e2bfbfe7176.scn"
 
 [deps]
 
-source_file="res://assets/legacy/furniture-chair-b-7.5.glb"
-dest_files=["res://.godot/imported/furniture-chair-b-7.5.glb-0cc48866d0ead507a236734e1dfafbcc.scn"]
+source_file="res://assets/living/dining-table.glb"
+dest_files=["res://.godot/imported/dining-table.glb-9c58ef76e63f5fc544470e2bfbfe7176.scn"]
 
 [params]
 
@@ -35,11 +35,11 @@ animation/fps=30
 animation/trimming=false
 animation/remove_immutable_tracks=true
 animation/import_rest_as_RESET=false
-import_script/path=""
+import_script/path="res://scripts/living/living_import.gd"
 materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
-gltf/embedded_image_handling=1
+gltf/embedded_image_handling=3
 gltf/texture_map_mode=1

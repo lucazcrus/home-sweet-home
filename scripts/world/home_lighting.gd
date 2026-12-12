@@ -33,7 +33,9 @@ func _ready() -> void:
 
 func _create_environment() -> void:
 	environment = Environment.new()
-	environment.background_mode = Environment.BG_COLOR
+	# Preserve a real horizon behind the existing finite garden. A flat clear
+	# color made the whole tall window look like an illuminated white panel.
+	environment.background_mode = Environment.BG_SKY
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	environment.tonemap_mode = Environment.TONE_MAPPER_ACES

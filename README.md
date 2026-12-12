@@ -2,7 +2,7 @@
 
 A personal 3D home app for Lucas and Fernanda. **One project, one entry point: `project.godot` at the repository root.** Godot is the active application. The earlier React/Three.js/Swift work is preserved in Git history and its authored assets, not maintained as a second application.
 
-**Current source: 0.5.0 · Engine: Godot 4.7.2 Standard · Language: GDScript.** macOS is the current target; iPad and iPhone are deferred. CI assigns an increasing patch number to each published build. See [STATUS.md](STATUS.md) for completed work, validation limits and remaining tasks.
+**Current source: 0.6.0 · Engine: Godot 4.7.2 Standard · Language: GDScript.** macOS is the current target; iPad and iPhone are deferred. CI assigns an increasing patch number to each published build. See [STATUS.md](STATUS.md) for completed work, validation limits and remaining tasks.
 
 ## Open and update Home
 
@@ -14,7 +14,7 @@ An older app without an update agent needs to receive and open this build once. 
 
 ## Develop in the existing repository
 
-The advanced Mac work was integrated and pushed through commit `f285895`. The old one-time Git reconciliation is complete; the normal source of truth is now `main` in this repository. Do not replace the source folder with the application ZIP. App releases contain the executable and installer; this repository contains the editable project.
+The advanced Mac work was integrated at `f285895`, and GitHub was subsequently confirmed at `d4a41a4` before this finishing pass. The old one-time Git reconciliation is complete; the normal source of truth is `main` in this repository. Do not replace the source folder with the application ZIP. App releases contain the executable and installer; this repository contains the editable project.
 
 For development, install [Godot 4.7.2 Standard](https://godotengine.org/download/archive/4.7.2-stable/), import the root `project.godot` and press F5. `tools/run-home-macos.command` also launches it. No npm installation or web server is needed. A remote coding session does not directly update a separate Finder folder on the user's Mac.
 
@@ -45,9 +45,11 @@ Room settings contains curtain opening, walls, roof and the office door. Curtain
 
 ## Living-room visual pass
 
-The seven stable furniture IDs use six GLBs prepared from the original reviewed living-room export: sofa, two leather chairs, coffee and side tables, rug and lamp. The assets retain modeled seams, upholstery, directional wood grain, leather details, books, pottery and rug edges. Positions, floor pivots and saved layouts remain compatible.
+Fourteen stable furniture IDs use eight GLBs prepared from the original reviewed living-room export: sofa, two leather chairs, coffee and side tables, rug, lamp, dining table and six dining chairs. Repeated chairs share geometry while retaining independent colors. The assets retain modeled seams, upholstery, directional wood grain, leather details, books, pottery and rug edges. Positions, floor pivots and saved layouts remain compatible.
 
-The instanced set contains **245,840 triangles and 35 material surfaces**. Curtains add **7,692 triangles**. Imported meshes generate distance LODs; embedded material textures receive mipmaps once during import. These are resource counts, not a measured Mac frame rate. Colors remain independent between objects, and tinting preserves wood, metal and decorative accents where appropriate. Fine fabric detail uses textures and a restrained sheen; individual sofa hairs are not simulated.
+The standing living budget remains **245,840 triangles / 35 surfaces**, below its original 260,000 / 40 limits. Dining has a separate **74,916 triangles / 40 surfaces** budget, below 80,000 triangles. Curtains add **15,972 triangles / 3 surfaces** and architectural finishes **278 triangles / 7 surfaces**. Imported meshes generate distance LODs; embedded material textures receive mipmaps once during import. These are resource counts, not a measured Mac frame rate. Tinting preserves wood, metal and decorative accents where appropriate. Fine fabric detail uses textures and a restrained sheen; individual sofa hairs are not simulated.
+
+The existing room now has porcelain joints at their original 0.90 m spacing, slim skirting, a perimeter window frame and ceiling joints that follow cutaway visibility. The clear pane retains its original physical collider. The room view preserves the real front garden, path and sill; static GLB vertex colors are restored so foliage and wood no longer render white. Curtains fit the existing recess behind the lintel, finish 20 mm above the floor and retain clearance from the original furniture. Their track and carriers share a single instanced mesh.
 
 The lighting controller balances daylight, local window fill and warm interior lights. Hidden cutaway walls/roofs retain their full shadow envelope, and local curtain opening affects window fill. The movable table lamp carries its own light. Room reflections are cached and refreshed after changes, not continuously on every frame. This is an artistic real-time approximation, not a physical lighting simulation or full global illumination. See [living-room/QUALITY.md](docs/living-room/QUALITY.md) for provenance, budgets and limitations.
 
@@ -84,7 +86,7 @@ Godot uses meters with Y up. Original coordinates map `(x,y,z)` to `(x,z,y)`, fu
 
 ## Rebuild assets
 
-Committed GLBs and textures are ready to use. The current living-room preparation consumes the preserved reviewed export, decodes its mesh compression and replaces the six active files in place:
+Committed GLBs and textures are ready to use. The current living-room preparation consumes the preserved reviewed export, decodes its mesh compression and replaces the eight active templates in place:
 
 ```bash
 python3 tools/blender/build_living_room.py
@@ -101,7 +103,7 @@ bash tools/validate-godot.sh
 bash tools/export-home-macos.sh
 ```
 
-The validator imports the project, runs eight real-engine suites and checks startup. This pass completed **554 checks with no failures**, plus 14 updater tests and 6 package tests; see [VALIDATION.md](docs/VALIDATION.md). It detects logged Godot errors even when the engine exits with status zero. Tests use `--no-save --no-restore` where they open the app and never configure a personal update agent.
+The validator imports the project, runs ten real-engine suites, repeats the curtain suite with one simulated frame per second and checks startup. The finishing pass reached **1,077 distinct suite checks with no failures**, plus the 70-check slow-frame repeat, 73 graphical curtain checks, 14 updater tests and 6 package tests; see [VALIDATION.md](docs/VALIDATION.md). It detects logged Godot errors even when the engine exits with status zero. Tests use `--no-save --no-restore` where they open the app and never configure a personal update agent.
 
 The exporter validates by default, creates a temporary package, checks bundle identity/version/icon/universal architecture, and starts the exported PCK from an empty directory to catch missing resources. Only a successful package replaces `builds/Home-macOS.zip` and its sidecar SHA-256. Native CI also verifies its code signature and generated update-agent plist. The release ZIP contains Home.app, the optional installer, its canonical updater and instructions; it does not contain another source repository or Git bundle.
 
@@ -111,4 +113,4 @@ The exporter validates by default, creates a temporary package, checks bundle id
 
 Forward+ with Metal is configured for macOS, with fallback drivers. The foreground cap is 60 FPS; that is a target, not a benchmark. Software Compatibility captures verify the actual scene and UI composition. Headless tests verify behavior, geometry, imported material resources and saved-layout compatibility. Neither proves performance on Lucas's or Fernanda's Mac.
 
-Native acceptance still includes appearance in Metal, fullscreen Spaces behavior, physical mouse/trackpad feel, frame pacing, memory, heat and the first real automatic update. The next visual scope is the rest of the living-room architecture/accessories and then the other rooms. Spotify, media playback, weather, full keyboard accessibility and cross-device synchronization remain separate work.
+Native acceptance still includes appearance in Metal, fullscreen Spaces behavior, physical mouse/trackpad feel, frame pacing, memory, heat and the first real automatic update. The next visual scope is the fixed TV rack, buffet and pendant: they need separation from old material batches before their reviewed replacements can be installed without duplicates. Other rooms, Spotify, media playback, weather, full keyboard accessibility and cross-device synchronization remain separate work.

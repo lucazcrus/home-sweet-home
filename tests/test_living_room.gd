@@ -51,8 +51,10 @@ func _test_assets() -> void:
 		_check(_app.can_place(object, object.global_position), "New geometry leaves the original placement movable: " + id)
 	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/living_assets.json"))
 	_check(manifest.get("format") == "home-living-assets", "The production asset manifest is available")
-	_check(manifest.get("objects", {}).size() == 7, "All seven living-room pieces have authored replacement assets")
+	_check(manifest.get("objects", {}).size() == 14, "Seven living and seven dining pieces have authored replacement assets")
 	var total_triangles := 0
+	var living_triangles := 0
+	var dining_triangles := 0
 	for id: String in manifest.objects:
 		if not objects.has(id):
 			_check(false, "Replacement furniture is present: " + id)
@@ -67,9 +69,15 @@ func _test_assets() -> void:
 				triangles += mesh.mesh.get_faces().size() / 3
 		_check(triangles > 0 and triangles < 120000, "Reviewed geometry stays below 120,000 triangles per piece: " + id)
 		total_triangles += triangles
-	_check(total_triangles <= 260000, "The reviewed living set stays below 260,000 actual triangles before LOD")
+		if id.begins_with("living-"):
+			living_triangles += triangles
+		else:
+			dining_triangles += triangles
+	_check(living_triangles <= 260000, "The original living set keeps its 260,000-triangle ceiling before LOD")
+	_check(dining_triangles <= 80000, "The seven dining pieces stay below their separate 80,000-triangle ceiling before LOD")
+	_check(total_triangles == int(manifest.instanced_triangles), "All reviewed instances match the measured production manifest")
 	_check(is_instance_valid(_app.world._curtains), "The real world contains its interactive curtains")
-	_check(_app.world._curtains.get_triangle_count() == 7692, "The curtains retain their bounded geometry cost")
+	_check(_app.world._curtains.get_triangle_count() == 15972, "The curtains retain their bounded geometry cost")
 	var sofa: HomeObject = objects["living-sofa"]
 	var chair: HomeObject = objects["living-chair"]
 	var sofa_state := sofa.get_state().duplicate(true)
