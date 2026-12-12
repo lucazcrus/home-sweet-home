@@ -3,6 +3,7 @@ extends CanvasLayer
 ## A desktop shell around the scene. Only visible panels intercept mouse input.
 
 signal view_requested(mode: String)
+signal zoom_requested(steps: float)
 signal room_requested(id: String)
 signal night_changed(enabled: bool)
 signal roof_changed(visible: bool)
@@ -21,11 +22,11 @@ signal tint_requested(color: Color)
 signal focus_requested
 signal reset_requested
 
-const INK := Color("edf0e7")
-const MUTED := Color("9fa99d")
-const ACCENT := Color("d0deae")
-const SURFACE := Color(0.075, 0.094, 0.083, 0.94)
-const EDGE := Color(0.59, 0.65, 0.55, 0.16)
+const INK := Color("29343e")
+const MUTED := Color("71808d")
+const ACCENT := Color("166df1")
+const SURFACE := Color(0.97, 0.98, 0.99, 0.95)
+const EDGE := Color(0.35, 0.43, 0.50, 0.18)
 
 var _root: Control
 var _room_picker: OptionButton
@@ -94,15 +95,15 @@ func _make_theme() -> Theme:
 	theme.default_font_size = 13
 	theme.set_color("font_color", "Label", INK)
 	for type in ["Button", "OptionButton", "ColorPickerButton"]:
-		theme.set_stylebox("normal", type, _button_style(Color(0.17, 0.20, 0.17, 0.8)))
-		theme.set_stylebox("hover", type, _button_style(Color(0.26, 0.30, 0.24, 1.0)))
-		theme.set_stylebox("pressed", type, _button_style(Color(0.31, 0.37, 0.27, 1.0)))
-		theme.set_stylebox("disabled", type, _button_style(Color(0.14, 0.16, 0.14, 0.65)))
+		theme.set_stylebox("normal", type, _button_style(Color("edf1f4")))
+		theme.set_stylebox("hover", type, _button_style(Color("e1ebfa")))
+		theme.set_stylebox("pressed", type, _button_style(Color("d4e5ff")))
+		theme.set_stylebox("disabled", type, _button_style(Color("f2f3f5")))
 		theme.set_stylebox("focus", type, _focus_style())
 		theme.set_color("font_color", type, INK)
-		theme.set_color("font_hover_color", type, Color.WHITE)
+		theme.set_color("font_hover_color", type, INK)
 		theme.set_color("font_pressed_color", type, ACCENT)
-		theme.set_color("font_disabled_color", type, Color("65705f"))
+		theme.set_color("font_disabled_color", type, Color("a9b2ba"))
 	theme.set_constant("separation", "HBoxContainer", 8)
 	theme.set_constant("separation", "VBoxContainer", 10)
 	theme.set_constant("outline_size", "Label", 0)
@@ -112,7 +113,7 @@ func _make_theme() -> Theme:
 func _button_style(color: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = color
-	style.set_corner_radius_all(7)
+	style.set_corner_radius_all(9)
 	style.content_margin_left = 12
 	style.content_margin_right = 12
 	style.content_margin_top = 8
@@ -125,7 +126,7 @@ func _focus_style() -> StyleBoxFlat:
 	style.draw_center = false
 	style.border_color = ACCENT
 	style.set_border_width_all(1)
-	style.set_corner_radius_all(7)
+	style.set_corner_radius_all(9)
 	return style
 
 
@@ -141,8 +142,8 @@ func _panel() -> PanelContainer:
 	style.content_margin_right = 15
 	style.content_margin_top = 13
 	style.content_margin_bottom = 13
-	style.shadow_color = Color(0, 0, 0, 0.12)
-	style.shadow_size = 8
+	style.shadow_color = Color(0.02, 0.05, 0.09, 0.13)
+	style.shadow_size = 10
 	panel.add_theme_stylebox_override("panel", style)
 	return panel
 
@@ -174,9 +175,9 @@ func _build_header() -> void:
 	_save.add_theme_stylebox_override("normal", _button_style(ACCENT))
 	_save.add_theme_stylebox_override("hover", _button_style(ACCENT.lightened(0.1)))
 	_save.add_theme_stylebox_override("pressed", _button_style(ACCENT.darkened(0.1)))
-	_save.add_theme_color_override("font_color", Color("1c281b"))
-	_save.add_theme_color_override("font_hover_color", Color("1c281b"))
-	_save.add_theme_color_override("font_pressed_color", Color("1c281b"))
+	_save.add_theme_color_override("font_color", Color.WHITE)
+	_save.add_theme_color_override("font_hover_color", Color.WHITE)
+	_save.add_theme_color_override("font_pressed_color", Color.WHITE)
 	_save.tooltip_text = "Save this layout on this Mac · Cmd/Ctrl + S"
 	row.add_child(_save)
 
@@ -195,7 +196,7 @@ func _build_navigation() -> void:
 	row.add_child(_room_picker)
 	row.add_child(_separator())
 	var group := ButtonGroup.new()
-	for item in [["overview", "Overview"], ["floor_plan", "Floor plan"], ["walkthrough", "Walkthrough"], ["front", "Front"], ["pool", "Pool"]]:
+	for item in [["overview", "Overview"], ["floor_plan", "Floor plan"], ["walkthrough", "Walk"], ["front", "Front"], ["pool", "Pool"]]:
 		var mode: String = item[0]
 		var button := _button(item[1], func(): view_requested.emit(mode))
 		button.toggle_mode = true
@@ -203,6 +204,15 @@ func _build_navigation() -> void:
 		button.set_pressed_no_signal(mode == "overview")
 		row.add_child(button)
 		_views[mode] = button
+	row.add_child(_separator())
+	var zoom_out := _button("−", func(): zoom_requested.emit(-1.0))
+	zoom_out.tooltip_text = "Zoom out · scroll down or press -"
+	zoom_out.custom_minimum_size.x = 40
+	row.add_child(zoom_out)
+	var zoom_in := _button("+", func(): zoom_requested.emit(1.0))
+	zoom_in.tooltip_text = "Zoom in · scroll up or press +"
+	zoom_in.custom_minimum_size.x = 40
+	row.add_child(zoom_in)
 	setup([])
 
 
@@ -346,7 +356,7 @@ func _build_footer() -> void:
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.custom_minimum_size.x = 200
 	row.add_child(_status)
-	var hints := _label("Drag to orbit   ·   Space + drag to pan   ·   Scroll to zoom", 11, MUTED)
+	var hints := _label("Drag to orbit   ·   Space + drag to pan   ·   Scroll or +/- to zoom   ·   2 to walk", 11, MUTED)
 	hints.name = "ControlHints"
 	row.add_child(hints)
 
@@ -449,7 +459,7 @@ func set_view(mode: String) -> void:
 		button.set_pressed_no_signal(key == mode)
 	var hints := _root.find_child("ControlHints", true, false) as Label
 	if hints != null:
-		hints.text = "W A S D to move   ·   Drag to look   ·   Shift to move faster" if mode == "walkthrough" else "Drag to orbit   ·   Space + drag to pan   ·   Scroll to zoom"
+		hints.text = "W A S D to move   ·   Drag to look   ·   Shift to move faster   ·   1 to exit" if mode == "walkthrough" else "Drag to orbit   ·   Space + drag to pan   ·   Scroll or +/- to zoom   ·   2 to walk"
 
 
 func set_roof_state(visible: bool) -> void:

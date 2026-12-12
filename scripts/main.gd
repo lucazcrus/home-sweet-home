@@ -75,6 +75,7 @@ func _ready() -> void:
 
 func _connect_hud() -> void:
 	hud.view_requested.connect(_set_view)
+	hud.zoom_requested.connect(func(steps: float): camera_rig.zoom_by_steps(steps))
 	hud.room_requested.connect(_set_room)
 	hud.night_changed.connect(set_night)
 	hud.roof_changed.connect(_set_roof)
@@ -102,7 +103,7 @@ func _create_lighting() -> void:
 	_environment.background_color = Color("172222")
 	_environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	_environment.ambient_light_color = Color("c7d6df")
-	_environment.ambient_light_energy = 0.48
+	_environment.ambient_light_energy = 0.34
 	_environment.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	_environment.tonemap_mode = Environment.TONE_MAPPER_ACES
 	var sky := Sky.new()
@@ -123,7 +124,7 @@ func _create_lighting() -> void:
 	_sun.name = "Sunlight"
 	_sun.rotation_degrees = Vector3(-52, -30, 0)
 	_sun.light_color = Color("fff1d6")
-	_sun.light_energy = 1.25
+	_sun.light_energy = 0.82
 	_sun.shadow_enabled = true
 	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	_sun.directional_shadow_max_distance = 70.0
@@ -167,12 +168,12 @@ func set_night(enabled: bool, record_history: bool = true, immediate: bool = fal
 	_light_tween = create_tween().set_parallel(true)
 	_light_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	var duration := 0.0 if immediate else 0.7
-	_light_tween.tween_property(_sun, "light_energy", 0.10 if enabled else 1.25, duration)
+	_light_tween.tween_property(_sun, "light_energy", 0.08 if enabled else 0.82, duration)
 	_light_tween.tween_property(_sun, "light_color", Color("99b5df") if enabled else Color("fff1d6"), duration)
-	_light_tween.tween_property(_environment, "ambient_light_energy", 0.18 if enabled else 0.48, duration)
+	_light_tween.tween_property(_environment, "ambient_light_energy", 0.14 if enabled else 0.34, duration)
 	_light_tween.tween_property(_environment, "background_color", Color("10181f") if enabled else Color("172222"), duration)
 	for light in _night_lights:
-		_light_tween.tween_property(light, "light_energy", 1.7 if enabled else 0.0, duration)
+		_light_tween.tween_property(light, "light_energy", 1.15 if enabled else 0.0, duration)
 	hud.set_night_state(enabled)
 	if record_history:
 		_record_change("@environment", before, _get_environment_state())
@@ -314,6 +315,18 @@ func _input(event: InputEvent) -> void:
 				redo()
 			else:
 				undo()
+			get_viewport().set_input_as_handled()
+		elif event.keycode in [KEY_EQUAL, KEY_KP_ADD]:
+			camera_rig.zoom_by_steps(1.0)
+			get_viewport().set_input_as_handled()
+		elif event.keycode in [KEY_MINUS, KEY_KP_SUBTRACT]:
+			camera_rig.zoom_by_steps(-1.0)
+			get_viewport().set_input_as_handled()
+		elif event.keycode == KEY_1:
+			_set_view("overview")
+			get_viewport().set_input_as_handled()
+		elif event.keycode == KEY_2:
+			_set_view("walkthrough")
 			get_viewport().set_input_as_handled()
 		elif event.keycode == KEY_F3:
 			hud.toggle_performance()

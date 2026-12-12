@@ -1,35 +1,39 @@
-# Home — status e próximas tarefas
+# Home — estado de integração
 
-Atualizado em 11 de dezembro de 2026. Aplicativo 0.3.0, Godot 4.7.2.
+Atualizado em 11 de dezembro de 2026. Desenvolvimento de **um único projeto
+Godot**, destinado aos Macs de Lucas e Fernanda.
 
-O projeto é pessoal, para Lucas e Fernanda. Existe um único aplicativo ativo: Godot na raiz do repositório. A versão web foi retirada da árvore atual e permanece recuperável no histórico do Git. Não há cópias paralelas da sala ou outro projeto Godot dentro da pasta.
+## Recuperação do projeto local
 
-| Etapa | Estado | Entrega ou próximo passo |
-| --- | --- | --- |
-| 1. Migrar para Godot | Implementada | Casa com 13 ambientes, câmera, caminhada, edição dos 27 móveis, histórico, salvamento e exportação universal para Mac. |
-| 2. Repensar e detalhar a sala | Implementada para avaliação | Sete móveis com novos modelos, materiais com trama/relevo, cortina com abertura parcial, iluminação inicial refinada e gravuras recuperadas. |
-| 3. Validar nos dois Macs | Próxima | Abrir o app, avaliar aparência e controles, medir Stats na visão geral e dentro da sala, verificar salvar/reabrir e transferência de layout. |
-| 4. Refinar a sala com medições reais | Pendente | Ajustar luz, sombras e materiais a partir da avaliação no Mac. Definir até onde levar microfibras, aproximação da câmera e efeitos, com orçamento de desempenho. |
-| 5. Evoluir os outros ambientes | Pendente | Aplicar o padrão aprovado de modelagem, materiais e iluminação aos cômodos escolhidos, mantendo a mesma base. |
-| 6. Refinar uso cotidiano nos Macs | Pendente | Revisar gestos/atalhos, ergonomia da interface e conveniência de distribuição/atualização conforme o uso. |
-| iPad e iPhone | Adiada por decisão do Lucas | Retomar depois da versão para Macs; custos e distribuição serão avaliados nessa etapa. |
+O projeto local mais avançado foi preservado no commit `7f52da2` na branch
+`dev/living-room-blender`. Esse commit não estava na versão GitHub que originou
+a fundação Godot. Não é seguro executar o atualizador de fast-forward antigo.
 
-## O que já pode ser experimentado
+Foi criado um **integrador de históricos não destrutivo** que preserva o
+backup, associa as duas linhas de desenvolvimento e coloca os GLB, arquivos
+Blender, notas e scripts da versão local no único projeto Godot. Os assets são
+preparados para inspeção, **não habilitados automaticamente na cena** sem
+conferir escala, posição, material e colisão. O código original Swift/React
+continua consultável pelo histórico de Git; nem todas as suas funcionalidades
+foram portadas.
 
-Arrastar e girar móveis, mudar cores, desfazer/refazer, caminhar, alternar dia/noite, controlar a porta do escritório e abrir/fechar parcialmente a cortina da sala. O ambiente e os móveis são salvos juntos. Arquivos nativos da primeira entrega continuam compatíveis.
+## Prioridades
 
-## Limites atuais
+| Etapa | Situação |
+| --- | --- |
+| Preservar backup local | Confirmado pelo usuário: `7f52da2` e árvore limpa |
+| Preparar integração sem perda | Ferramenta criada; executar na pasta real do Mac é pendente |
+| Recuperar GLBs e projetos Blender | Automatizado pelo integrador; requer os arquivos reais do Mac |
+| Suavizar luz e clarear interface | Valores iniciais ajustados no projeto Godot disponível |
+| Zoom e caminhada | Controles explícitos +/- e teclas 1/2 adicionados; teste de hardware pendente |
+| Validar no Mac e instrumentar FPS | Pendente, com base unificada |
+| Aplicar modelos avançados na sala | Pendente, depois de inspecionar os GLBs importados |
+| UX macOS refinada | Pendente de revisão com a interface original Swift/React |
+| Recursos web: mídia, clima, Spotify | Pendente de migração funcional e decisões individuais |
+| Outros ambientes | Pendente após sala validada |
+| iPad/iPhone | Adiados |
 
-- Os 279 testes automatizados verificam comportamento no motor, geometria, colisões, animação e persistência. Não representam uma medição de FPS ou qualidade visual no Mac.
-- A textura do tecido usa mapas de detalhe e resposta à luz; ainda não há fios individuais no sofá nem simulação física de tecido. A cortina usa deformação animada econômica.
-- O resto da casa ainda usa a geometria migrada; água e iluminação indireta continuam simplificadas.
-- Cada Mac salva localmente. O layout pode ser transferido por arquivo; sincronização automática não foi implementada.
-- Layouts antigos armazenados apenas no navegador precisam de uma ponte de importação caso haja alterações que o Lucas queira recuperar.
-
-## Atualização da pasta e GitHub
-
-O Lucas autorizou enviar o código. A conexão remota desta sessão não tinha permissão de gravação, e ele escolheu atualizar e enviar pelo próprio Mac. O pacote inclui um bundle Git e um atualizador para a pasta existente. A execução no Mac e o push ficam pendentes até esse procedimento ser realizado. Não informar o GitHub ou a pasta do Finder como atualizados antes dessa confirmação.
-
-## Critério para encerrar a próxima etapa
-
-Confirmar no hardware real: abertura do aplicativo, enquadramento da casa, navegação e gestos, movimento/cor/undo de um móvel, cortina em posições intermediárias, salvar/reabrir, exportar/abrir no outro Mac e uma amostra de Stats na sala e na casa inteira. Usar esses dados para escolher os próximos refinamentos, sem prometer FPS antes da medição.
+**Honestidade do estado:** sem acesso ao Finder do usuário nem ao commit local
+completo, não é possível afirmar que os arquivos foram integrados no Mac ou
+que as alterações visuais foram executadas no hardware. O pacote contém a
+integração para execução na mesma pasta com proteção de histórico.

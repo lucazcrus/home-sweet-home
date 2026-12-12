@@ -431,6 +431,15 @@ func _look(pixels: Vector2) -> void:
 	_walk_goal_pitch = clampf(_walk_goal_pitch - pixels.y * look_sensitivity, deg_to_rad(-82), deg_to_rad(82))
 
 
+func zoom_by_steps(steps: float) -> void:
+	# Explicit HUD/keyboard zoom provides a reliable macOS fallback when a
+	# trackpad emits pan rather than magnify gestures. Walk mode uses FOV.
+	if _walkthrough:
+		_camera.fov = clampf(_camera.fov - steps * 4.0, 40.0, 80.0)
+	else:
+		_zoom(pow(0.82, steps))
+
+
 func _zoom(factor: float) -> void:
 	_goal_distance = clampf(_goal_distance * factor, MIN_DISTANCE, MAX_DISTANCE)
 

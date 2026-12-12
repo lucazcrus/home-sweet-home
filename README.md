@@ -22,14 +22,14 @@ If changes or divergent commits are detected, the updater stops with an explanat
 | --- | --- |
 | Orbit | Drag an empty area with the left button, or right-drag |
 | Pan | Hold Space and drag; middle mouse also works |
-| Zoom | Wheel or trackpad pinch |
+| Zoom | Wheel, trackpad pinch, +/- keys or the visible +/- controls |
 | Trackpad pan | Two-finger pan gesture |
 | Select and move | Click a visible furniture object and drag |
 | Snap movement | Hold Shift for 10 cm increments |
 | Cancel an unfinished edit | Escape |
 | Rotate | Inspector ±15°, or R; Shift + R turns 90° |
 | Focus | F, or Focus object |
-| Walkthrough | WASD/arrows; drag to look; Shift walks faster |
+| Walkthrough | Click Walk or press 2, then WASD/arrows; drag to look; Shift walks faster. Press 1 to return to overview |
 | Undo / redo | Cmd + Z / Cmd + Shift + Z |
 | Save | Cmd + S; completed edits also autosave |
 | Performance | Stats or F3 |
@@ -105,3 +105,20 @@ Automated checks ran through Godot on Linux. Blender previews verify actual asse
 ## macOS Dock icon and updates
 
 The definitive icon is in `assets/branding/home-icon.icns` and is configured in both Godot and the macOS export preset. Use the bundled `Install-Home.command` once to install the same `~/Applications/Home.app`, retain a stable Dock identity, and enable periodic update checks. See [docs/AUTO_UPDATES.md](docs/AUTO_UPDATES.md) for release instructions and limitations. Updates require GitHub Releases; pushing commits alone does **not** publish an installable update.
+
+## Unifying an advanced local branch with this Godot project
+
+If your local `dev/living-room-blender` branch contains commit `7f52da2`,
+**do not use the older fast-forward updater**: it targets a different history.
+The one-time integration tool in `tools/migration/integrate_local_project.py`
+merges the local branch and the current Godot history without throwing away
+any commits. It preserves authored Blender assets, review screenshots, tooling
+and exported GLB/audio resources in the **same** Godot project. The original
+React/Swift code remains available at the preserved commit in Git; it is not
+considered ported until its functionality is rebuilt. See
+`docs/MIGRATION_AUDIT.md` after running the one-time integration.
+
+The migration verifies a clean working tree, the existing repository origin,
+the local backup commit, and the SHA-256 of the provided Git bundle. It uses
+a temporary worktree and no force push/reset. Existing user layout data is not
+touched. The optional push only succeeds if origin/main is a fast-forward.
